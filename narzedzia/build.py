@@ -90,7 +90,8 @@ class Analiza(HTMLParser):
         elif 'data-widmo' in a:
             self.problemy.append(f'data-widmo tylko na <section> najwyższego poziomu, jest na <{tag}>')
         if 'pytanie' in klasy and tag == 'div':
-            self.pytania.append({'id': a.get('id') or '', 'start': start, 'odp': None, 'koniec': None, 'glebokosc': len(self.stos),
+            if a.get('data-powtorka') not in (None, 'nie'): self.problemy.append(f'pytanie {a.get("id")}: data-powtorka może mieć tylko wartość „nie”')
+            self.pytania.append({'id': a.get('id') or '', 'tylko_w_lekcji': a.get('data-powtorka') == 'nie', 'start': start, 'odp': None, 'koniec': None, 'glebokosc': len(self.stos),
                                  'podstawa': a.get('data-zakres') == 'podstawa' or any(x[3] for x in self.stos)})
             if not (a.get('id') or '').startswith('q-'): self.problemy.append(f'pytanie bez id zaczynającego się od „q-” ({a.get("id")!r})')
         if 'odpowiedz' in klasy and self.pytania and self.pytania[-1]['koniec'] is None:
@@ -171,7 +172,7 @@ def wczytaj_lekcje(sciezka, pid):
             odp = wnetrze[o0:o1]
             odp_w = re.sub(r'^<div[^>]*>', '', odp)[:-len('</div>')]
             pyt = (wnetrze[:o0] + wnetrze[o1:]).strip()
-            pytania.append({'id': q['id'], 'pyt': pyt, 'odp': odp_w.strip(), 'podstawa': q['podstawa']})
+            pytania.append({'id': q['id'], 'pyt': pyt, 'odp': odp_w.strip(), 'podstawa': q['podstawa'], 'tylko_w_lekcji': q['tylko_w_lekcji']})
     czas = meta.get('czas') or max(5, int(round((an.slowa / 130 + 1.0 * len(pytania)) / 5.0) * 5))
     return {
         'pid': pid, 'slug': slug, 'kolejnosc': kolejnosc, 'meta': meta, 'tresc': tresc,
@@ -292,6 +293,19 @@ class Budowa:
             {'slug': l['slug'], 'krotki': l['meta'].get('krotki', ''), 'url': f'p/{p["id"]}/{l["slug"]}.html',
              'sekcje': [[s['id'], s['tytul']] for s in l['sekcje']]} for l in p['lekcje']]} for p in self.przedmioty]}
 
+    def terminy_dane(self):
+        """Przedmioty, z których pytania wracają w powtórkach: bieżący semestr, bez ukrytych."""
+        return {p['id']: [t['data'] for t in p.get('terminy', [])] for p in self.przedmioty if p.get('semestr') == self.aktualny and not p.get('ukryty')}
+
+    def pytania_id(self, wszystkie=False):
+        return {f'{p["id"]}/{l["slug"]}': [q['id'] for q in l['pytania'] if wszystkie or not q['tylko_w_lekcji']] for p in self.przedmioty for l in p['lekcje']}
+
+    def pytania_dane(self, przedmioty):
+        czysc = lambda x: re.sub(r'<span class="pojecie"[^>]*>(.*?)</span>', r'\1', x, flags=re.S)
+        return [{'klucz': f'{p["id"]}/{l["slug"]}#{q["id"]}', 'id': q['id'], 'lekcja': l['slug'], 'krotki': l['meta'].get('krotki', ''),
+                 'url': f'p/{p["id"]}/{l["slug"]}.html', 'pyt': czysc(q['pyt']), 'odp': czysc(q['odp']), 'podstawa': q.get('podstawa', False)}
+                for p in przedmioty for l in p['lekcje'] for q in l['pytania'] if not q['tylko_w_lekcji']]
+
     def strona(self, sciezka, tytul, tresc, typ, nav=None, opis='', dane=None, skrypty=(), body_atr='', przed_main=''):
         glebokosc = sciezka.count('/')
         root = '../' * glebokosc
@@ -388,7 +402,7 @@ class Budowa:
 <span class="pasek"><i></i></span>
 <div class="wiersz">
 <a class="btn ciemny" data-czytaj href="p/{wyr["id"]}/{pierwsza["slug"]}.html">Zacznij: {E(pierwsza["meta"].get("krotki") or pierwsza["meta"]["tytul"])}</a>
-<a class="btn jasny" href="p/{wyr["id"]}/sprawdz.html">Sprawdź się</a>
+<a class="btn jasny" href="p/{wyr["id"]}/index.html">Lekcje</a>
 </div></section>'''
         male = []
         for p in widoczne:
@@ -416,25 +430,25 @@ class Budowa:
         nowosci = ''.join(f'<li><a href="{g["url"]}">{E(g["krotki"])}</a><span class="mute">{g["n"]} {pl_liczba(g["n"], "zmiana", "zmiany", "zmian")} · {data_pl(g["data"], False)}</span></li>' for g in grupy)
         tresc = f'''<div class="strona panel">
 <div class="naglowek-strony"><h1>Przedmioty</h1><p class="mute">{E(sem["nazwa"])}</p></div>
-<a class="wroc ukryte" id="kontynuuj" href="#"></a>
+<div class="skroty"><a class="wroc ukryte" id="powtorka-skrot" href="powtorka.html"></a><a class="wroc ukryte" id="kontynuuj" href="#"></a></div>
 <div class="kafle">{duzy}<ul class="kafle-male">{"".join(male)}</ul></div>
 {terminy}
 <div class="dodatki">
 <div class="karta ukryte" data-karta-instalacji><h2>Aplikacja na telefon</h2><div data-instalacja></div><div class="wiersz"><button type="button" class="btn drugi maly-btn" data-nie-teraz>Nie teraz</button></div></div>
+<a class="dodatek" href="powtorka.html"><b>Powtórka na dziś</b><span id="powtorka-stan" class="mute"></span></a>
 <a class="dodatek" href="oznaczone.html"><b>Moje oznaczone</b><span id="oznaczone-licznik" class="mute">nic jeszcze</span></a>
 <div class="dodatek"><b><a href="nowosci.html">Co nowego</a></b>{f'<ul class="nowosci-krotko">{nowosci}</ul>' if grupy else '<span class="mute">pierwsze lekcje w przygotowaniu</span>'}</div>
-<a class="dodatek" href="jak-sie-uczyc.html"><b>Jak się uczyć</b><span class="mute">4 zasady, 2 minuty</span></a>
 </div>
 <p class="maly postep-info">Postęp zapisuje się tylko w tej przeglądarce. <a href="ustawienia.html#przenies-postep">Przenieś go na inne urządzenie albo zrób kopię</a></p>
 {'<p class="maly" style="margin-top:16px"><a href="archiwum.html">Poprzednie semestry</a></p>' if len(self.P['semestry']) > 1 else ''}
 </div>'''
-        self.strona('index.html', self.S['nazwa'], tresc, 'start', 'start', dane={'indeks': self.indeks()})
+        self.strona('index.html', self.S['nazwa'], tresc, 'start', 'start', dane={'indeks': self.indeks(), 'pytania-id': self.pytania_id(), 'terminy-dane': self.terminy_dane()})
 
     def strona_jak(self):
         zasady = [
             ('Najpierw spróbuj, potem sprawdź', 'Pytania w lekcjach mają zasłonięte odpowiedzi. Wysiłek przypominania, nawet nieudany, utrwala wiedzę mocniej niż ponowne czytanie tego samego tekstu. Dlatego „Pomiń” pyta, czy na pewno.'),
             ('Patrz na schemat razem z tekstem', 'Rysunek i słowa to dwie drogi do tej samej informacji. Schematy w lekcjach niosą treść, nie są ozdobą: wiele z nich można klikać.'),
-            ('Wracaj po przerwie', 'Krótka powtórka następnego dnia, a potem po kilku dniach, daje więcej niż jedno długie czytanie wieczorem przed kolokwium. Ściąga na końcu każdej lekcji służy właśnie do takich powrotów.'),
+            ('Wracaj po przerwie', 'Krótka powtórka następnego dnia, a potem po kilku dniach, daje więcej niż jedno długie czytanie wieczorem przed kolokwium. „Powtórka na dziś” pilnuje tego za Ciebie, a do szybkiego przypomnienia jest ściąga na końcu każdej lekcji.'),
             ('Tłumacz własnymi słowami', 'Jeśli czegoś nie da się wyjaśnić bez zaglądania do tekstu, to jeszcze nie jest opanowane. Dlatego część pytań prosi o wyjaśnienie, a nie o definicję.'),
         ]
         jak = [
@@ -442,7 +456,8 @@ class Budowa:
             ('Oznacz', 'Przycisk przy tytule sekcji. Oznaczone sekcje zbierają się w „Moje oznaczone”, na przykład trudne fragmenty do powtórki.'),
             ('Podkreślone pojęcia', 'Najedź albo stuknij, żeby zobaczyć definicję. Wszystkie pojęcia przedmiotu są na osobnej stronie z wyszukiwarką.'),
             ('Tabele z zasłoniętymi polami', 'Najpierw odpowiedz w myślach, potem kliknij pole. „Odsłoń wszystko” pokazuje całą tabelę.'),
-            ('Sprawdź się', 'Same pytania, w losowej kolejności, bez tekstu dookoła. Nieobowiązkowe, dla chętnych przed kolokwium.'),
+            ('Powtórka na dziś', 'Najwyżej 10 pytań dziennie z lekcji, które już znasz. Strona sama wybiera, co i kiedy wraca. Przerwa niczego nie psuje, bo porcja zawsze jest tak samo mała.'),
+            ('Sprawdź się', 'Wszystkie pytania z przedmiotu naraz, kiedy masz ochotę. Nieobowiązkowe.'),
             ('Tryb skupienia', 'Chowa menu i spis treści, zostaje sam tekst. Wyjście klawiszem Esc albo przyciskiem w rogu.'),
             ('Wygaszone pozycje', 'To zagadnienia z wymagań, których jeszcze tu nie ma: lekcja powstaje albo brakuje do niej materiałów. Nie liczą się do postępu, ale trzeba ich poszukać gdzie indziej.'),
             ('Etykiety źródeł', '„z wykładu”, „z zajęć”, „z podręcznika”, „spoza zajęć” mówią, skąd jest dany fragment. Treści spoza zajęć pomagają zrozumieć, ale nie muszą być na kolokwium.'),
@@ -501,7 +516,7 @@ class Budowa:
 <button type="button" class="btn drugi" id="wyczysc">Wyczyść postęp…</button>
 </div>'''
         self.strona('ustawienia.html', 'Ustawienia', tresc, 'ustawienia', 'ustawienia', skrypty=['qrcode.js'],
-                    dane={'indeks': self.indeks(), 'pytania-id': {f'{p["id"]}/{l["slug"]}': [q['id'] for q in l['pytania']] for p in self.przedmioty for l in p['lekcje']}})
+                    dane={'indeks': self.indeks(), 'pytania-id': self.pytania_id(wszystkie=True)})
 
     def strona_przedmiotu(self, p):
         archiwum = p.get('semestr') != self.aktualny
@@ -515,7 +530,7 @@ class Budowa:
             m = l['meta']
             lek.append(f'''<li><a class="poz" href="{l["slug"]}.html" data-lekcja="{l["slug"]}"><b><span class="nr">Lekcja {i + 1} · ok. {l["czas"]} min</span>{E(m["tytul"])}</b><span class="dalej" aria-hidden="true">›</span><span class="opis">{E(m.get("opis", ""))}<br><span class="maly">Zaktualizowano {data_pl(m["zaktualizowano"])}<span data-proc></span></span></span><span class="pasek"><i></i></span></a></li>''')
         brakuje = len(p['plan']) - len(p['lekcje'])
-        npyt = sum(len(l['pytania']) for l in p['lekcje'])
+        npyt = len(self.pytania_dane([p]))
         term = self.terminy_html([p], z_nazwa=False)
         tresc = f'''<div class="strona">
 <a class="wstecz" href="../../index.html">‹ Przedmioty</a>
@@ -527,7 +542,7 @@ class Budowa:
 </div><div class="boczne">
 {f'<div class="karta" data-karta-terminow><h2>Terminy</h2>{term}</div>' if term else ''}
 {f'<div class="karta"><h2>Pojęcia</h2><p>Wszystkie definicje z lekcji tego przedmiotu, z wyszukiwarką.</p><a class="btn drugi" href="pojecia.html">Pojęcia ({len(p["pojecia"])})</a></div>' if p['pojecia'] else ''}
-{f'<div class="karta"><h2>Sprawdź się</h2><p>Same pytania z lekcji, w losowej kolejności. Nieobowiązkowe.</p><a class="btn drugi" href="sprawdz.html">Pytania ({npyt})</a></div>' if npyt else ''}
+{f'<div class="karta"><h2>Sprawdź się</h2><p>Wszystkie pytania naraz, w losowej kolejności. Nieobowiązkowe.</p><a class="btn drugi" href="sprawdz.html">Pytania ({npyt})</a></div>' if npyt else ''}
 </div></div></div>'''
         self.strona(f'p/{p["id"]}/index.html', p['nazwa'], tresc, 'przedmiot', 'start', opis=p.get('opis', ''), dane={'indeks': self.indeks()}, body_atr=f' data-przedmiot="{p["id"]}"')
 
@@ -543,20 +558,26 @@ class Budowa:
         self.strona(f'p/{p["id"]}/pojecia.html', f'Pojęcia: {p["nazwa"]}', tresc, 'pojecia', 'start')
 
     def strona_sprawdz(self, p):
-        pyt = []
-        for l in p['lekcje']:
-            for q in l['pytania']:
-                czysc = lambda s: re.sub(r'<span class="pojecie"[^>]*>(.*?)</span>', r'\1', s, flags=re.S)
-                pyt.append({'klucz': f'{p["id"]}/{l["slug"]}#{q["id"]}', 'id': q['id'], 'lekcja': l['slug'], 'krotki': l['meta'].get('krotki', ''),
-                            'url': f'p/{p["id"]}/{l["slug"]}.html', 'pyt': czysc(q['pyt']), 'odp': czysc(q['odp']), 'podstawa': q.get('podstawa', False)})
-        dane = {'pytania': pyt, 'lekcje': [{'slug': l['slug'], 'krotki': l['meta'].get('krotki', '')} for l in p['lekcje'] if l['pytania']], 'przedmiotUrl': f'p/{p["id"]}/index.html'}
+        dane = {'pytania': self.pytania_dane([p]), 'lekcje': [{'slug': l['slug'], 'krotki': l['meta'].get('krotki', '')} for l in p['lekcje'] if any(not q['tylko_w_lekcji'] for q in l['pytania'])], 'przedmiotUrl': f'p/{p["id"]}/index.html'}
         tresc = f'''<div class="strona waska">
 <a class="wstecz" href="index.html">‹ {E(p["nazwa"])}</a>
 <div class="naglowek-strony"><h1>Sprawdź się</h1><p class="mute">Same pytania z lekcji, w losowej kolejności. Odpowiedz w myślach albo na piśmie, potem sprawdź i oceń, jak poszło. Oceny zapisują się tak samo jak w lekcjach.</p></div>
 <div class="karta" id="quiz-ustawienia"></div>
 <div id="quiz"></div>
 </div>'''
-        self.strona(f'p/{p["id"]}/sprawdz.html', f'Sprawdź się: {p["nazwa"]}', tresc, 'sprawdz', 'start', dane={'pytania-dane': dane})
+        self.strona(f'p/{p["id"]}/sprawdz.html', f'Sprawdź się: {p["nazwa"]}', tresc, 'sprawdz', 'start', dane={'pytania-dane': dane, 'terminy-dane': self.terminy_dane()})
+
+    def strona_powtorki(self):
+        aktywne = self.terminy_dane()
+        tresc = '''<div class="strona waska">
+<a class="wstecz" href="index.html">‹ Przedmioty</a>
+<div class="naglowek-strony"><h1>Powtórka na dziś</h1><p class="mute" id="powtorka-opis">Wracają tu pytania, na które była już odpowiedź w lekcji: trudne szybciej, dobrze znane rzadziej, a przed kolokwium częściej. Pytania z różnych lekcji są wymieszane.</p></div>
+<div id="powtorka"></div>
+<section class="karta ukryte" id="powtorka-tematy"><h2>Najsłabsze tematy</h2><p class="maly">Według ostatniej oceny każdego pytania. Kliknij, żeby wrócić do lekcji.</p><ul></ul></section>
+<p class="maly" style="margin-top:22px">Najwyżej 10 pytań dziennie. Po przerwie nic się nie nawarstwia: następnego dnia też czeka najwyżej jedna porcja. Po ostatnim terminie przedmiotu jego pytania przestają wracać.</p>
+</div>'''
+        self.strona('powtorka.html', 'Powtórka na dziś', tresc, 'powtorka', 'start',
+                    dane={'pytania-dane': self.pytania_dane([p for p in self.przedmioty if p['id'] in aktywne]), 'terminy-dane': aktywne})
 
     def strona_lekcji(self, p, l):
         m = l['meta']
@@ -580,7 +601,7 @@ class Budowa:
 <div class="wznow ukryte" id="wznow"></div>
 {przetworz_tresc(l)}
 <div class="koniec">
-<div class="karta ukryte" id="do-powtorki"><h2>Do powtórki</h2><p class="mute">Pytania ocenione „Częściowo” albo „Jeszcze nie”. Wróć do nich jutro albo za kilka dni.</p><ul></ul></div>
+<div class="karta ukryte" id="do-powtorki"><h2>Te pytania sprawiły trudność</h2><p class="mute" data-wraca>Wrócą same w <a href="../../powtorka.html">Powtórce na dziś</a>, nie trzeba o nich pamiętać.</p><ul></ul></div>
 {f'<div class="karta"><h2>Sprawdź się</h2><p>Wszystkie pytania z tej lekcji w losowej kolejności, bez tekstu dookoła. Dla chętnych.</p><a class="btn drugi" href="sprawdz.html?lekcja={l["slug"]}">Tryb pytań</a></div>' if npyt else ''}
 <div class="karta"><h2>Źródła</h2><ul>{zr}</ul><p class="maly" style="margin-top:10px">Opracowanie studenckie, pisane własnymi słowami na podstawie powyższych źródeł. Fragmenty spoza zajęć są oznaczone.</p></div>
 <div class="karta"><h2>Historia zmian</h2><ul class="zmiany">{zm}</ul></div>
@@ -589,7 +610,7 @@ class Budowa:
 </div>
 <button type="button" class="wyjdz-skupienie" id="wyjdz-skupienie" title="Wyjdź z trybu skupienia (Esc)"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>Wyjdź z trybu skupienia</button>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><marker id="grot" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--tekst)"/></marker></defs></svg>'''
-        dane = {'lekcja-dane': {'klucz': f'{p["id"]}/{l["slug"]}', 'tytul': m['tytul'], 'przedmiot': p['nazwa'], 'krotki': m.get('krotki', ''),
+        dane = {'terminy-dane': self.terminy_dane(), 'lekcja-dane': {'klucz': f'{p["id"]}/{l["slug"]}', 'tytul': m['tytul'], 'przedmiot': p['nazwa'], 'krotki': m.get('krotki', ''),
                                 'pojecia': {k: {'termin': v['termin'], 'definicja': v['definicja']} for k, v in p['pojecia'].items() if k in l['uzycia']},
                                 'pojeciaUrl': f'p/{p["id"]}/pojecia.html', 'zglaszanie': self.S.get('zglaszanie', {})}}
         self.strona(f'p/{p["id"]}/{l["slug"]}.html', m['tytul'], tresc, 'lekcja', 'start', opis=m.get('opis', ''), dane=dane)
@@ -715,7 +736,7 @@ self.addEventListener('fetch', e => {
         os.makedirs(WYJ)
         self.kopiuj_zasoby()
         self.strona_glowna(); self.strona_jak(); self.strona_ustawien()
-        self.strona_nowosci(); self.strona_oznaczone(); self.strona_archiwum(); self.strona_404()
+        self.strona_nowosci(); self.strona_oznaczone(); self.strona_powtorki(); self.strona_archiwum(); self.strona_404()
         for p in self.przedmioty:
             self.strona_przedmiotu(p); self.strona_pojec(p); self.strona_sprawdz(p)
             for l in p['lekcje']: self.strona_lekcji(p, l)

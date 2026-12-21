@@ -1,9 +1,10 @@
 /* psychologia-panel – skrypt strony. Bez bibliotek (poza qrcode.js na stronie ustawień).
    Dane tylko w localStorage tej przeglądarki:
    pp-ustawienia  {motyw, tryb, rozmiar, odliczanie}
-   pp-postep      {v, l:{"przedmiot/slug":{s:{sekcja:ts}, z:{sekcja:ts}, o:"sekcja", t:ts}}, q:{"przedmiot/slug#q-id":[ocena, ts]}, ost:"przedmiot/slug"}
+   pp-postep      {v, l:{"przedmiot/slug":{s:{sekcja:ts}, z:{sekcja:ts}, o:"sekcja", t:ts}}, q:{"przedmiot/slug#q-id":[ocena, ts, odstęp w dniach]}, ost:"przedmiot/slug"}
    pp-odpowiedzi  {"przedmiot/slug#q-id": "tekst"}
                   (w postępie lekcji także n:{sekcja:1} – sekcje odznaczone ręcznie)
+   pp-powtorka    {d:"RRRR-MM-DD", n: ile pytań zrobiono dziś w „Powtórce na dziś”, wiecej: o ile powiększono porcję}
    pp-wprowadzenie "1" po przeczytaniu „Jak się uczyć”
    Strona bywa otwarta w kilku kartach albo wraca z pamięci przeglądarki, więc przed zapisem
    zawsze czytamy aktualny stan i podmieniamy tylko to, co zmieniła ta strona.
@@ -47,10 +48,10 @@ function zapiszLekcje(k, ost) {
   n.l[k] = P.l[k]; if (ost) n.ost = k;
   P = n; zapiszP(); utrwal();
 }
-/* zapis oceny jednego pytania */
-function zapiszOcene(k, r) {
+/* zapis oceny jednego pytania (0 jeszcze nie, 1 częściowo, 2 dobrze) */
+function zapiszOcene(k, ocena) {
   const n = czytajP();
-  n.q[k] = r; P.q = n.q;
+  n.q[k] = [ocena, Date.now(), nowyOdstep(n.q[k], ocena)]; P.q = n.q;
   zapisz('pp-postep', n); utrwal();
 }
 /* prośba do przeglądarki, żeby nie usuwała postępu przy braku miejsca (Firefox pyta o zgodę okienkiem, więc go pomijamy) */
@@ -243,6 +244,56 @@ function dniDo(data) {
 const zaIle = n => n < 0 ? 'minęło' : n === 0 ? 'dziś' : n === 1 ? 'jutro' : `za ${n} dni`;
 const dataPL = s => { const [r, m, d] = s.split('-'); return `${+d}.${m}.${r}`; };
 
+/* ---------- powtórki: kiedy pytanie wraca ----------
+   Prosta zasada zamiast rozbudowanego algorytmu: „Jeszcze nie” wraca jutro, „Częściowo” po 2 dniach
+   (albo po połowie poprzedniego odstępu), „Dobrze” po 3 dniach, a potem po coraz dłuższej przerwie (x2,2, najwyżej 60 dni).
+   Przed kolokwium odstęp nie może być dłuższy niż połowa czasu, który do niego został.
+   Po ostatnim terminie przedmiotu jego pytania przestają wracać. */
+const TERMINY = daneJSON('terminy-dane') || {}; // {przedmiot: [daty]} – tylko przedmioty z bieżącego semestru
+const PORCJA = 10;
+const dzien = ts => { const d = new Date(ts); return Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); };
+const dzienDaty = s => Math.round(Date.parse(s + 'T00:00:00Z') / 864e5);
+const dzisiaj = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+const odstepZapisany = r => r[2] || [1, 2, 3][r[0]];
+function nowyOdstep(r, ocena) {
+  if (ocena === 0) return 1;
+  if (!r) return ocena === 1 ? 2 : 3;
+  const byl = odstepZapisany(r), minelo = dzien(Date.now()) - dzien(r[1]);
+  if (ocena === 1) return Math.max(2, Math.round(byl / 2));
+  if (minelo < byl / 2) return byl; // powtórzone tego samego dnia albo dużo za wcześnie: odstęp nie rośnie
+  return Math.min(60, Math.max(3, Math.round(byl * 2.2)));
+}
+/* najbliższy termin jako numer dnia; Infinity = bez terminu, null = przedmiot już nie wraca w powtórkach */
+function terminPrzedmiotu(pid) {
+  const t = TERMINY[pid]; if (!t) return null;
+  if (!t.length) return Infinity;
+  const przyszle = t.map(dzienDaty).filter(d => d >= dzien(Date.now()));
+  return przyszle.length ? Math.min(...przyszle) : null;
+}
+/* numer dnia, w którym pytanie ma wrócić; null = nie wraca */
+function kiedyWraca(k) {
+  const r = P.q[k], t = terminPrzedmiotu(k.split('/')[0]);
+  if (!r || t === null) return null;
+  const od = dzien(r[1]);
+  return od + Math.min(odstepZapisany(r), Math.max(1, Math.ceil((t - od) / 2)));
+}
+const stanDnia = () => { const s = wczytaj('pp-powtorka', {}); return s.d === dzisiaj() ? s : { d: dzisiaj(), n: 0, wiecej: 0 }; };
+/* istnieje(klucz): czy pytanie jest na stronie */
+function planPowtorki(istnieje) {
+  const dzis = dzien(Date.now()), ocenione = Object.keys(P.q).filter(istnieje), wszystkie = ocenione.map(k => ({ k, kiedy: kiedyWraca(k) })).filter(x => x.kiedy !== null);
+  const czekaja = wszystkie.filter(x => x.kiedy <= dzis).map(x => x.k), st = stanDnia();
+  const zostalo = Math.max(0, PORCJA + st.wiecej - st.n);
+  const pozniej = wszystkie.filter(x => x.kiedy > dzis).map(x => x.kiedy), nast = pozniej.length ? Math.min(...pozniej) : null;
+  return { znane: wszystkie.length, poTerminach: !wszystkie.length && ocenione.some(k => k.split('/')[0] in TERMINY), czekaja, ile: Math.min(zostalo, czekaja.length), zrobione: st.n, zaDni: czekaja.length > zostalo ? 1 : nast === null ? null : nast - dzis };
+}
+const pytan = n => `${n} ${n === 1 ? 'pytanie' : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14)) ? 'pytania' : 'pytań'}`;
+const minut = n => `ok. ${Math.max(1, Math.round(n * 0.75))} min`;
+const kiedySlownie = n => n <= 1 ? 'jutro' : `za ${n} dni`;
+function istniejePytanie() {
+  const PYT = daneJSON('pytania-id') || {}, z = new Set(Object.entries(PYT).flatMap(([l, q]) => q.map(x => l + '#' + x)));
+  return k => z.has(k);
+}
+
 /* ---------- strona główna ---------- */
 function stronaGlowna() {
   poZmianie = stronaGlowna;
@@ -273,6 +324,12 @@ function stronaGlowna() {
       }
     }
   }
+  const pow = planPowtorki(istniejePytanie()), skr = $('#powtorka-skrot'), karta = $('#powtorka-stan');
+  if (skr) {
+    skr.classList.toggle('ukryte', !pow.ile);
+    skr.innerHTML = `<span class="tekst"><b>Powtórka na dziś</b> <span class="mute">${pytan(pow.ile)}</span></span><span class="strz" aria-hidden="true">›</span>`;
+  }
+  if (karta) karta.textContent = pow.ile ? `${pytan(pow.ile)}, ${minut(pow.ile)}` : pow.zrobione ? 'zrobiona na dziś' : pow.zaDni ? `następna ${kiedySlownie(pow.zaDni)}` : pow.poTerminach ? 'przedmioty są już po terminach' : 'ruszy po pierwszych pytaniach z lekcji';
   $$('.terminy-lista [data-termin]').forEach(n => { if (dniDo(n.dataset.termin) < 0) n.remove(); });
   const tp = $('.terminy-panel'); if (tp && !$('.terminy-lista li', tp)) tp.remove();
   terminy();
@@ -527,9 +584,10 @@ function stronaLekcji() {
   $$('.tresc .pytanie').forEach(q => przygotujPytanie(q, K + '#' + q.id, ODP, () => rysujPowtorke()));
   function rysujPowtorke() {
     const box = $('#do-powtorki'); if (!box) return;
-    const lista = $$('.tresc .pytanie').filter(q => { const r = P.q[K + '#' + q.id]; return r && r[0] < 2; });
+    const lista = $$('.tresc .pytanie').filter(q => { const r = P.q[K + '#' + q.id]; return r && r[0] < 2 && q.dataset.powtorka !== 'nie'; });
     if (!lista.length) { box.classList.add('ukryte'); return; }
     box.classList.remove('ukryte');
+    box.querySelector('[data-wraca]')?.classList.toggle('ukryte', terminPrzedmiotu(K.split('/')[0]) === null);
     box.querySelector('ul').innerHTML = lista.map(q => {
       const r = P.q[K + '#' + q.id];
       return `<li><a href="#${esc(q.id)}">${esc(q.querySelector('.pyt').textContent.trim())}</a> <span class="maly">(${NAZWY[r[0]]})</span></li>`;
@@ -566,6 +624,7 @@ function przygotujPytanie(q, klucz, ODP, poOcenie) {
     });
   }
   const NAZWY = ['Jeszcze nie', 'Częściowo', 'Dobrze'];
+  const wraca = () => { const d = q.dataset.powtorka === 'nie' ? null : kiedyWraca(klucz); return d === null ? '' : ` Pytanie wróci w „Powtórce na dziś” ${kiedySlownie(d - dzien(Date.now()))}.`; };
   const stan = s => {
     const r = P.q[klucz];
     q.classList.toggle('pokazane', s === 'pokaz' || s === 'ocenione');
@@ -573,7 +632,7 @@ function przygotujPytanie(q, klucz, ODP, poOcenie) {
     if (s === 'pomin') ster.innerHTML = `<div class="ostrzezenie"><p>Na pewno? Nawet nieudana próba sprawia, że poprawną odpowiedź lepiej się potem pamięta.</p><div class="wiersz"><button class="btn" type="button" data-a="pytaj">Spróbuję</button><button class="btn drugi" type="button" data-a="pokaz">Tak, pokaż</button></div></div>`;
     if (s === 'pokaz') ster.innerHTML = '';
     if (s === 'pokaz' || s === 'ocenione') {
-      const oc = s === 'ocenione' ? `<p>Zapisano: ${NAZWY[r[0]]}.${r[0] < 2 ? ' To pytanie trafia do listy „Do powtórki” na końcu lekcji.' : ''}</p><div class="wiersz" style="margin-top:4px"><button class="btn drugi maly-btn" type="button" data-a="pytaj">Spróbuj jeszcze raz</button></div>`
+      const oc = s === 'ocenione' ? `<p>Zapisano: ${NAZWY[r[0]]}.${wraca()}</p><div class="wiersz" style="margin-top:4px"><button class="btn drugi maly-btn" type="button" data-a="pytaj">Spróbuj jeszcze raz</button></div>`
         : `<p>Jak poszło?</p><div class="wiersz" style="margin-top:4px">${[2, 1, 0].map(o => `<button class="btn drugi maly-btn" type="button" data-o="${o}">${NAZWY[o]}</button>`).join('')}</div>`;
       let box = odp.querySelector('.ocena');
       if (!box) { box = el('<div class="ocena"></div>'); odp.append(box); }
@@ -584,7 +643,7 @@ function przygotujPytanie(q, klucz, ODP, poOcenie) {
   q.addEventListener('click', e => {
     const a = e.target.closest('[data-a]'), o = e.target.closest('[data-o]');
     if (a) { stan(a.dataset.a); if (a.dataset.a === 'pokaz') odp.querySelector('.ocena button')?.focus({ preventScroll: true }); }
-    if (o) { zapiszOcene(klucz, [+o.dataset.o, Date.now()]); stan('ocenione'); poOcenie && poOcenie(+o.dataset.o); }
+    if (o) { zapiszOcene(klucz, +o.dataset.o); stan('ocenione'); poOcenie && poOcenie(+o.dataset.o); }
   });
   stan('pytaj');
 }
@@ -714,8 +773,8 @@ function stronaSprawdz() {
   function rysujUst() {
     ust.innerHTML = `<p class="maly" style="margin-bottom:6px">Z której lekcji?</p>
       <div class="wiersz" style="margin-top:0"><button type="button" class="chip" data-l="" aria-pressed="${!wybranaLekcja}">Wszystkie</button>${D.lekcje.map(l => `<button type="button" class="chip" data-l="${esc(l.slug)}" aria-pressed="${wybranaLekcja === l.slug}">${esc(l.krotki)}</button>`).join('')}</div>
-      <label class="przelacznik" style="margin-top:16px"><input type="checkbox" id="tylko-powt"${tylkoPowt ? ' checked' : ''}><span>Tylko pytania do powtórki (ocenione „Częściowo” albo „Jeszcze nie”)</span></label>${maPodstawe ? `<label class="przelacznik" style="margin-top:12px"><input type="checkbox" id="bez-podstawy"${bezPodstawy ? ' checked' : ''}><span>Tylko wymagania z listy zagadnień (bez pytań z podstawy)</span></label>` : ''}
-      <div class="wiersz" style="margin-top:18px"><button type="button" class="btn" id="start-quiz">Zacznij (${lista().length} ${lista().length === 1 ? 'pytanie' : (lista().length % 10 >= 2 && lista().length % 10 <= 4 && (lista().length % 100 < 10 || lista().length % 100 >= 20)) ? 'pytania' : 'pytań'})</button></div>`;
+      <label class="przelacznik" style="margin-top:16px"><input type="checkbox" id="tylko-powt"${tylkoPowt ? ' checked' : ''}><span>Tylko pytania, które sprawiły trudność (ocenione „Częściowo” albo „Jeszcze nie”)</span></label>${maPodstawe ? `<label class="przelacznik" style="margin-top:12px"><input type="checkbox" id="bez-podstawy"${bezPodstawy ? ' checked' : ''}><span>Tylko wymagania z listy zagadnień (bez pytań z podstawy)</span></label>` : ''}
+      <div class="wiersz" style="margin-top:18px"><button type="button" class="btn" id="start-quiz">Zacznij (${pytan(lista().length)})</button></div>`;
     ust.querySelector('#start-quiz').disabled = !lista().length;
   }
   ust.addEventListener('click', e => {
@@ -727,37 +786,92 @@ function stronaSprawdz() {
     if (e.target.id === 'bez-podstawy') { bezPodstawy = e.target.checked; rysujUst(); }
   });
   rysujUst();
-  let kolejka = [], i = 0, wyniki = [];
   function start() {
-    kolejka = lista().slice();
-    for (let j = kolejka.length - 1; j > 0; j--) { const k = Math.floor(Math.random() * (j + 1)); [kolejka[j], kolejka[k]] = [kolejka[k], kolejka[j]]; }
-    i = 0; wyniki = []; ust.classList.add('ukryte'); pokaz();
+    ust.classList.add('ukryte');
+    odpytuj(box, potasuj(lista().slice()), null, (wyniki, ile) => {
+      box.innerHTML = `<div class="qz"><h2 style="margin-bottom:10px">Podsumowanie</h2>
+        <p>Odpowiedziano na ${wyniki.length} z ${ile} pytań.</p>${wynikiHTML(wyniki)}
+        <div class="wiersz"><button class="btn" type="button" id="znowu">Jeszcze raz</button><a class="btn drugi" href="${ROOT}${D.przedmiotUrl}">Wróć do przedmiotu</a></div></div>`;
+      box.querySelector('#znowu').onclick = () => { box.innerHTML = ''; ust.classList.remove('ukryte'); rysujUst(); };
+    });
   }
+}
+const potasuj = t => { for (let j = t.length - 1; j > 0; j--) { const k = Math.floor(Math.random() * (j + 1)); [t[j], t[k]] = [t[k], t[j]]; } return t; };
+const wynikiHTML = w => `<div class="qz-wynik">${[['Dobrze', 2], ['Częściowo', 1], ['Jeszcze nie', 0]].map(([n, o]) => `<span>${n}: ${w.filter(x => x === o).length}</span>`).join('')}</div>`;
+/* pytania jedno po drugim: wspólne dla „Sprawdź się” i „Powtórki na dziś” */
+function odpytuj(box, kolejka, poOcenie, koniec) {
+  let i = 0; const wyniki = [];
   function pokaz() {
-    if (i >= kolejka.length) return koniec();
+    if (i >= kolejka.length) return koniec(wyniki, kolejka.length);
     const q = kolejka[i];
     box.innerHTML = `<div class="qz"><p class="skad">Pytanie ${i + 1} z ${kolejka.length} · ${esc(q.krotki)}${q.podstawa ? ' <span class="plakietka-zakres">podstawa, poza wymaganiami</span>' : ''}</p>
       <div class="pytanie" id="${esc(q.id)}" style="margin:0;padding:0;background:none">${q.pyt}<div class="odpowiedz">${q.odp}<p class="maly" style="margin-top:10px"><a href="${ROOT}${q.url}#${esc(q.id)}">To pytanie w lekcji</a></p></div></div>
       <div class="wiersz" style="margin-top:16px"><button type="button" class="btn drugi maly-btn" id="zakoncz">Zakończ</button></div></div>`;
     const qq = box.querySelector('.pytanie');
     przygotujPytanie(qq, q.klucz, null, o => {
-      wyniki.push(o);
+      wyniki.push(o); poOcenie && poOcenie(o);
       const w = qq.querySelector('.ocena .wiersz');
       w.innerHTML = `<button class="btn maly-btn" type="button" id="nastepne">${i + 1 < kolejka.length ? 'Następne pytanie' : 'Podsumowanie'}</button>`;
       w.querySelector('#nastepne').onclick = () => { i++; pokaz(); scrollTo({ top: 0 }); };
       w.querySelector('#nastepne').focus();
     });
     qq.querySelector('.lbl').remove();
-    box.querySelector('#zakoncz').onclick = koniec;
+    box.querySelector('#zakoncz').onclick = () => koniec(wyniki, kolejka.length);
   }
-  function koniec() {
-    const ile = o => wyniki.filter(x => x === o).length;
-    box.innerHTML = `<div class="qz"><h2 style="margin-bottom:10px">Podsumowanie</h2>
-      <p>Odpowiedziano na ${wyniki.length} z ${kolejka.length} pytań.</p>
-      <div class="qz-wynik"><span>Dobrze: ${ile(2)}</span><span>Częściowo: ${ile(1)}</span><span>Jeszcze nie: ${ile(0)}</span></div>
-      <div class="wiersz"><button class="btn" type="button" id="znowu">Jeszcze raz</button><a class="btn drugi" href="${ROOT}${D.przedmiotUrl}">Wróć do przedmiotu</a></div></div>`;
-    box.querySelector('#znowu').onclick = () => { box.innerHTML = ''; ust.classList.remove('ukryte'); rysujUst(); };
+  pokaz();
+}
+
+/* ---------- powtórka na dziś ---------- */
+function stronaPowtorki() {
+  const pytania = {}; (daneJSON('pytania-dane') || []).forEach(q => pytania[q.klucz] = q);
+  const box = $('#powtorka'), tematy = $('#powtorka-tematy'), jest = k => k in pytania, lekcja = k => k.split('#')[0];
+  let wToku = false;
+  /* najpierw to, co sprawia trudność i ma bliższy termin; najwyżej 4 z jednej lekcji, jeśli jest z czego mieszać */
+  function wybierz(czekaja, ile) {
+    const dzis = dzien(Date.now()), waga = k => [pytania[k].podstawa ? 1 : 0, P.q[k][0], terminPrzedmiotu(k.split('/')[0]), -(dzis - dzien(P.q[k][1])) / odstepZapisany(P.q[k])];
+    const kol = potasuj(czekaja.slice()).map(k => [waga(k), k]).sort(([a], [b]) => { for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return a[i] < b[i] ? -1 : 1; return 0; }).map(x => x[1]);
+    const licz = {}, wyb = [], reszta = [];
+    kol.forEach(k => { const l = lekcja(k); licz[l] = (licz[l] || 0) + 1; (licz[l] <= 4 ? wyb : reszta).push(k); });
+    const zostaje = potasuj(wyb.concat(reszta).slice(0, ile)), wynik = [];
+    /* układanie: za każdym razem z lekcji, z której zostało najwięcej, byle nie dwa razy z rzędu tej samej */
+    while (zostaje.length) {
+      const ost = wynik.length ? lekcja(wynik[wynik.length - 1]) : '', ileZ = k => zostaje.filter(x => lekcja(x) === lekcja(k)).length;
+      const inne = zostaje.filter(k => lekcja(k) !== ost), k = (inne.length ? inne : zostaje).reduce((a, x) => ileZ(x) > ileZ(a) ? x : a);
+      zostaje.splice(zostaje.indexOf(k), 1); wynik.push(k);
+    }
+    return wynik;
   }
+  function rysujTematy() {
+    const l = {};
+    Object.keys(P.q).filter(k => jest(k) && terminPrzedmiotu(k.split('/')[0]) !== null).forEach(k => { const x = l[lekcja(k)] = l[lekcja(k)] || { n: 0, d: 0, q: pytania[k] }; x.n++; if (P.q[k][0] === 2) x.d++; });
+    const w = Object.values(l).filter(x => x.n >= 3 && x.d < x.n).sort((a, b) => a.d / a.n - b.d / b.n).slice(0, 5);
+    tematy.classList.toggle('ukryte', !w.length);
+    tematy.querySelector('ul').innerHTML = w.map(x => `<li><a href="${ROOT}${x.q.url}">${esc(x.q.krotki)}</a><span class="mute">dobrze: ${x.d} z ${x.n}</span><span class="pasek" aria-hidden="true"><i style="width:${100 * x.d / x.n}%"></i></span></li>`).join('');
+  }
+  function start() {
+    const s = planPowtorki(jest); if (!s.ile) return ekran();
+    wToku = true; tematy.classList.add('ukryte'); $('#powtorka-opis').classList.add('ukryte');
+    odpytuj(box, wybierz(s.czekaja, s.ile).map(k => pytania[k]), () => { const d = stanDnia(); d.n++; zapisz('pp-powtorka', d); }, w => {
+      /* niewykorzystany dodatek nie zostaje jako zaległość */
+      const d = stanDnia(); d.wiecej = Math.min(d.wiecej, Math.max(0, d.n - PORCJA)); zapisz('pp-powtorka', d);
+      wToku = false; $('#powtorka-opis').classList.remove('ukryte'); ekran(w);
+    });
+  }
+  function ekran(wyniki) {
+    const s = planPowtorki(jest);
+    let t;
+    if (s.ile) t = `<h2>${wyniki && wyniki.length ? 'Zostało jeszcze' : 'Dziś'}: ${pytan(s.ile)}</h2><p class="mute">To ${minut(s.ile)}. Możesz przerwać w dowolnej chwili, oceny zapisują się od razu.</p><button type="button" class="btn" data-start>${wyniki && wyniki.length ? 'Dokończ' : 'Zacznij'}</button>`;
+    else if (s.zrobione) t = `<h2>Na dziś wystarczy</h2>${wyniki && wyniki.length ? wynikiHTML(wyniki) : ''}<p class="mute">${s.zaDni ? `Następna porcja ${kiedySlownie(s.zaDni)}.` : ''}</p>${s.czekaja.length ? '<button type="button" class="btn drugi" data-wiecej>Chcę jeszcze 5 pytań</button>' : ''}`;
+    else if (s.znane) t = `<h2>Dziś nic do powtórki</h2><p class="mute">Następne pytania wrócą ${kiedySlownie(s.zaDni)}.</p>`;
+    else if (s.poTerminach) t = '<h2>Nic do powtórki</h2><p class="mute">Przedmioty, z których były pytania, są już po terminach.</p>';
+    else t = `<h2>Tu pojawią się pytania z lekcji</h2><p class="mute">Odpowiedz w dowolnej lekcji na pytanie i oceń, jak poszło. Od następnego dnia zacznie wracać tutaj.</p><a class="btn" href="${ROOT}index.html">Przejdź do przedmiotów</a>`;
+    box.innerHTML = `<div class="karta powtorka-stan">${t}</div>`;
+    const b = box.querySelector('[data-start]'); if (b) b.onclick = start;
+    const w = box.querySelector('[data-wiecej]'); if (w) w.onclick = () => { const d = stanDnia(); d.wiecej = d.n - PORCJA + 5; zapisz('pp-powtorka', d); start(); };
+    rysujTematy();
+  }
+  poZmianie = () => { if (!wToku) ekran(); };
+  ekran();
 }
 
 /* ---------- moje oznaczone ---------- */
@@ -859,7 +973,7 @@ function stronaUstawien() {
     const dlg = el(`<dialog aria-label="Wyczyść postęp"><h2>Wyczyścić postęp?</h2><p>Znikną przerobione sekcje, oznaczenia, oceny pytań i wpisane odpowiedzi na tym urządzeniu. Ustawienia wyglądu zostaną. Tego nie da się cofnąć, chyba że wcześniej wyeksportowano plik.</p><div class="wiersz"><button class="btn" type="button" data-t>Tak, wyczyść</button><button class="btn drugi" type="button" data-n>Anuluj</button></div></dialog>`);
     document.body.append(dlg);
     dlg.querySelector('[data-n]').onclick = () => dlg.close();
-    dlg.querySelector('[data-t]').onclick = () => { P = { v: 1, l: {}, q: {} }; zapiszP(); zapisz('pp-odpowiedzi', {}); dlg.close(); toast('Postęp wyczyszczony.'); };
+    dlg.querySelector('[data-t]').onclick = () => { P = { v: 1, l: {}, q: {} }; zapiszP(); zapisz('pp-odpowiedzi', {}); zapisz('pp-powtorka', {}); dlg.close(); toast('Postęp wyczyszczony.'); };
     dlg.addEventListener('close', () => dlg.remove());
     dlg.showModal();
   });
@@ -897,7 +1011,7 @@ function kompakt() {
     const s = Object.keys(v.s || {}), z = Object.keys(v.z || {});
     if (s.length || z.length || v.o) l[k] = [s, z, v.o || '', Math.floor((v.t || 0) / 1000)];
   });
-  const q = {}; Object.entries(P.q).forEach(([k, r]) => q[k] = [r[0], Math.floor((r[1] || 0) / 1000)]);
+  const q = {}; Object.entries(P.q).forEach(([k, r]) => q[k] = [r[0], Math.floor((r[1] || 0) / 1000), odstepZapisany(r)]);
   return { v: 1, u: U, l, q, o: P.ost || '' };
 }
 function rozwin(d) {
@@ -905,7 +1019,7 @@ function rozwin(d) {
   Object.entries(d.l || {}).forEach(([k, [s, z, o, t]]) => {
     l[k] = { s: Object.fromEntries(s.map(x => [x, t * 1000 || 1])), z: Object.fromEntries(z.map(x => [x, t * 1000 || 1])), o, t: t * 1000 };
   });
-  const q = {}; Object.entries(d.q || {}).forEach(([k, r]) => q[k] = [r[0], r[1] * 1000]);
+  const q = {}; Object.entries(d.q || {}).forEach(([k, r]) => q[k] = [r[0], r[1] * 1000, r[2] || odstepZapisany(r)]);
   return { v: 1, l, q, ost: d.o, u: d.u };
 }
 /* Zwarty zapis postępu do kodu QR: zamiast identyfikatorów ich krótkie skróty, zamiast dat „ile temu”.
@@ -919,20 +1033,21 @@ function zakodujZwarte() {
   const klucze = [...new Set([...Object.keys(P.l), ...Object.keys(pyt)])].filter(k => {
     const v = P.l[k] || {}; return pyt[k] || v.o || Object.keys(v.s || {}).length || Object.keys(v.z || {}).length;
   });
-  u(1, 1); u(MOZLIWE.motyw.indexOf(U.motyw), 1); u(MOZLIWE.tryb.indexOf(U.tryb) + 4 * MOZLIWE.rozmiar.indexOf(U.rozmiar) + 16 * U.odliczanie, 1);
+  u(2, 1); u(MOZLIWE.motyw.indexOf(U.motyw), 1); u(MOZLIWE.tryb.indexOf(U.tryb) + 4 * MOZLIWE.rozmiar.indexOf(U.rozmiar) + 16 * U.odliczanie, 1);
   u(teraz, 4); u(klucze.indexOf(P.ost) + 1, 2); u(klucze.length, 2);
   klucze.forEach(k => {
     const v = P.l[k] || {}, s = Object.keys(v.s || {}).slice(0, 255), z = Object.keys(v.z || {}).slice(0, 255), q = (pyt[k] || []).slice(0, 255);
     u(skrot(k, 24), 3); u(v.t ? Math.min(2 ** 24 - 2, Math.max(0, Math.ceil(teraz - v.t / 6e4))) : 2 ** 24 - 1, 3); u(v.o ? skrot(v.o, 16) : 0, 2);
     u(s.length, 1); s.forEach(x => u(skrot(x, 16), 2));
     u(z.length, 1); z.forEach(x => u(skrot(x, 16), 2));
-    u(q.length, 1); q.forEach(x => { const r = P.q[k + '#' + x]; u(skrot(x, 16), 2); u(r[0] * 16384 + Math.min(16383, Math.max(0, Math.ceil((teraz - r[1] / 6e4) / 60))), 2); });
+    u(q.length, 1); q.forEach(x => { const r = P.q[k + '#' + x]; u(skrot(x, 16), 2); u(r[0] * 16384 + Math.min(16383, Math.max(0, Math.ceil((teraz - r[1] / 6e4) / 60))), 2); u(odstepZapisany(r), 1); });
   });
   return 'k' + b64u(Uint8Array.from(b));
 }
 function odkodujZwarte(b) {
   let i = 0; const u = n => { let x = 0; while (n--) { if (i >= b.length) throw new Error('za krótkie'); x = x * 256 + b[i++]; } return x; };
-  if (u(1) !== 1) throw new Error('nieznana wersja');
+  const wersja = u(1); // 1 = bez odstępów powtórek
+  if (wersja !== 1 && wersja !== 2) throw new Error('nieznana wersja');
   const motyw = MOZLIWE.motyw[u(1)], c = u(1);
   const wynik = { v: 1, l: {}, q: {}, ost: '', u: poprawneU({ motyw, tryb: MOZLIWE.tryb[c & 3], rozmiar: MOZLIWE.rozmiar[c >> 2 & 3], odliczanie: !!(c >> 4) }), nieznane: 0 };
   const teraz = u(4), ost = u(2), ile = u(2), PYT = daneJSON('pytania-id') || {};
@@ -942,7 +1057,7 @@ function odkodujZwarte(b) {
     const lista = () => { const w = {}; for (let j = u(1); j > 0; j--) { const id = z.sek[u(2)]; if (id) w[id] = t || 1; else wynik.nieznane++; } return w; };
     const s = z ? lista() : pomin(2), oz = z ? lista() : pomin(2);
     if (z) wynik.l[z.k] = { s, z: oz, o: z.sek[o] || '', t };
-    for (let j = u(1); j > 0; j--) { const id = u(2), r = u(2), q = z && z.pyt[id]; if (q) wynik.q[z.k + '#' + q] = [r >> 14, (teraz - (r & 16383) * 60) * 6e4]; else wynik.nieznane++; }
+    for (let j = u(1); j > 0; j--) { const id = u(2), r = u(2), odst = wersja > 1 ? u(1) : 0, q = z && z.pyt[id]; if (q) wynik.q[z.k + '#' + q] = [r >> 14, (teraz - (r & 16383) * 60) * 6e4, odst || [1, 2, 3][r >> 14]]; else wynik.nieznane++; }
     if (z && n === ost) wynik.ost = z.k;
   }
   function pomin(bajty) { const n = u(1); i += n * bajty; wynik.nieznane += n; return {}; }
@@ -970,5 +1085,5 @@ async function rozpakuj(s) {
 
 /* ---------- start ---------- */
 rysujInstalacje();
-({ start: stronaGlowna, przedmiot: stronaPrzedmiotu, jak: stronaJak, lekcja: stronaLekcji, pojecia: stronaPojec, sprawdz: stronaSprawdz, oznaczone: stronaOznaczone, ustawienia: stronaUstawien }[STRONA] || (() => {}))();
+({ start: stronaGlowna, przedmiot: stronaPrzedmiotu, jak: stronaJak, lekcja: stronaLekcji, pojecia: stronaPojec, sprawdz: stronaSprawdz, powtorka: stronaPowtorki, oznaczone: stronaOznaczone, ustawienia: stronaUstawien }[STRONA] || (() => {}))();
 })();

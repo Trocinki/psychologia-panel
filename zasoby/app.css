@@ -42,7 +42,7 @@ a,button,input,label,summary,[role=button]{touch-action:manipulation}
 :focus-visible{outline:3px solid var(--wyroznienie);outline-offset:2px;border-radius:6px}
 .mute{color:var(--mute)}
 .maly{font-size:.84em;color:var(--mute)}
-.ukryte{display:none!important}
+.ukryte,[hidden]{display:none!important}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .przeskocz{position:absolute;left:12px;top:-60px;z-index:50;background:var(--karta);padding:10px 16px;border-radius:12px;box-shadow:var(--cien)}
 .przeskocz:focus{top:12px}
@@ -584,3 +584,15 @@ a.kafel:hover{top:-2px;box-shadow:var(--cienH)}
 .spis li.widmo a{font-style:normal;opacity:.85}
 .spis li.widmo::before{content:"";position:absolute;left:8px;top:8px;width:18px;height:18px;border-radius:50%;border:1.5px dashed color-mix(in srgb,var(--mute) 60%,transparent)}
 .toast button.pozniej{background:none;color:inherit;font-weight:400;text-decoration:underline;text-underline-offset:3px;padding:0 4px}
+
+/* ---------- powtórka na dziś ---------- */
+.skroty{display:flex;flex-wrap:wrap;gap:0 14px}
+.skroty .wroc{flex:1 1 300px}
+.powtorka-stan h2{font-size:24px;margin-bottom:8px}
+.powtorka-stan .btn{margin-top:4px}
+#powtorka-tematy{margin-top:18px}
+#powtorka-tematy h2{font-size:20px;margin-bottom:4px}
+#powtorka-tematy ul{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+#powtorka-tematy li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 14px}
+#powtorka-tematy li .mute{font-size:15px}
+#powtorka-tematy .pasek{flex:1 0 100%}

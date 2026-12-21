@@ -1,6 +1,8 @@
 {"lekcje": [
-  {"slug": "temperament", "tytul": "Temperament"},
-  {"slug": "inteligencja", "tytul": "Inteligencja"},
+  {"slug": "temperament-u-dzieci", "tytul": "Temperament u dzieci: Thomas i Chess, Buss i Plomin"},
+  {"slug": "temperament-u-doroslych", "tytul": "Temperament u dorosłych: Strelau i Zuckerman"},
+  {"slug": "inteligencja", "tytul": "Inteligencja a kompetencje szkolne"},
   {"slug": "inteligencja-emocjonalna-i-spoleczna", "tytul": "Inteligencja emocjonalna i społeczna"},
-  {"slug": "osobowosc-i-stres", "tytul": "Osobowość i stres"}
+  {"slug": "osobowosc", "tytul": "Osobowość: badania leksykalne, Wielka Piątka, HEXACO"},
+  {"slug": "stres", "tytul": "Stres i style radzenia sobie"}
 ]}

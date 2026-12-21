@@ -253,6 +253,13 @@ Widmo to wygaszona pozycja, która mówi „to jest w wymaganiach, ale jeszcze t
 - Gdy materiał się znajdzie, usuń `data-widmo` i napisz treść. `id` zostaw bez zmian.
 - Jeśli część zagadnienia da się pewnie opisać, napisz zwykłą sekcję z tym, co jest, a o reszcie dodaj jedno zdanie. Widmo jest dla punktów, o których nie da się napisać nic pewnego.
 
+### 4.14 Pytania a „Powtórka na dziś”
+
+Ocenione pytania z lekcji wracają potem na stronie „Powtórka na dziś”, a wszystkie są też w „Sprawdź się”. W obu miejscach pytanie jest **samo, bez tekstu lekcji i wymieszane z pytaniami z innych lekcji**. Dlatego:
+
+- Pytanie ma być zrozumiałe bez kontekstu. Napisz, o czyją teorię chodzi („U Junga: czym różni się…?”), i unikaj zwrotów typu „w przykładzie powyżej”, „zanim przeczytasz dalej”, „te trzy”.
+- Jeśli pytanie ma sens tylko w lekcji (na przykład rozgrzewka przed tekstem albo pytanie do rysunku obok), dodaj `data-powtorka="nie"`: `<div class="pytanie" id="q-…" data-powtorka="nie">`. Zostanie w lekcji, ale nie trafi do powtórek ani do „Sprawdź się”.
+
 ## 5. Zasady pisania (obowiązkowe)
 
 1. **Po polsku, neutralnie płciowo.** Bez form „zrobiłeś/zrobiłaś”, „jesteś gotowy”. Pisz bezosobowo albo w 2. os. bez rodzaju: „możesz”, „zauważ”, „warto”, „łatwo pomylić”.
