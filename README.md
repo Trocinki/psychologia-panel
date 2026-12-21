@@ -26,4 +26,4 @@ python3 narzedzia/build.py             # zbuduj docs/
 cd docs && python3 -m http.server 8080 # podgląd na http://localhost:8080/
 ```
 
-Błędy w treści najlepiej zgłaszać przyciskiem „Zgłoś błąd” pod sekcją lekcji (tworzy zgłoszenie w Issues).
+Błędy w treści najlepiej zgłaszać przyciskiem „Zgłoś błąd” pod sekcją lekcji (otwiera formularz Google z wypełnioną lekcją i sekcją).

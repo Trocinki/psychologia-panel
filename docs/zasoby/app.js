@@ -430,6 +430,15 @@ function stronaLekcji() {
   /* zgłoś błąd */
   function zglos(s) {
     const Z = D.zglaszanie || {};
+    if (Z.formularz) {
+      const nr = sekcje.indexOf(s) + 1;
+      const u = new URL(Z.formularz);
+      u.searchParams.set('usp', 'pp_url');
+      u.searchParams.set(Z.pole_lekcja, `${D.przedmiot ? D.przedmiot + ' – ' : ''}${D.tytul}`);
+      u.searchParams.set(Z.pole_sekcja, `${nr}. ${tytulSek(s)} (#${s.id})`);
+      window.open(u.href, '_blank', 'noopener');
+      return;
+    }
     const dlg = el(`<dialog aria-label="Zgłoś błąd"><h2>Zgłoś błąd</h2>
       <p class="maly">Lekcja: ${esc(D.tytul)}<br>Sekcja: ${esc(tytulSek(s))}</p>
       <label for="zg-tekst" class="maly">Co jest nie tak? Możesz wkleić fragment i napisać, jak powinno być.</label>
