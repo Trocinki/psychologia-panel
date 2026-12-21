@@ -78,6 +78,8 @@ const ua = navigator.userAgent;
 const IOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const ANDROID = /Android/.test(ua);
 const FIREFOX = /Firefox\//.test(ua);
+const W_APCE = /FBAN|FBAV|FB_IAB|Instagram|Line\/|Snapchat|TikTok/.test(ua);
+const CHROME = /Chrome\//.test(ua) && !/Firefox|FxiOS|OPR\/|wv\)/.test(ua);
 const SAFARI_MAC = !IOS && /Macintosh/.test(ua) && /Version\/[\d.]+.*Safari/.test(ua);
 const zainstalowana = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 let odroczony = window.__ppInstalacja || null;
@@ -87,21 +89,16 @@ window.addEventListener('appinstalled', () => { odroczony = null; rysujInstalacj
 function instrukcjaInstalacji() {
   if (zainstalowana()) return '<p>Aplikacja jest już zainstalowana na tym urządzeniu i działa też bez internetu.</p>';
   if (odroczony) return `<p>Strona otworzy się jak zwykła aplikacja, z własną ikoną, i będzie działać bez internetu.</p><button class="btn" type="button" data-zainstaluj>Zainstaluj aplikację</button>`;
+  if (W_APCE) return `<p>Ta strona jest otwarta wewnątrz innej aplikacji (np. Messengera albo Instagrama), a tam nie da się jej zainstalować.</p><p>Wybierz z menu tej aplikacji <b>„Otwórz w przeglądarce”</b>${IOS ? ' (Safari)' : ' (Chrome)'} i tam stuknij przycisk <b>„Aplikacja”</b> na górze strony.</p>`;
   if (IOS) return `<p>Na iPhonie i iPadzie nie ma przycisku instalacji, ale da się to zrobić w czterech krokach:</p>
     <div class="instr"><ol>
       <li>Otwórz tę stronę w <b>Safari</b>.</li>
       <li>Stuknij <b>Udostępnij</b> ${ICO.udostepnij} na dolnym pasku (na iPadzie jest u góry).</li>
       <li>Przewiń listę w dół i wybierz <b>„Do ekranu początkowego”</b>.</li>
       <li>Stuknij <b>„Dodaj”</b>. Ikona pojawi się na ekranie początkowym.</li>
-    </ol></div><p class="maly">Jeśli strona jest otwarta w Messengerze albo na Instagramie, najpierw wybierz „Otwórz w przeglądarce”.</p>`;
-  if (ANDROID && FIREFOX) return `<p>Firefox nie ma przycisku instalacji aplikacji. Najprościej otworzyć tę stronę w <b>Chrome</b> i tam stuknąć przycisk „Aplikacja” na górze.</p><p class="maly">W Firefoksie można też wybrać z menu ⋮ „Dodaj do ekranu głównego”, ale wtedy strona może działać jak zwykła zakładka, a nie jak osobna aplikacja.</p>`;
-  if (ANDROID) return `<p>Jeśli nie widać przycisku instalacji, zrób to z menu przeglądarki:</p>
-    <div class="instr"><ol>
-      <li>Otwórz tę stronę w <b>Chrome</b>.</li>
-      <li>Stuknij menu <b>⋮</b> w prawym górnym rogu.</li>
-      <li>Wybierz <b>„Zainstaluj aplikację”</b> albo <b>„Dodaj do ekranu głównego”</b>.</li>
-      <li>Potwierdź. Ikona pojawi się na ekranie głównym.</li>
-    </ol></div><p class="maly">Jeśli strona jest otwarta w Messengerze albo na Instagramie, najpierw wybierz „Otwórz w Chrome” z menu ⋮.</p>`;
+    </ol></div>`;
+  if (ANDROID && !CHROME) return `<p>Ta przeglądarka nie instaluje stron jako aplikacji.</p><p>Otwórz tę stronę w <b>Chrome</b> i stuknij przycisk <b>„Aplikacja”</b> na górze strony.</p>`;
+  if (ANDROID) return `<p>Chrome nie przygotował jeszcze instalacji. Zdarza się to przy pierwszym wejściu na stronę.</p><p>Odśwież stronę i stuknij „Aplikacja” jeszcze raz. Jeśli dalej nic się nie dzieje, stuknij menu <b>⋮</b> w prawym górnym rogu Chrome i wybierz <b>„Zainstaluj aplikację”</b>.</p>`;
   if (FIREFOX) return '<p>Firefox na komputerze nie instaluje stron jako aplikacji. Otwórz tę stronę w Chrome albo Edge i kliknij ikonę instalacji po prawej stronie paska adresu.</p>';
   if (SAFARI_MAC) return '<p>W Safari na Macu wybierz z menu <b>Plik → Dodaj do Docka</b>.</p>';
   return '<p>W Chrome lub Edge kliknij ikonę instalacji po prawej stronie paska adresu albo wybierz z menu <b>⋮ → „Zainstaluj…”</b>.</p>';
