@@ -1,0 +1,29 @@
+{
+ "name": "Psychologia · panel",
+ "short_name": "Psychologia",
+ "description": "Lekcje z psychologii: wyjaśnienia, schematy, pytania do samosprawdzenia. Opracowanie studenckie.",
+ "lang": "pl",
+ "start_url": "./index.html",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#fbf6ef",
+ "theme_color": "#fbf6ef",
+ "icons": [
+  {
+   "src": "zasoby/ikony/ikona-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "zasoby/ikony/ikona-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "zasoby/ikony/ikona-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

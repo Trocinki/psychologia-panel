@@ -1,0 +1,18 @@
+{
+  "semestry": [
+    {"id": "2026-zima", "nazwa": "Semestr 3, zima 2026/27", "aktualny": true}
+  ],
+  "przedmioty": [
+    {"id": "osobowosc-konw", "nazwa": "Osobowość – konwersatorium", "krotka": "Osobowość, konw.", "semestr": "2026-zima",
+     "opis": "Dziewięć klasycznych teorii osobowości: od Freuda do Skinnera.",
+     "terminy": [{"co": "Kolokwium", "data": "2027-01-13"}]},
+    {"id": "osobowosc-w", "nazwa": "Osobowość – wykład", "krotka": "Osobowość, wykład", "semestr": "2026-zima", "terminy": []},
+    {"id": "pri-konw", "nazwa": "Podstawy różnic indywidualnych – konwersatorium", "krotka": "PRI, konw.", "semestr": "2026-zima",
+     "terminy": [{"co": "Kolokwium", "data": "2027-01-20"}]},
+    {"id": "pri-w", "nazwa": "Podstawy różnic indywidualnych – wykład", "krotka": "PRI, wykład", "semestr": "2026-zima", "terminy": []},
+    {"id": "diagnoza", "nazwa": "Diagnoza psychologiczna", "krotka": "Diagnoza", "semestr": "2026-zima", "terminy": []},
+    {"id": "seksuologia", "nazwa": "Seksuologia", "krotka": "Seksuologia", "semestr": "2026-zima", "terminy": []},
+    {"id": "pomiar", "nazwa": "Pomiar psychofizjologiczny", "krotka": "Pomiar", "semestr": "2026-zima", "terminy": []},
+    {"id": "wzor", "nazwa": "Przykładowa lekcja", "krotka": "Wzór", "semestr": "2026-zima", "ukryty": true, "terminy": []}
+  ]
+}

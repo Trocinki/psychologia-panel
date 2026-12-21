@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="pl" data-root="">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ustawienia · Psychologia · panel</title>
+<meta name="description" content="Lekcje z psychologii: wyjaśnienia, schematy, pytania do samosprawdzenia. Opracowanie studenckie.">
+<meta name="theme-color" content="#fbf6ef">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="zasoby/ikony/favicon-64.png" type="image/png">
+<link rel="apple-touch-icon" href="zasoby/ikony/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Psychologia">
+<link rel="stylesheet" href="zasoby/fonty.css?v=7593ac4c">
+<link rel="stylesheet" href="zasoby/app.css?v=7593ac4c">
+<script>(function(){var h=document.documentElement,s={};try{s=JSON.parse(localStorage.getItem('pp-ustawienia'))||{}}catch(e){}
+h.setAttribute('data-motyw',s.motyw||'morela');h.setAttribute('data-rozmiar',s.rozmiar||'m');
+var t=s.tryb||'auto';if(t==='ciemny'||(t==='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches))h.setAttribute('data-ciemny','');
+h.className+=' js';
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__ppInstalacja=e});
+try{if(!localStorage.getItem('pp-wprowadzenie')&&location.hash.indexOf('#przenies=')!==0&&!/bot|crawl|spider|lighthouse/i.test(navigator.userAgent)){localStorage.setItem('pp-test','1');location.replace('jak-sie-uczyc.html?dalej='+encodeURIComponent(location.pathname+location.search+location.hash))}}catch(e){}
+})();</script>
+</head>
+<body data-strona="ustawienia">
+<a class="przeskocz" href="#tresc">Przejdź do treści</a>
+<header class="gora"><a class="logo" href="index.html">Psychologia<span>panel</span></a><nav class="nav" aria-label="Główna nawigacja"><a href="index.html"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h4v14H4zM10 5h4v14h-4zM16.2 6.2l3.4-.9 3.2 13.2-3.4.9z"/></svg>Przedmioty</a><a href="jak-sie-uczyc.html"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.1v.1h5v-.1c0-.8.4-1.6 1.1-2.1A6 6 0 0 0 12 3z"/></svg>Jak się uczyć</a><a href="ustawienia.html" aria-current="page"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Ustawienia</a></nav></header>
+<main id="tresc">
+<div class="strona waska">
+<div class="karta ukryte" id="import-qr" style="margin-bottom:20px"></div>
+<div class="naglowek-strony"><h1>Ustawienia</h1><p class="mute">Zapisują się na tym urządzeniu, bez zakładania konta.</p></div>
+<h2 class="sh">Motyw</h2><div class="motywy"><button type="button" class="motyw" data-motyw-wybor="morela" aria-pressed="false"><em><i style="background:#fbf6ef"></i><i style="background:#f0a17c"></i><i style="background:#e8875e"></i></em><b style="font-family:'Figtree',sans-serif">Morela</b><span>Ciepły, domyślny</span></button><button type="button" class="motyw" data-motyw-wybor="sliwka" aria-pressed="false"><em><i style="background:#fffaf6"></i><i style="background:#fbebe3"></i><i style="background:#8e4a6b"></i></em><b style="font-family:'Lexend',sans-serif">Śliwka</b><span>Miękki, pudrowy</span></button><button type="button" class="motyw" data-motyw-wybor="kakao" aria-pressed="false"><em><i style="background:#f4eee6"></i><i style="background:#3d2b22"></i><i style="background:#dc9c3f"></i></em><b style="font-family:'Manrope',sans-serif">Kakao</b><span>Stonowany, kawowy</span></button><button type="button" class="motyw" data-motyw-wybor="szalwia" aria-pressed="false"><em><i style="background:#f5f4ee"></i><i style="background:#97b088"></i><i style="background:#56704f"></i></em><b style="font-family:'Manrope',sans-serif">Szałwia</b><span>Spokojna zieleń</span></button><button type="button" class="motyw" data-motyw-wybor="zatoka" aria-pressed="false"><em><i style="background:#f7f2ea"></i><i style="background:#2f6d77"></i><i style="background:#e3a77d"></i></em><b style="font-family:'Lexend',sans-serif">Zatoka</b><span>Piasek i morze</span></button><button type="button" class="motyw" data-motyw-wybor="swiateczny" aria-pressed="false"><em><i style="background:#1f5a3c"></i><i style="background:#b3262e"></i><i style="background:#d4a64a"></i></em><b style="font-family:'Figtree',sans-serif">Świąteczny</b><span>Na grudzień</span></button></div>
+<h2 class="sh">Tryb</h2><div class="seg" role="group" aria-label="Tryb"><button type="button" data-tryb="jasny">Jasny</button><button type="button" data-tryb="ciemny">Ciemny</button><button type="button" data-tryb="auto">Jak w systemie</button></div>
+<h2 class="sh">Wielkość tekstu</h2><div class="seg" role="group" aria-label="Wielkość tekstu"><button type="button" data-rozmiar-wybor="s">Mniejszy</button><button type="button" data-rozmiar-wybor="m">Normalny</button><button type="button" data-rozmiar-wybor="l">Większy</button></div>
+<p style="margin-top:14px;max-width:60ch">Tak wygląda zwykły tekst lekcji w wybranym rozmiarze. Freud opisywał osobowość jako układ trzech struktur: id, ego i superego.</p>
+<h2 class="sh">Terminy</h2>
+<label class="przelacznik"><input type="checkbox" id="odliczanie"><span>Pokazuj odliczanie dni do kolokwiów i egzaminów<br><span class="maly">Domyślnie wyłączone. Daty są zawsze widoczne, a licznik dni dla części osób bywa stresujący.</span></span></label>
+<h2 class="sh">Aplikacja na telefon i komputer</h2>
+<div class="karta"><div data-instalacja></div></div>
+<h2 class="sh">Przenieś postęp na inne urządzenie</h2>
+<p class="mute" style="max-width:62ch">Postęp i ustawienia są zapisane tylko w tej przeglądarce. Żeby mieć je też na telefonie albo na drugim komputerze, przenieś je jednym z dwóch sposobów. Nic nie trafia na żaden serwer.</p>
+<div class="przenies">
+<div class="karta"><h3>Kodem QR</h3><p class="maly" style="margin:0">Najprościej, z komputera na telefon</p>
+<ol><li>Na komputerze kliknij „Pokaż kod”.</li><li>Na telefonie otwórz aparat i skieruj go na kod.</li><li>Stuknij link, który pojawi się na ekranie telefonu.</li><li>Strona zapyta, czy wczytać postęp. Potwierdź.</li></ol>
+<div id="qr-box" class="ukryte"></div>
+<button type="button" class="btn" id="pokaz-qr">Pokaż kod</button></div>
+<div class="karta"><h3>Plikiem</h3><p class="maly" style="margin:0">Działa między dowolnymi urządzeniami</p>
+<ol><li>Kliknij „Eksportuj postęp”. Pobierze się mały plik <b>psychologia-panel-postep.json</b>.</li><li>Przenieś go na drugie urządzenie, na przykład wyślij sobie mailem albo wrzuć na Dysk Google.</li><li>Na drugim urządzeniu wejdź w Ustawienia i kliknij „Importuj z pliku”.</li><li>Wybierz ten plik i potwierdź.</li></ol>
+<div class="wiersz"><button type="button" class="btn" id="eksport">Eksportuj postęp</button><button type="button" class="btn drugi" id="import">Importuj z pliku</button></div>
+<input type="file" id="import-plik" accept=".json,application/json" hidden>
+<div id="plik-info"></div></div>
+</div>
+<p class="maly" style="margin-top:14px">Przy przenoszeniu postęp z obu urządzeń się łączy: nic nie znika.</p>
+<h2 class="sh">Wyczyść postęp</h2>
+<p class="mute" style="max-width:62ch">Usuwa przerobione sekcje, oznaczenia, oceny pytań i wpisane odpowiedzi z tej przeglądarki.</p>
+<button type="button" class="btn drugi" id="wyczysc">Wyczyść postęp…</button>
+</div>
+</main>
+<footer class="stopka"><p>Opracowanie studenckie, a nie oficjalne materiały uczelni. Może zawierać błędy: zgłaszaj je przyciskiem „Zgłoś błąd” pod każdą sekcją.</p><p><a href="nowosci.html">Co nowego</a> · <a href="oznaczone.html">Moje oznaczone</a> · Wersja z 21 grudnia 2026</p></footer>
+<nav class="zakladki" aria-label="Nawigacja"><a href="index.html"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h4v14H4zM10 5h4v14h-4zM16.2 6.2l3.4-.9 3.2 13.2-3.4.9z"/></svg>Przedmioty</a><a href="jak-sie-uczyc.html"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.1v.1h5v-.1c0-.8.4-1.6 1.1-2.1A6 6 0 0 0 12 3z"/></svg>Jak się uczyć</a><a href="ustawienia.html" aria-current="page"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Ustawienia</a></nav>
+<script src="zasoby/qrcode.js?v=7593ac4c" defer></script><script src="zasoby/app.js?v=7593ac4c" defer></script>
+</body>
+</html>

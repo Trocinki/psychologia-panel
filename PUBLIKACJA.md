@@ -1,0 +1,29 @@
+# Publikacja – instrukcja dla kolejnych wątków
+
+Repozytorium: `Trocinki/psychologia-panel` (publiczne), GitHub Pages z gałęzi `main`, katalog `/docs`.
+Kopia robocza współdzielona przez wątki projektu: `/mnt/project-files/psychologia-panel/` (bez `.git`).
+
+## Dodanie albo poprawienie lekcji
+
+1. Zapisz lekcję w `/mnt/project-files/psychologia-panel/tresci/<przedmiot>/<NN>-<slug>.html` zgodnie z `LESSON_FORMAT.md`.
+   Przy poprawce: dopisz wpis w `meta.zmiany` i zmień `meta.zaktualizowano`. Nie zmieniaj `id` sekcji ani pytań.
+2. Sklonuj repo (jeśli nie ma go w sesji): `git clone https://github.com/Trocinki/psychologia-panel`.
+3. Skopiuj treści z folderu projektu do repo:
+   `rsync -a /mnt/project-files/psychologia-panel/tresci/ <repo>/tresci/`
+4. `python3 narzedzia/build.py` – musi pokazać „Bez problemów”. Podgląd: `cd docs && python3 -m http.server 8080`.
+5. `git add -A && git commit -m "Lekcja: …" && git push` na `main`. Strona odświeża się w 1–2 minuty.
+   Osoby z otwartą stroną zobaczą komunikat „Jest nowsza wersja strony – Odśwież”.
+6. Skopiuj repo z powrotem do folderu projektu (bez `.git`):
+   `rsync -a --exclude .git <repo>/ /mnt/project-files/psychologia-panel/`
+
+## Nowy przedmiot albo nowy semestr
+
+- Przedmiot: dopisz go w `tresci/przedmioty.json` (id = nazwa katalogu w `tresci/`).
+- Terminy kolokwiów/egzaminów: pole `terminy` przedmiotu, daty `RRRR-MM-DD`.
+- Nowy semestr: dodaj wpis w `semestry` z `"aktualny": true` i zdejmij `aktualny` ze starego. Przedmioty starego semestru znikną ze strony głównej i będą w „Poprzednie semestry”; adresy lekcji i postęp zostają.
+
+## Czego nie robić
+
+- Nie edytuj `docs/` ręcznie – zawsze przez `build.py`.
+- Nie zmieniaj nazw plików lekcji (adres = slug) ani `id` sekcji/pytań po publikacji – na nich jest zapisany postęp ludzi.
+- Strona jest publiczna: bez nazwisk prowadzących i studentów, bez przepisanych slajdów.

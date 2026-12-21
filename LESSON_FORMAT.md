@@ -1,0 +1,233 @@
+# Format lekcji – psychologia-panel
+
+Wersja 1 (2026-12-21). Ten plik opisuje, jak napisać lekcję, żeby strona ją poprawnie wyświetliła.
+Wątek budujący stronę (szkielet, motywy, PWA) i wątki piszące treści pracują równolegle: **treści piszesz tylko według tego pliku, bez własnego CSS i bez własnego szablonu strony.**
+
+## 1. Gdzie zapisać
+
+```
+/mnt/project-files/psychologia-panel/tresci/<przedmiot>/<NN>-<slug>.html
+```
+
+- `<przedmiot>` – jeden z identyfikatorów:
+  `osobowosc-konw`, `osobowosc-w`, `pri-konw`, `pri-w`, `diagnoza`, `seksuologia`, `pomiar`.
+- `<NN>` – dwucyfrowy numer kolejności (`01`, `02`…). `<slug>` – małe litery, bez polskich znaków, myślniki.
+  Przykład: `tresci/osobowosc-konw/01-freud.html` → adres na stronie `p/osobowosc-konw/freud.html`.
+- Plik to **fragment HTML**, nie cały dokument: bez `<html>`, `<head>`, `<body>`, `<style>`, bez linków do fontów i bez zewnętrznych skryptów.
+- Kodowanie UTF-8. Wcięcia dowolne.
+- Pliki zaczynające się od `_` (np. `_szkic.html`) są pomijane przy budowaniu.
+
+Generator w Pythonie jest w porządku (tak jak w `lekcje/src-konw/`), ale efektem ma być ten jeden plik `.html` w `tresci/`.
+
+## 2. Szkielet pliku
+
+```html
+<script type="application/json" id="meta">
+{
+  "tytul": "Zygmunt Freud i psychoanaliza",
+  "krotki": "Freud",
+  "nadtytul": "Teorie psychodynamiczne",
+  "opis": "Struktura osobowości, poziomy świadomości, mechanizmy obronne, fazy rozwoju i metody badań.",
+  "zaktualizowano": "2026-12-21",
+  "zmiany": [
+    {"data": "2026-12-21", "opis": "Pierwsza wersja."}
+  ],
+  "zrodla": [
+    {"typ": "zajecia", "opis": "Prezentacja z konwersatorium (grupa 3), 2026"},
+    {"typ": "podrecznik", "opis": "Hall, Lindzey, Campbell: Teorie osobowości, rozdz. 2"}
+  ],
+  "pojecia": {
+    "id":  {"termin": "Id (ono)", "definicja": "Najstarsza, w całości nieświadoma struktura osobowości; zbiornik popędów, działa według zasady przyjemności."},
+    "ego": {"termin": "Ego (ja)", "definicja": "Struktura, która godzi żądania id, superego i rzeczywistości; działa według zasady rzeczywistości."}
+  }
+}
+</script>
+
+<section id="skad-psychoanaliza" data-tytul="Skąd się wzięła psychoanaliza">
+  <p>…</p>
+</section>
+
+<section id="trzy-struktury" data-tytul="Id, ego i superego">
+  <p>…</p>
+</section>
+
+<!-- … kolejne sekcje … -->
+
+<section id="sciaga" class="sciaga" data-tytul="Ściąga">
+  …
+</section>
+```
+
+### Pola `meta`
+
+| pole | wymagane | opis |
+|---|---|---|
+| `tytul` | tak | Pełny tytuł lekcji (nagłówek strony). |
+| `krotki` | tak | Krótka nazwa do list i spisu treści, 1–3 słowa. |
+| `nadtytul` | nie | Mała linijka nad tytułem (np. nurt, blok tematyczny). |
+| `opis` | tak | 1–2 zdania na liście lekcji przedmiotu. |
+| `zaktualizowano` | tak | Data `RRRR-MM-DD` ostatniej zmiany treści. |
+| `zmiany` | tak | Lista zmian, najnowsza na górze. Pokazywana na końcu lekcji i w „Co nowego”. Przy każdej poprawce dopisz wpis i zmień `zaktualizowano`. |
+| `zrodla` | tak | Skąd pochodzi treść. `typ`: `wyklad`, `zajecia`, `podrecznik`, `lektura`, `spoza`. Bez nazwisk prowadzących i studentów. |
+| `pojecia` | tak | Słowniczek lekcji. Klucz = identyfikator (małe litery, bez polskich znaków, myślniki). Z tego budują się dymki w tekście i strona „Pojęcia” przedmiotu. Jedno pojęcie definiuj w jednej lekcji przedmiotu; inne lekcje mogą go używać. |
+| `czas` | nie | Szacowany czas w minutach. Domyślnie liczony z liczby słów i pytań. |
+
+## 3. Sekcje
+
+- Każda sekcja: `<section id="…" data-tytul="…">`. **Jedna sekcja = jedna myśl.** Typowo 5–9 sekcji na lekcję.
+- `id` – unikalny w lekcji, małe litery, bez polskich znaków. **Nie zmieniaj `id` po publikacji** – na nich trzymany jest postęp, zakładki i miejsce, w którym ktoś skończył.
+- Nagłówka `<h2>` nie pisz – strona robi go z `data-tytul`. Wewnątrz sekcji możesz używać `<h3>`.
+- Strona sama dodaje: spis treści z postępem, przycisk „Oznacz”, „Zgłoś błąd” i licznik sekcji. Sekcja liczy się jako przerobiona, gdy ktoś przewinie do jej końca.
+- Ostatnia sekcja to zawsze **ściąga**: `id="sciaga" class="sciaga"`. Krótko, w punktach albo tabelą: tylko to, co trzeba umieć na kolokwium. Bez drukowania – to sekcja do powtórki na ekranie.
+- Po ściądze strona sama dopisuje „Sprawdź się” (zbiera wszystkie pytania z lekcji) oraz źródła i historię zmian z `meta`. Nie pisz ich ręcznie.
+
+## 4. Elementy treści
+
+Zwykły HTML: `<p>`, `<ul>`, `<ol>`, `<strong>`, `<em>`, `<h3>`, `<table>`, `<blockquote>`. Akapity krótkie (2–5 zdań). Nie skracaj kosztem treści; unikaj tylko ściany tekstu.
+
+### 4.1 Pojęcie z dymkiem
+
+```html
+<span class="pojecie" data-p="superego">superego</span>
+```
+`data-p` musi istnieć w `meta.pojecia` tej lub innej lekcji tego samego przedmiotu (budowanie sprawdza to i zgłasza błąd). Oznacz pojęcie przy pierwszym użyciu w sekcji, nie przy każdym.
+
+### 4.2 Etykieta źródła
+
+Domyślnie treść jest „z zajęć tego przedmiotu”. Gdy fragment pochodzi skądinąd, dodaj atrybut `data-zrodlo` do bloku (`<p>`, `<aside>`, `<figure>`, `<li>`, `<section>`):
+
+```html
+<p data-zrodlo="spoza">Współczesne badania nad wyparciem…</p>
+```
+Wartości: `wyklad` („z wykładu”), `zajecia` („z zajęć”), `podrecznik` („z podręcznika”), `lektura` („z lektury”), `spoza` („spoza zajęć”). Wiedza spoza materiałów **zawsze** z `spoza`. Liczby przykładowe/ilustracyjne opisz w tekście jako przykładowe.
+
+### 4.3 Ramki
+
+```html
+<aside class="ramka" data-typ="przyklad">
+  <p>…</p>
+</aside>
+```
+`data-typ`: `przyklad` (Przykład), `poludzku` (Po ludzku – to samo prostymi słowami), `pamietaj` (Do zapamiętania), `kolokwium` (Na kolokwium – czego wymaga prowadząca/prowadzący, format pytań), `pulapka` (Uwaga, pułapka – typowy błąd na kolokwium), `polacz` (Połącz z… – odwołanie do innej teorii/lekcji), `margines` (Na marginesie – ciekawostka, nieobowiązkowe). Etykietę dodaje strona. Opcjonalnie własny tytuł: `<h3>` na początku ramki.
+
+Zasada dydaktyczna: **najpierw przykład z życia, potem pojęcie.**
+
+### 4.4 Pytanie do przypomnienia (retrieval)
+
+```html
+<div class="pytanie" id="q-ego-nieswiadome">
+  <p>Dlaczego część ego musi działać nieświadomie?</p>
+  <div class="odpowiedz">
+    <p>Bo mechanizmy obronne działają tylko wtedy, gdy ich nie zauważamy…</p>
+  </div>
+</div>
+```
+- `id` zaczyna się od `q-`, unikalne w lekcji, **niezmienne** (zapisana ocena „Dobrze/Częściowo/Jeszcze nie”).
+- Strona dodaje: pole na odpowiedź, „Sprawdzam”, „Pomiń” z pytaniem „czy na pewno?” i samoocenę.
+- 1–2 pytania na sekcję, na końcu sekcji. Pytaj o zrozumienie („dlaczego”, „czym się różni”, „co by przewidział X”), nie tylko o definicję. Odpowiedź pełna, ale zwięzła.
+- Opcjonalnie `data-typ="definicja|wyjasnij|porownaj|zastosuj"` (na razie tylko informacyjnie).
+
+### 4.5 Tabela porównawcza z zasłoniętymi polami
+
+```html
+<table class="porownanie" data-tytul="Trzy struktury osobowości">
+  <thead><tr><th></th><th>Id</th><th>Ego</th><th>Superego</th></tr></thead>
+  <tbody>
+    <tr><th>Zasada</th><td class="ukryj">przyjemności</td><td class="ukryj">rzeczywistości</td><td class="ukryj">moralności / ideału</td></tr>
+  </tbody>
+</table>
+```
+Komórki `class="ukryj"` są zasłonięte, odsłania się je kliknięciem; strona dodaje „Odsłoń wszystko”. Nagłówki wierszy jako `<th>`. Tabela bez `ukryj` to zwykła tabela.
+
+### 4.6 Schemat (rysunek SVG)
+
+```html
+<figure class="schemat">
+  <svg viewBox="0 0 600 300" role="img" aria-label="Opis schematu dla czytnika ekranu">
+    <rect class="s-pole" …/> <path class="s-linia" …/> <text class="s-tekst" …>ego</text>
+  </svg>
+  <figcaption>Podpis: co pokazuje schemat i jak go czytać.</figcaption>
+</figure>
+```
+- Rysunek ma **nieść treść** (relacje, kolejność, porównanie), a nie ozdabiać.
+- **Kolory tylko przez klasy** (wtedy działają motywy i tryb ciemny):
+  `s-tlo` (tło karty), `s-pole` (miękkie wypełnienie), `s-pole2` (mocniejsze wypełnienie), `s-akcent` (kolor akcentu), `s-linia` (linie/kontury), `s-linia-cienka`, `s-przerywana`, `s-tekst` (tekst), `s-tekst-mute` (szary tekst), `s-tekst-akcent`, `s-woda` (niebieskawe tło, np. „pod powierzchnią”).
+  Dla tekstu: `font-size` w atrybucie jest OK; krój ustawia strona.
+- Bez gradientów, cieni, emoji, clipartu i „świecących” efektów. Płaskie, spokojne kształty, zaokrąglone rogi `rx="10"`.
+- Szerokość: rysunek skaluje się do kolumny (~700 px na komputerze, ~330 px na telefonie). **Tekst w SVG: `font-size` co najmniej 14 przy viewBox szerokości do 640** (proporcjonalnie więcej przy szerszym viewBox), inaczej na telefonie jest nieczytelny. Lepiej mniej słów na rysunku i opis w `figcaption`.
+- Strzałki: klasa `s-strzalka` na `<path>`/`<line>` – grot (`marker id="grot"`) dodaje strona. Nie definiuj własnego `id="grot"`.
+
+### 4.7 Klikany schemat (eksplorator)
+
+Schemat, w którym kliknięcie elementu pokazuje jego opis obok:
+
+```html
+<div class="eksplorator">
+  <figure class="schemat">
+    <svg viewBox="0 0 520 370" role="img" aria-label="…">
+      <path class="s-pole" data-pokaz="id" d="…"/>
+      <path class="s-pole2" data-pokaz="ego" d="…"/>
+    </svg>
+  </figure>
+  <div class="eksp-info" data-klucz="start"><p>Kliknij część schematu.</p></div>
+  <div class="eksp-info" data-klucz="id" data-etykieta="id"><h3>Id (ono)</h3><p>…</p></div>
+  <div class="eksp-info" data-klucz="ego" data-etykieta="ego"><h3>Ego (ja)</h3><p>…</p></div>
+</div>
+```
+Strona robi z tego: klikane obszary, przyciski-etykiety pod rysunkiem (z `data-etykieta`, kolejność jak w pliku) i panel opisu. Działa też klawiaturą.
+
+### 4.8 Oś czasu
+
+```html
+<ol class="os-czasu">
+  <li><b>1895</b> Studia nad histerią (z Breuerem).</li>
+  <li><b>1900</b> Objaśnianie marzeń sennych.</li>
+</ol>
+```
+
+### 4.9 Linki wewnątrz lekcji
+
+`<a href="#id-sekcji">nazwa sekcji</a>` – zwykłe kotwice działają (np. w ramce „Na kolokwium” jako mapa zagadnień). Link do innej lekcji tego przedmiotu: `<a href="slug-innej-lekcji.html#id-sekcji">`.
+
+### 4.10 Cytat
+
+`<blockquote><p>…</p><cite>Autor, rok</cite></blockquote>` – tylko krótkie cytaty, zawsze z autorem.
+
+### 4.11 Własna interakcja (suwaki, gry, symulacje)
+
+Gdy żaden element powyżej nie wystarcza, możesz dopisać **na końcu pliku** jeden `<script>` z własną logiką:
+
+```html
+<div class="interakcja" id="i-zasada-przyjemnosci">
+  <!-- własny HTML: <input type="range">, <button class="btn">, <button class="btn drugi"> -->
+</div>
+<script>
+(() => {
+  const el = document.getElementById('i-zasada-przyjemnosci');
+  // tylko wewnątrz el; bez fetch, bez localStorage, bez zewnętrznych bibliotek
+})();
+</script>
+```
+Zasady: IIFE, tylko elementy wewnątrz swojego kontenera, kolory przez zmienne CSS (`var(--akcent)`, `var(--wyroznienie)`, `var(--tekst)`, `var(--mute)`, `var(--pole)`, `var(--karta)`), przyciski klasami `btn` / `btn drugi` / `chip`, animacje wyłączone przy `prefers-reduced-motion`. Musi działać myszą, dotykiem i klawiaturą, na ekranie 360 px.
+
+## 5. Zasady pisania (obowiązkowe)
+
+1. **Po polsku, neutralnie płciowo.** Bez form „zrobiłeś/zrobiłaś”, „jesteś gotowy”. Pisz bezosobowo albo w 2. os. bez rodzaju: „możesz”, „zauważ”, „warto”, „łatwo pomylić”.
+2. **Nic nie może wyglądać na wygenerowane przez AI.** Bez emoji, bez nagłówków-haseł z dwukropkiem w stylu „Kluczowe wnioski:”, bez „Podsumowując”, „Warto zauważyć, że”, „Zanurzmy się”, „fascynujący”, „kluczowy” co drugie zdanie, bez potrójnych wyliczanek dla rytmu, bez myślników-półpauz co zdanie. Ton: spokojny wykładowca, który dobrze tłumaczy.
+3. **Dokładność ponad wszystko.** Daty, nazwiska, terminy sprawdzone w źródłach. Gdy źródła się różnią albo coś jest niepewne, napisz to wprost. Wiedza spoza zajęć oznaczona `data-zrodlo="spoza"`.
+4. **Własnymi słowami.** Nie przepisuj slajdów ani podręcznika – strona jest publiczna. Krótkie cytaty z autorem są OK.
+5. **Bez danych osobowych**: żadnych nazwisk prowadzących, studentów, numerów grup w treści.
+6. Przykład przed definicją; jedna myśl na sekcję; schemat obok tekstu, nie zamiast.
+
+## 6. Sprawdzenie przed oddaniem
+
+Walidator (z katalogu repozytorium albo z kopii w `/mnt/project-files/psychologia-panel/`):
+
+```
+python3 narzedzia/build.py --sprawdz
+```
+Zgłasza: brak pól w `meta`, zdublowane `id`, `data-p` bez definicji, zakazane tagi (`<style>`, `<link>`, zewnętrzne `src`, atrybuty `on…`), brak ściągi. Bez `--sprawdz` buduje całą stronę do `docs/`; podgląd: `cd docs && python3 -m http.server 8080` i http://localhost:8080/ .
+
+Jak opublikować lekcję: patrz `PUBLIKACJA.md`.
+
+Przykładowa, kompletna lekcja (wzór wszystkich elementów): `tresci/wzor/01-jak-dziala-pamiec-w-nauce.html`. Na stronie: `p/wzor/jak-dziala-pamiec-w-nauce.html` (link z „Jak się uczyć”).

@@ -1,0 +1,758 @@
+/* psychologia-panel – skrypt strony. Bez bibliotek (poza qrcode.js na stronie ustawień).
+   Dane tylko w localStorage tej przeglądarki:
+   pp-ustawienia  {motyw, tryb, rozmiar, odliczanie}
+   pp-postep      {v, l:{"przedmiot/slug":{s:{sekcja:ts}, z:{sekcja:ts}, o:"sekcja", t:ts}}, q:{"przedmiot/slug#q-id":[ocena, ts]}, ost:"przedmiot/slug"}
+   pp-odpowiedzi  {"przedmiot/slug#q-id": "tekst"}
+   pp-wprowadzenie "1" po przeczytaniu „Jak się uczyć”
+*/
+(() => {
+'use strict';
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const H = document.documentElement;
+const ROOT = H.dataset.root || '';
+const STRONA = document.body.dataset.strona || '';
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const el = html => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; };
+const daneJSON = id => { const n = document.getElementById(id); if (!n) return null; try { return JSON.parse(n.textContent); } catch (e) { return null; } };
+const wczytaj = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
+const zapisz = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+const ICO = {
+  flaga: '<svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg>',
+  lista: '<svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>',
+  skup: '<svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
+  udostepnij: '<svg class="ikona-ios" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4M6 11H5v10h14V11h-1"/></svg>'
+};
+
+/* ---------- ustawienia i postęp ---------- */
+const DOMYSLNE = { motyw: 'morela', tryb: 'auto', rozmiar: 'm', odliczanie: false };
+let U = Object.assign({}, DOMYSLNE, wczytaj('pp-ustawienia', {}));
+let P = wczytaj('pp-postep', null);
+if (!P || typeof P !== 'object') P = {};
+P.v = 1; P.l = P.l || {}; P.q = P.q || {};
+const zapiszP = () => zapisz('pp-postep', P);
+const zapiszU = () => { zapisz('pp-ustawienia', U); zastosujU(); };
+const mq = matchMedia('(prefers-color-scheme: dark)');
+function zastosujU() {
+  H.dataset.motyw = U.motyw; H.dataset.rozmiar = U.rozmiar;
+  const ciemny = U.tryb === 'ciemny' || (U.tryb === 'auto' && mq.matches);
+  H.toggleAttribute('data-ciemny', ciemny);
+  const meta = $('meta[name=theme-color]');
+  if (meta) meta.content = getComputedStyle(H).getPropertyValue(U.motyw === 'swiateczny' && !ciemny ? '--naglowek-tlo' : '--tlo').trim() || '#fbf6ef';
+}
+mq.addEventListener && mq.addEventListener('change', zastosujU);
+zastosujU();
+window.addEventListener('storage', e => {
+  if (e.key === 'pp-ustawienia') { U = Object.assign({}, DOMYSLNE, wczytaj('pp-ustawienia', {})); zastosujU(); }
+});
+
+/* ---------- komunikat ---------- */
+let toastT;
+function toast(tekst, przycisk, fn, czas = 6000) {
+  $$('.toast').forEach(n => n.remove());
+  const t = el(`<div class="toast" role="status"><span>${esc(tekst)}</span>${przycisk ? `<button type="button">${esc(przycisk)}</button>` : ''}</div>`);
+  if (przycisk) t.querySelector('button').onclick = () => { t.remove(); fn && fn(); };
+  document.body.append(t);
+  clearTimeout(toastT);
+  if (czas) toastT = setTimeout(() => t.remove(), czas);
+}
+
+/* ---------- service worker (offline) ---------- */
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+  let odswiezam = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (odswiezam) location.reload(); });
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register(ROOT + 'sw.js').then(reg => {
+      const pokaz = w => toast('Jest nowsza wersja strony.', 'Odśwież', () => { odswiezam = true; w.postMessage('skipWaiting'); }, 0);
+      if (reg.waiting && navigator.serviceWorker.controller) pokaz(reg.waiting);
+      reg.addEventListener('updatefound', () => {
+        const w = reg.installing;
+        w && w.addEventListener('statechange', () => { if (w.state === 'installed' && navigator.serviceWorker.controller) pokaz(w); });
+      });
+    }).catch(() => {});
+  });
+}
+
+/* ---------- instalacja aplikacji ---------- */
+const ua = navigator.userAgent;
+const IOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const ANDROID = /Android/.test(ua);
+const FIREFOX = /Firefox\//.test(ua);
+const SAFARI_MAC = !IOS && /Macintosh/.test(ua) && /Version\/[\d.]+.*Safari/.test(ua);
+const zainstalowana = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+let odroczony = window.__ppInstalacja || null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); odroczony = e; rysujInstalacje(); });
+window.addEventListener('appinstalled', () => { odroczony = null; rysujInstalacje(); toast('Zainstalowano. Ikona jest na ekranie głównym.'); });
+
+function instrukcjaInstalacji() {
+  if (zainstalowana()) return '<p>Aplikacja jest już zainstalowana na tym urządzeniu i działa też bez internetu.</p>';
+  if (odroczony) return `<p>Strona otworzy się jak zwykła aplikacja, z własną ikoną, i będzie działać bez internetu.</p><button class="btn" type="button" data-zainstaluj>Zainstaluj aplikację</button>`;
+  if (IOS) return `<p>Na iPhonie i iPadzie nie ma przycisku instalacji, ale da się to zrobić w czterech krokach:</p>
+    <div class="instr"><ol>
+      <li>Otwórz tę stronę w <b>Safari</b>.</li>
+      <li>Stuknij <b>Udostępnij</b> ${ICO.udostepnij} na dolnym pasku (na iPadzie jest u góry).</li>
+      <li>Przewiń listę w dół i wybierz <b>„Do ekranu początkowego”</b>.</li>
+      <li>Stuknij <b>„Dodaj”</b>. Ikona pojawi się na ekranie początkowym.</li>
+    </ol></div>`;
+  if (ANDROID) return `<p>Jeśli nie widać przycisku instalacji, zrób to z menu przeglądarki:</p>
+    <div class="instr"><ol>
+      <li>Otwórz tę stronę w <b>Chrome</b>.</li>
+      <li>Stuknij menu <b>⋮</b> w prawym górnym rogu.</li>
+      <li>Wybierz <b>„Zainstaluj aplikację”</b> albo <b>„Dodaj do ekranu głównego”</b>.</li>
+      <li>Potwierdź. Ikona pojawi się na ekranie głównym.</li>
+    </ol></div>`;
+  if (FIREFOX) return '<p>Firefox na komputerze nie instaluje stron jako aplikacji. Otwórz tę stronę w Chrome albo Edge i kliknij ikonę instalacji po prawej stronie paska adresu.</p>';
+  if (SAFARI_MAC) return '<p>W Safari na Macu wybierz z menu <b>Plik → Dodaj do Docka</b>.</p>';
+  return '<p>W Chrome lub Edge kliknij ikonę instalacji po prawej stronie paska adresu albo wybierz z menu <b>⋮ → „Zainstaluj…”</b>.</p>';
+}
+function rysujInstalacje() {
+  $$('[data-instalacja]').forEach(n => {
+    const karta = n.closest('[data-karta-instalacji]');
+    if (karta) {
+      const pokaz = !zainstalowana() && (odroczony || IOS || ANDROID) && !wczytaj('pp-bez-instalacji', false);
+      karta.classList.toggle('ukryte', !pokaz);
+    }
+    n.innerHTML = instrukcjaInstalacji();
+  });
+}
+document.addEventListener('click', e => {
+  if (e.target.closest('[data-zainstaluj]') && odroczony) {
+    odroczony.prompt();
+    odroczony.userChoice.finally(() => { odroczony = null; rysujInstalacje(); });
+  }
+  if (e.target.closest('[data-nie-teraz]')) { zapisz('pp-bez-instalacji', true); rysujInstalacje(); }
+});
+
+/* ---------- wspólne pomocnicze ---------- */
+const INDEKS = daneJSON('indeks');
+function lekcjaZIndeksu(klucz) {
+  if (!INDEKS) return null;
+  const [pid, slug] = klucz.split('/');
+  const p = INDEKS.przedmioty.find(x => x.id === pid);
+  const l = p && p.lekcje.find(x => x.slug === slug);
+  return l ? { p, l } : null;
+}
+function postepLekcji(pid, l) {
+  const st = P.l[pid + '/' + l.slug];
+  if (!st || !st.s) return 0;
+  return l.sekcje.filter(s => st.s[s[0]]).length;
+}
+function postepPrzedmiotu(p) {
+  let z = 0, w = 0;
+  p.lekcje.forEach(l => { w += l.sekcje.length; z += postepLekcji(p.id, l); });
+  return w ? Math.round(100 * z / w) : 0;
+}
+function dniDo(data) {
+  const d = new Date(data + 'T00:00:00'), dzis = new Date(); dzis.setHours(0, 0, 0, 0);
+  return Math.round((d - dzis) / 864e5);
+}
+const zaIle = n => n < 0 ? 'minęło' : n === 0 ? 'dziś' : n === 1 ? 'jutro' : `za ${n} dni`;
+const dataPL = s => { const [r, m, d] = s.split('-'); return `${+d}.${m}.${r}`; };
+
+/* ---------- strona główna ---------- */
+function stronaGlowna() {
+  $$('[data-przedmiot]').forEach(n => {
+    const p = INDEKS.przedmioty.find(x => x.id === n.dataset.przedmiot);
+    if (!p || !p.lekcje.length) return;
+    const pr = postepPrzedmiotu(p);
+    const i = n.querySelector('.pasek i'); if (i) i.style.width = pr + '%';
+    const o = n.querySelector('[data-proc]'); if (o && pr > 0) o.textContent = ` · ${pr}% przerobione`;
+  });
+  const k = $('#kontynuuj');
+  if (k && P.ost) {
+    const z = lekcjaZIndeksu(P.ost);
+    if (z) {
+      const st = P.l[P.ost] || {};
+      const idx = z.l.sekcje.findIndex(s => s[0] === st.o);
+      const sek = idx >= 0 ? z.l.sekcje[idx] : null;
+      k.innerHTML = `<h2>Kontynuuj</h2><p>${esc(z.p.nazwa)}<br><span class="mute">${esc(z.l.krotki)}${sek ? `, sekcja ${idx + 1} z ${z.l.sekcje.length}` : ''}</span></p>
+        <a class="btn" href="${ROOT}${z.l.url}${sek ? '#' + sek[0] : ''}">Wróć do lekcji</a>`;
+      k.classList.remove('ukryte');
+    }
+  }
+  terminy();
+  const ozn = $('#oznaczone-licznik');
+  if (ozn) {
+    const n = Object.values(P.l).reduce((a, l) => a + Object.keys(l.z || {}).length, 0);
+    ozn.textContent = n ? `Oznaczone sekcje: ${n}` : 'Nic jeszcze nie oznaczono.';
+  }
+}
+function terminy() {
+  $$('[data-termin]').forEach(n => {
+    const za = n.querySelector('.za');
+    if (!za) return;
+    const d = dniDo(n.dataset.termin);
+    za.textContent = U.odliczanie && d >= 0 ? zaIle(d) : '';
+    za.classList.toggle('ukryte', !(U.odliczanie && d >= 0));
+  });
+}
+
+/* ---------- strona przedmiotu ---------- */
+function stronaPrzedmiotu() {
+  const pid = document.body.dataset.przedmiot;
+  const p = INDEKS && INDEKS.przedmioty.find(x => x.id === pid);
+  if (!p) return;
+  $$('[data-lekcja]').forEach(n => {
+    const l = p.lekcje.find(x => x.slug === n.dataset.lekcja);
+    if (!l) return;
+    const z = postepLekcji(pid, l);
+    const i = n.querySelector('.pasek i'); if (i) i.style.width = (100 * z / l.sekcje.length) + '%';
+    const o = n.querySelector('[data-proc]');
+    if (o) o.textContent = z === 0 ? '' : z >= l.sekcje.length ? ' · przerobiona' : ` · ${z} z ${l.sekcje.length} sekcji`;
+  });
+  terminy();
+}
+
+/* ---------- jak się uczyć ---------- */
+function stronaJak() {
+  const dalej = new URLSearchParams(location.search).get('dalej');
+  const b = $('#zaczynam');
+  if (b) {
+    if (dalej && /^\/(?!\/)/.test(dalej)) b.href = dalej;
+    b.addEventListener('click', () => { try { localStorage.setItem('pp-wprowadzenie', '1'); } catch (e) {} });
+  }
+  if (!wczytaj('pp-wprowadzenie', null)) $('#pierwszy-raz')?.classList.remove('ukryte');
+}
+
+/* ---------- lekcja ---------- */
+function stronaLekcji() {
+  const D = daneJSON('lekcja-dane');
+  if (!D) return;
+  const K = D.klucz;
+  const L = P.l[K] = Object.assign({ s: {}, z: {} }, P.l[K]);
+  L.s = L.s || {}; L.z = L.z || {};
+  const sekcje = $$('.tresc section[id]');
+  const tytulSek = s => s.dataset.tytul || s.id;
+  const spisLinki = () => $$('.spis a[href^="#"]');
+
+  /* przyciski „Oznacz” i stopki sekcji */
+  sekcje.forEach(s => {
+    const glowa = s.querySelector('.sek-glowa');
+    if (glowa) {
+      const b = el(`<button type="button" class="oznacz" aria-pressed="false" title="Oznacz sekcję, żeby do niej wrócić">${ICO.flaga}<span>Oznacz</span></button>`);
+      b.addEventListener('click', () => {
+        if (L.z[s.id]) delete L.z[s.id]; else L.z[s.id] = Date.now();
+        zapiszP(); odswiez();
+        toast(L.z[s.id] ? 'Oznaczono. Wszystkie oznaczone sekcje są w „Moje oznaczone”.' : 'Usunięto oznaczenie.', L.z[s.id] ? 'Pokaż' : null, () => location.href = ROOT + 'oznaczone.html', 4000);
+      });
+      glowa.append(b);
+    }
+    const st = el(`<div class="sek-stopka"><button type="button" class="zglos">Zgłoś błąd w tej sekcji</button></div>`);
+    st.querySelector('button').addEventListener('click', () => zglos(s));
+    s.append(st);
+    s.append(el('<div class="wartownik" aria-hidden="true" style="height:1px"></div>'));
+  });
+
+  function odswiez() {
+    const zrob = sekcje.filter(s => L.s[s.id]).length;
+    const proc = sekcje.length ? 100 * zrob / sekcje.length : 0;
+    const pas = $('.postep-lekcji i'); if (pas) pas.style.width = proc + '%';
+    $$('.spis li').forEach(li => {
+      const id = li.dataset.sek;
+      li.classList.toggle('zrob', !!L.s[id]);
+      let f = li.querySelector('.flaga');
+      if (L.z[id] && !f) li.querySelector('a').append(el(`<span class="flaga" title="Oznaczona">${ICO.flaga.replace('class="ik"', 'class="ik" style="width:16px;height:16px;fill:currentColor"')}</span>`));
+      if (!L.z[id] && f) f.remove();
+    });
+    sekcje.forEach(s => {
+      const b = s.querySelector('.oznacz'); if (!b) return;
+      b.setAttribute('aria-pressed', !!L.z[s.id]);
+      b.querySelector('span').textContent = L.z[s.id] ? 'Oznaczona' : 'Oznacz';
+    });
+    const lic = $('#spis-licznik'); if (lic) lic.textContent = `${zrob}/${sekcje.length}`;
+    $$('[data-postep-tekst]').forEach(n => n.textContent = zrob === sekcje.length ? 'Lekcja przerobiona' : `Przerobione sekcje: ${zrob} z ${sekcje.length}`);
+  }
+
+  /* sekcja przerobiona = ktoś przewinął do jej końca */
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(wpisy => {
+      let zm = false;
+      wpisy.forEach(w => {
+        if (!w.isIntersecting) return;
+        const s = w.target.closest('section');
+        if (s && !L.s[s.id]) { L.s[s.id] = Date.now(); zm = true; }
+      });
+      if (zm) { zapiszP(); odswiez(); }
+    }, { rootMargin: '0px 0px -10% 0px' });
+    $$('.wartownik').forEach(w => io.observe(w));
+  }
+
+  /* bieżąca sekcja i miejsce, w którym skończono */
+  let biez = null, ostZapis = 0, czeka = false;
+  function sledz() {
+    czeka = false;
+    const prog = innerHeight * 0.3;
+    let teraz = sekcje[0];
+    for (const s of sekcje) { if (s.getBoundingClientRect().top < prog) teraz = s; else break; }
+    if (!teraz || teraz === biez) return;
+    biez = teraz;
+    spisLinki().forEach(a => a.classList.toggle('teraz', a.getAttribute('href') === '#' + teraz.id));
+    const spisEl = $('.spis'), akt = spisEl && spisEl.querySelector('a.teraz');
+    if (akt && spisEl.scrollHeight > spisEl.clientHeight) {
+      const r = akt.getBoundingClientRect(), rs = spisEl.getBoundingClientRect();
+      if (r.top < rs.top + 40 || r.bottom > rs.bottom - 40) spisEl.scrollTop += r.top - rs.top - rs.height / 3;
+    }
+    const nr = $('#spis-nr'); if (nr) nr.textContent = `${sekcje.indexOf(teraz) + 1}/${sekcje.length}`;
+    if (scrollY > 200) {
+      L.o = teraz.id; L.t = Date.now(); P.ost = K;
+      const t = Date.now(); if (t - ostZapis > 800) { ostZapis = t; zapiszP(); } else setTimeout(zapiszP, 900);
+    }
+  }
+  addEventListener('scroll', () => { if (!czeka) { czeka = true; requestAnimationFrame(sledz); } }, { passive: true });
+
+  /* baner „wróć tam, gdzie skończono” */
+  const wz = $('#wznow');
+  if (wz && L.o && L.o !== (sekcje[0] && sekcje[0].id) && !location.hash) {
+    const s = document.getElementById(L.o);
+    if (s) {
+      wz.innerHTML = `<span>Ostatnio skończono na sekcji <b>„${esc(tytulSek(s))}”</b>.</span><a class="btn maly-btn" href="#${esc(s.id)}">Przejdź tam</a><button type="button" class="btn drugi maly-btn">Zacznij od początku</button>`;
+      wz.querySelector('button').onclick = () => wz.remove();
+      wz.querySelector('a').addEventListener('click', () => wz.remove());
+      wz.classList.remove('ukryte');
+    }
+  }
+
+  /* spis treści na telefonie */
+  const sm = $('#spis-mobil');
+  if (sm) {
+    const dlg = el(`<dialog aria-label="Spis treści"><h2>Spis treści</h2></dialog>`);
+    const spis = $('.spis');
+    sm.addEventListener('click', () => {
+      dlg.querySelectorAll('.spis').forEach(n => n.remove());
+      const kop = spis.cloneNode(true);
+      kop.querySelectorAll('a').forEach(a => a.addEventListener('click', () => dlg.close()));
+      dlg.append(kop);
+      if (!dlg.querySelector('.zamknij')) dlg.append(el('<div class="wiersz"><button class="btn drugi zamknij" type="button">Zamknij</button></div>'));
+      dlg.querySelector('.zamknij').onclick = () => dlg.close();
+      dlg.showModal();
+    });
+    document.body.append(dlg);
+  }
+
+  /* tryb skupienia */
+  const wlSkup = on => { H.classList.toggle('skupienie', on); try { sessionStorage.setItem('pp-skupienie', on ? '1' : ''); } catch (e) {} };
+  $('#skupienie')?.addEventListener('click', () => { wlSkup(true); toast('Tryb skupienia. Wyjście: klawisz Esc albo przycisk w rogu.', null, null, 3500); });
+  $('#wyjdz-skupienie')?.addEventListener('click', () => wlSkup(false));
+  addEventListener('keydown', e => { if (e.key === 'Escape' && H.classList.contains('skupienie') && !$('dialog[open]')) wlSkup(false); });
+  try { if (sessionStorage.getItem('pp-skupienie')) wlSkup(true); } catch (e) {}
+
+  /* zgłoś błąd */
+  function zglos(s) {
+    const Z = D.zglaszanie || {};
+    const dlg = el(`<dialog aria-label="Zgłoś błąd"><h2>Zgłoś błąd</h2>
+      <p class="maly">Lekcja: ${esc(D.tytul)}<br>Sekcja: ${esc(tytulSek(s))}</p>
+      <label for="zg-tekst" class="maly">Co jest nie tak? Możesz wkleić fragment i napisać, jak powinno być.</label>
+      <textarea id="zg-tekst"></textarea>
+      <div class="wiersz">
+        ${Z.email ? '<button type="button" class="btn" data-z="email">Wyślij e-mailem</button>' : ''}
+        ${Z.github ? `<button type="button" class="btn${Z.email ? ' drugi' : ''}" data-z="github">Wyślij przez GitHub</button>` : ''}
+        <button type="button" class="btn drugi" data-z="kopiuj">Skopiuj treść</button>
+        <button type="button" class="btn drugi" data-z="anuluj">Anuluj</button>
+      </div>
+      ${Z.github ? '<p class="maly" style="margin-top:10px">Wysłanie przez GitHub wymaga konta na github.com. Bez konta skopiuj treść i wyślij ją autorowi strony w dowolny sposób.</p>' : ''}
+    </dialog>`);
+    document.body.append(dlg);
+    const tekst = () => `Lekcja: ${D.tytul}\nSekcja: ${tytulSek(s)}\nAdres: ${location.href.split('#')[0]}#${s.id}\n\n${dlg.querySelector('textarea').value.trim()}`;
+    dlg.addEventListener('click', e => {
+      const b = e.target.closest('[data-z]'); if (!b) return;
+      const z = b.dataset.z;
+      if (z === 'anuluj') return dlg.close();
+      if (!dlg.querySelector('textarea').value.trim() && z !== 'kopiuj') { dlg.querySelector('textarea').focus(); return toast('Najpierw opisz, co jest nie tak.', null, null, 3000); }
+      const tyt = `Błąd: ${D.krotki} – ${tytulSek(s)}`;
+      if (z === 'github') window.open(`https://github.com/${Z.github}/issues/new?title=${encodeURIComponent(tyt)}&body=${encodeURIComponent(tekst())}`, '_blank', 'noopener');
+      if (z === 'email') location.href = `mailto:${Z.email}?subject=${encodeURIComponent(tyt)}&body=${encodeURIComponent(tekst())}`;
+      if (z === 'kopiuj') { navigator.clipboard?.writeText(tekst()).then(() => toast('Skopiowano treść zgłoszenia.'), () => toast('Nie udało się skopiować.')); return; }
+      dlg.close(); toast('Dziękuję za zgłoszenie.');
+    });
+    dlg.addEventListener('close', () => dlg.remove());
+    dlg.showModal();
+  }
+
+  /* pytania */
+  const ODP = wczytaj('pp-odpowiedzi', {});
+  const NAZWY = ['Jeszcze nie', 'Częściowo', 'Dobrze'];
+  $$('.tresc .pytanie').forEach(q => przygotujPytanie(q, K + '#' + q.id, ODP, () => { rysujPowtorke(); }));
+  function rysujPowtorke() {
+    const box = $('#do-powtorki'); if (!box) return;
+    const lista = $$('.tresc .pytanie').filter(q => { const r = P.q[K + '#' + q.id]; return r && r[0] < 2; });
+    if (!lista.length) { box.classList.add('ukryte'); return; }
+    box.classList.remove('ukryte');
+    box.querySelector('ul').innerHTML = lista.map(q => {
+      const r = P.q[K + '#' + q.id];
+      return `<li><a href="#${esc(q.id)}">${esc(q.querySelector('.pyt').textContent.trim())}</a> <span class="maly">(${NAZWY[r[0]]})</span></li>`;
+    }).join('');
+  }
+  rysujPowtorke();
+
+  pojecia(D);
+  tabele(); eksploratory();
+  odswiez(); sledz();
+}
+
+/* pytanie: pole odpowiedzi, Sprawdzam, Pomiń z potwierdzeniem, samoocena */
+function przygotujPytanie(q, klucz, ODP, poOcenie) {
+  const odp = q.querySelector('.odpowiedz');
+  if (!odp) return;
+  const pyt = document.createElement('div'); pyt.className = 'pyt';
+  [...q.childNodes].filter(n => n !== odp).forEach(n => pyt.append(n));
+  const id = 'o-' + q.id;
+  q.innerHTML = '';
+  q.append(el('<p class="lbl">Spróbuj odpowiedzieć, zanim zajrzysz</p>'), pyt);
+  const pole = el(`<div class="pole"><label for="${id}">Twoja odpowiedź (możesz ją też tylko pomyśleć)</label><textarea id="${id}"></textarea></div>`);
+  const ster = el('<div class="ster"></div>');
+  q.append(pole, ster, odp);
+  const ta = pole.querySelector('textarea');
+  ta.value = ODP[klucz] || '';
+  ta.addEventListener('input', () => { ODP[klucz] = ta.value; if (!ta.value) delete ODP[klucz]; zapisz('pp-odpowiedzi', ODP); });
+  const NAZWY = ['Jeszcze nie', 'Częściowo', 'Dobrze'];
+  const stan = s => {
+    const r = P.q[klucz];
+    q.classList.toggle('pokazane', s === 'pokaz' || s === 'ocenione');
+    if (s === 'pytaj') ster.innerHTML = `<div class="wiersz"><button class="btn" type="button" data-a="pokaz">Sprawdzam</button><button class="btn drugi" type="button" data-a="pomin">Pomiń</button>${r ? `<span class="maly">Ostatnio: ${NAZWY[r[0]]}</span>` : ''}</div>`;
+    if (s === 'pomin') ster.innerHTML = `<div class="ostrzezenie"><p>Na pewno? Nawet nieudana próba sprawia, że poprawną odpowiedź lepiej się potem pamięta.</p><div class="wiersz"><button class="btn" type="button" data-a="pytaj">Spróbuję</button><button class="btn drugi" type="button" data-a="pokaz">Tak, pokaż</button></div></div>`;
+    if (s === 'pokaz') ster.innerHTML = '';
+    if (s === 'pokaz' || s === 'ocenione') {
+      const oc = s === 'ocenione' ? `<p>Zapisano: ${NAZWY[r[0]]}.${r[0] < 2 ? ' To pytanie trafia do listy „Do powtórki” na końcu lekcji.' : ''}</p><div class="wiersz" style="margin-top:4px"><button class="btn drugi maly-btn" type="button" data-a="pytaj">Spróbuj jeszcze raz</button></div>`
+        : `<p>Jak poszło?</p><div class="wiersz" style="margin-top:4px">${[2, 1, 0].map(o => `<button class="btn drugi maly-btn" type="button" data-o="${o}">${NAZWY[o]}</button>`).join('')}</div>`;
+      let box = odp.querySelector('.ocena');
+      if (!box) { box = el('<div class="ocena"></div>'); odp.append(box); }
+      box.innerHTML = oc;
+    }
+    if (s === 'pytaj') { const box = odp.querySelector('.ocena'); if (box) box.remove(); }
+  };
+  q.addEventListener('click', e => {
+    const a = e.target.closest('[data-a]'), o = e.target.closest('[data-o]');
+    if (a) { stan(a.dataset.a); if (a.dataset.a === 'pokaz') odp.querySelector('.ocena button')?.focus({ preventScroll: true }); }
+    if (o) { P.q[klucz] = [+o.dataset.o, Date.now()]; zapiszP(); stan('ocenione'); poOcenie && poOcenie(+o.dataset.o); }
+  });
+  stan('pytaj');
+}
+
+/* dymki z definicjami pojęć */
+function pojecia(D) {
+  const SL = (D && D.pojecia) || {};
+  let dymek = null, wl = null;
+  const zamknij = () => { if (dymek) { dymek.remove(); dymek = null; wl = null; } };
+  const otworz = n => {
+    const p = SL[n.dataset.p]; if (!p) return;
+    if (wl === n) return;
+    zamknij(); wl = n;
+    dymek = el(`<div class="dymek" role="tooltip" id="dymek"><b>${esc(p.termin)}</b><p>${esc(p.definicja)}</p>${D.pojeciaUrl ? `<a href="${ROOT}${D.pojeciaUrl}#p-${esc(n.dataset.p)}">Wszystkie pojęcia przedmiotu</a>` : ''}</div>`);
+    document.body.append(dymek);
+    const r = n.getBoundingClientRect(), w = dymek.offsetWidth, h = dymek.offsetHeight;
+    let x = r.left + scrollX + r.width / 2 - w / 2;
+    x = Math.max(12 + scrollX, Math.min(x, scrollX + document.documentElement.clientWidth - w - 12));
+    let y = r.bottom + scrollY + 8;
+    if (r.bottom + h + 16 > innerHeight && r.top > h + 16) y = r.top + scrollY - h - 8;
+    dymek.style.left = x + 'px'; dymek.style.top = y + 'px';
+    n.setAttribute('aria-describedby', 'dymek');
+    dymek.addEventListener('mouseleave', ev => { if (!ev.relatedTarget || !ev.relatedTarget.closest || ev.relatedTarget.closest('.pojecie') !== wl) zamknij(); });
+  };
+  $$('.pojecie[data-p]').forEach(n => {
+    if (!SL[n.dataset.p]) return;
+    n.tabIndex = 0; n.setAttribute('role', 'button');
+    n.addEventListener('mouseenter', () => otworz(n));
+    n.addEventListener('mouseleave', e => { setTimeout(() => { if (dymek && !dymek.matches(':hover') && wl === n) zamknij(); }, 120); });
+    n.addEventListener('focus', () => otworz(n));
+    n.addEventListener('blur', () => setTimeout(() => { if (dymek && !dymek.contains(document.activeElement)) zamknij(); }, 150));
+    n.addEventListener('click', e => { e.stopPropagation(); wl === n ? zamknij() : otworz(n); });
+  });
+  document.addEventListener('click', e => { if (dymek && !dymek.contains(e.target)) zamknij(); });
+  addEventListener('keydown', e => { if (e.key === 'Escape') zamknij(); });
+  addEventListener('resize', zamknij);
+}
+
+/* tabele porównawcze z zasłoniętymi komórkami */
+function tabele() {
+  $$('.tresc table').forEach(t => {
+    if (t.parentElement.classList.contains('tabela')) return;
+    const w = document.createElement('div'); w.className = 'tabela';
+    t.before(w); w.append(t);
+    if (t.dataset.tytul && !t.querySelector('caption')) t.prepend(el(`<caption>${esc(t.dataset.tytul)}</caption>`));
+    const ukr = $$('td.ukryj', t);
+    if (!ukr.length) return;
+    ukr.forEach(c => {
+      c.tabIndex = 0; c.setAttribute('role', 'button'); c.setAttribute('aria-label', 'Odsłoń pole');
+      const prz = () => { c.classList.toggle('odkryta'); c.setAttribute('aria-label', c.classList.contains('odkryta') ? 'Zasłoń pole' : 'Odsłoń pole'); licz(); };
+      c.addEventListener('click', prz);
+      c.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); prz(); } });
+    });
+    const st = el('<div class="tabela-stopka"><button type="button" class="btn drugi maly-btn">Odsłoń wszystko</button><span class="maly"></span></div>');
+    w.append(st);
+    const b = st.querySelector('button'), info = st.querySelector('span');
+    function licz() {
+      const od = ukr.filter(c => c.classList.contains('odkryta')).length;
+      info.textContent = `Odsłonięte: ${od} z ${ukr.length}. Najpierw spróbuj odpowiedzieć w myślach, potem kliknij pole.`;
+      b.textContent = od === ukr.length ? 'Zasłoń wszystko' : 'Odsłoń wszystko';
+    }
+    b.addEventListener('click', () => { const wsz = ukr.every(c => c.classList.contains('odkryta')); ukr.forEach(c => c.classList.toggle('odkryta', !wsz)); licz(); });
+    licz();
+  });
+}
+
+/* klikane schematy */
+function eksploratory() {
+  $$('.eksplorator').forEach(ex => {
+    const info = $$('.eksp-info', ex);
+    const mapa = {}; info.forEach(i => { mapa[i.dataset.klucz] = i; i.remove(); });
+    const panel = el('<div class="eksp-panel" aria-live="polite"></div>');
+    const chipy = el('<div class="chipy"></div>');
+    info.filter(i => i.dataset.etykieta).forEach(i => chipy.append(el(`<button type="button" class="chip" data-k="${esc(i.dataset.klucz)}" aria-pressed="false">${esc(i.dataset.etykieta)}</button>`)));
+    const fig = ex.querySelector('.schemat');
+    fig.after(chipy); ex.append(panel);
+    const wybierz = k => {
+      $$('[data-pokaz]', ex).forEach(n => n.classList.toggle('wybrany', n.dataset.pokaz === k));
+      $$('.chip', chipy).forEach(c => c.setAttribute('aria-pressed', c.dataset.k === k));
+      const i = mapa[k] || mapa.start; panel.innerHTML = ''; if (i) panel.append(i.cloneNode(true));
+    };
+    $$('[data-pokaz]', ex).forEach(n => {
+      n.setAttribute('tabindex', '0'); n.setAttribute('role', 'button');
+      const et = mapa[n.dataset.pokaz] && mapa[n.dataset.pokaz].dataset.etykieta;
+      if (et) n.setAttribute('aria-label', et);
+      n.addEventListener('click', () => wybierz(n.dataset.pokaz));
+      n.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); wybierz(n.dataset.pokaz); } });
+    });
+    chipy.addEventListener('click', e => { const c = e.target.closest('.chip'); if (c) wybierz(c.dataset.k); });
+    wybierz('start');
+  });
+}
+
+/* ---------- pojęcia przedmiotu (wyszukiwarka) ---------- */
+function stronaPojec() {
+  const s = $('#szukaj'); if (!s) return;
+  const norm = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ł/g, 'l');
+  const poz = $$('.slownik>div');
+  s.addEventListener('input', () => {
+    const q = norm(s.value.trim());
+    let n = 0;
+    poz.forEach(d => { const ok = !q || norm(d.textContent).includes(q); d.classList.toggle('ukryte', !ok); if (ok) n++; });
+    $('#szukaj-wynik').textContent = q ? `Znaleziono: ${n}` : '';
+  });
+}
+
+/* ---------- sprawdź się (tryb pytań) ---------- */
+function stronaSprawdz() {
+  const D = daneJSON('pytania-dane');
+  if (!D) return;
+  const ODP = {};
+  const box = $('#quiz');
+  const parametry = new URLSearchParams(location.search);
+  let wybranaLekcja = parametry.get('lekcja') || '';
+  let tylkoPowt = parametry.get('powtorka') === '1';
+  const ust = $('#quiz-ustawienia');
+  const NAZWY = ['Jeszcze nie', 'Częściowo', 'Dobrze'];
+  function lista() {
+    return D.pytania.filter(q => (!wybranaLekcja || q.lekcja === wybranaLekcja) && (!tylkoPowt || ((P.q[q.klucz] || [2])[0] < 2)));
+  }
+  function rysujUst() {
+    ust.innerHTML = `<p class="maly" style="margin-bottom:6px">Z której lekcji?</p>
+      <div class="wiersz" style="margin-top:0"><button type="button" class="chip" data-l="" aria-pressed="${!wybranaLekcja}">Wszystkie</button>${D.lekcje.map(l => `<button type="button" class="chip" data-l="${esc(l.slug)}" aria-pressed="${wybranaLekcja === l.slug}">${esc(l.krotki)}</button>`).join('')}</div>
+      <label class="przelacznik" style="margin-top:16px"><input type="checkbox" id="tylko-powt"${tylkoPowt ? ' checked' : ''}><span>Tylko pytania do powtórki (ocenione „Częściowo” albo „Jeszcze nie”)</span></label>
+      <div class="wiersz" style="margin-top:18px"><button type="button" class="btn" id="start-quiz">Zacznij (${lista().length} ${lista().length === 1 ? 'pytanie' : (lista().length % 10 >= 2 && lista().length % 10 <= 4 && (lista().length % 100 < 10 || lista().length % 100 >= 20)) ? 'pytania' : 'pytań'})</button></div>`;
+    ust.querySelector('#start-quiz').disabled = !lista().length;
+  }
+  ust.addEventListener('click', e => {
+    const c = e.target.closest('[data-l]'); if (c) { wybranaLekcja = c.dataset.l; rysujUst(); }
+    if (e.target.closest('#start-quiz')) start();
+  });
+  ust.addEventListener('change', e => { if (e.target.id === 'tylko-powt') { tylkoPowt = e.target.checked; rysujUst(); } });
+  rysujUst();
+  let kolejka = [], i = 0, wyniki = [];
+  function start() {
+    kolejka = lista().slice();
+    for (let j = kolejka.length - 1; j > 0; j--) { const k = Math.floor(Math.random() * (j + 1)); [kolejka[j], kolejka[k]] = [kolejka[k], kolejka[j]]; }
+    i = 0; wyniki = []; ust.classList.add('ukryte'); pokaz();
+  }
+  function pokaz() {
+    if (i >= kolejka.length) return koniec();
+    const q = kolejka[i];
+    box.innerHTML = `<div class="qz"><p class="skad">Pytanie ${i + 1} z ${kolejka.length} · ${esc(q.krotki)}</p>
+      <div class="pytanie" id="${esc(q.id)}" style="margin:0;padding:0;background:none">${q.pyt}<div class="odpowiedz">${q.odp}<p class="maly" style="margin-top:10px"><a href="${ROOT}${q.url}#${esc(q.id)}">To pytanie w lekcji</a></p></div></div>
+      <div class="wiersz" style="margin-top:16px"><button type="button" class="btn drugi maly-btn" id="zakoncz">Zakończ</button></div></div>`;
+    const qq = box.querySelector('.pytanie');
+    przygotujPytanie(qq, q.klucz, ODP, o => {
+      wyniki.push(o);
+      const w = qq.querySelector('.ocena .wiersz');
+      w.innerHTML = `<button class="btn maly-btn" type="button" id="nastepne">${i + 1 < kolejka.length ? 'Następne pytanie' : 'Podsumowanie'}</button>`;
+      w.querySelector('#nastepne').onclick = () => { i++; pokaz(); scrollTo({ top: 0 }); };
+      w.querySelector('#nastepne').focus();
+    });
+    qq.querySelector('.lbl').remove();
+    box.querySelector('#zakoncz').onclick = koniec;
+  }
+  function koniec() {
+    const ile = o => wyniki.filter(x => x === o).length;
+    box.innerHTML = `<div class="qz"><h2 style="margin-bottom:10px">Podsumowanie</h2>
+      <p>Odpowiedziano na ${wyniki.length} z ${kolejka.length} pytań.</p>
+      <div class="qz-wynik"><span>Dobrze: ${ile(2)}</span><span>Częściowo: ${ile(1)}</span><span>Jeszcze nie: ${ile(0)}</span></div>
+      <div class="wiersz"><button class="btn" type="button" id="znowu">Jeszcze raz</button><a class="btn drugi" href="${ROOT}${D.przedmiotUrl}">Wróć do przedmiotu</a></div></div>`;
+    box.querySelector('#znowu').onclick = () => { box.innerHTML = ''; ust.classList.remove('ukryte'); rysujUst(); };
+  }
+}
+
+/* ---------- moje oznaczone ---------- */
+function stronaOznaczone() {
+  const box = $('#oznaczone'); if (!box || !INDEKS) return;
+  const rysuj = () => {
+    let html = '';
+    INDEKS.przedmioty.forEach(p => {
+      const poz = [];
+      p.lekcje.forEach(l => {
+        const st = P.l[p.id + '/' + l.slug];
+        if (!st || !st.z) return;
+        l.sekcje.forEach(([sid, st2], idx) => { if (st.z[sid]) poz.push(`<li><a class="poz" href="${ROOT}${l.url}#${esc(sid)}"><b><span class="nr">${esc(l.krotki)} · sekcja ${idx + 1}</span>${esc(st2)}</b><span class="dalej">›</span></a><div class="wiersz" style="margin:4px 0 0 8px"><button type="button" class="zglos" data-usun="${esc(p.id + '/' + l.slug)}|${esc(sid)}">Usuń oznaczenie</button></div></li>`); });
+      });
+      if (poz.length) html += `<div class="grupa"><h2>${esc(p.nazwa)}</h2><ul class="lekcje">${poz.join('')}</ul></div>`;
+    });
+    box.innerHTML = html || '<div class="karta"><p>Nic jeszcze nie oznaczono.</p><p class="mute">W lekcji kliknij „Oznacz” przy tytule sekcji, do której chcesz wrócić, na przykład bo jest trudna albo ważna na kolokwium. Wszystkie oznaczone sekcje zbierają się tutaj.</p></div>';
+  };
+  box.addEventListener('click', e => {
+    const b = e.target.closest('[data-usun]'); if (!b) return;
+    const [k, s] = b.dataset.usun.split('|');
+    if (P.l[k] && P.l[k].z) delete P.l[k].z[s];
+    zapiszP(); rysuj();
+  });
+  rysuj();
+}
+
+/* ---------- ustawienia ---------- */
+function stronaUstawien() {
+  const rysuj = () => {
+    $$('[data-motyw-wybor]').forEach(b => b.setAttribute('aria-pressed', b.dataset.motywWybor === U.motyw));
+    $$('[data-tryb]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tryb === U.tryb));
+    $$('[data-rozmiar-wybor]').forEach(b => b.setAttribute('aria-pressed', b.dataset.rozmiarWybor === U.rozmiar));
+    const od = $('#odliczanie'); if (od) od.checked = !!U.odliczanie;
+  };
+  document.addEventListener('click', e => {
+    const m = e.target.closest('[data-motyw-wybor]'); if (m) { U.motyw = m.dataset.motywWybor; zapiszU(); rysuj(); }
+    const t = e.target.closest('[data-tryb]'); if (t) { U.tryb = t.dataset.tryb; zapiszU(); rysuj(); }
+    const r = e.target.closest('[data-rozmiar-wybor]'); if (r) { U.rozmiar = r.dataset.rozmiarWybor; zapiszU(); rysuj(); }
+  });
+  $('#odliczanie')?.addEventListener('change', e => { U.odliczanie = e.target.checked; zapiszU(); });
+  rysuj();
+
+  /* przenoszenie postępu */
+  const qrBox = $('#qr-box'), plikInfo = $('#plik-info');
+  $('#pokaz-qr')?.addEventListener('click', async () => {
+    if (!qrBox.classList.contains('ukryte')) { qrBox.classList.add('ukryte'); $('#pokaz-qr').textContent = 'Pokaż kod'; return; }
+    const dane = await spakuj(kompakt());
+    const url = new URL(ROOT + 'ustawienia.html', location.href).href.split('#')[0] + '#przenies=' + dane;
+    if (url.length > 2300 || typeof qrcode !== 'function') {
+      qrBox.innerHTML = '<p class="info">Postępu jest już za dużo, żeby zmieścił się w kodzie QR. Użyj przenoszenia plikiem obok.</p>';
+    } else {
+      const q = qrcode(0, 'L'); q.addData(url); q.make();
+      const n = q.getModuleCount(); let d = '';
+      for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) d += `M${x + 4},${y + 4}h1v1h-1z`;
+      qrBox.innerHTML = `<svg class="qr" viewBox="0 0 ${n + 8} ${n + 8}" role="img" aria-label="Kod QR z postępem" shape-rendering="crispEdges"><rect width="${n + 8}" height="${n + 8}" fill="#fff"/><path d="${d}" fill="#111"/></svg><p class="maly">Kod zawiera tylko postęp i ustawienia, bez treści wpisanych odpowiedzi.</p>`;
+    }
+    qrBox.classList.remove('ukryte'); $('#pokaz-qr').textContent = 'Ukryj kod';
+  });
+  $('#eksport')?.addEventListener('click', () => {
+    const dane = { aplikacja: 'psychologia-panel', wersja: 1, zapisano: new Date().toISOString(), ustawienia: U, postep: P, odpowiedzi: wczytaj('pp-odpowiedzi', {}), wprowadzenie: true };
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(dane)], { type: 'application/json' }));
+    a.download = 'psychologia-panel-postep.json';
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    plikInfo.innerHTML = '<p class="info">Pobrano plik <b>psychologia-panel-postep.json</b>. Znajdziesz go w folderze z pobranymi plikami.</p>';
+  });
+  const wej = $('#import-plik');
+  $('#import')?.addEventListener('click', () => wej.click());
+  wej?.addEventListener('change', async () => {
+    const f = wej.files[0]; wej.value = '';
+    if (!f) return;
+    try {
+      const d = JSON.parse(await f.text());
+      if (d.aplikacja !== 'psychologia-panel' || !d.postep) throw 0;
+      potwierdzImport(plikInfo, d.postep, d.ustawienia, d.odpowiedzi);
+    } catch (e) { plikInfo.innerHTML = '<p class="info">To nie jest plik z postępem tej strony. Wybierz plik <b>psychologia-panel-postep.json</b>.</p>'; }
+  });
+
+  /* wejście z kodu QR */
+  const m = location.hash.match(/^#przenies=(.+)$/);
+  if (m) {
+    const box = $('#import-qr');
+    rozpakuj(m[1]).then(d => {
+      box.classList.remove('ukryte');
+      box.scrollIntoView();
+      potwierdzImport(box, rozwin(d), d.u, null, true);
+    }).catch(() => { box.classList.remove('ukryte'); box.innerHTML = '<p>Nie udało się odczytać kodu. Spróbuj zeskanować go jeszcze raz albo użyj przenoszenia plikiem.</p>'; });
+  }
+
+  $('#wyczysc')?.addEventListener('click', () => {
+    const dlg = el(`<dialog aria-label="Wyczyść postęp"><h2>Wyczyścić postęp?</h2><p>Znikną przerobione sekcje, oznaczenia, oceny pytań i wpisane odpowiedzi na tym urządzeniu. Ustawienia wyglądu zostaną. Tego nie da się cofnąć, chyba że wcześniej wyeksportowano plik.</p><div class="wiersz"><button class="btn" type="button" data-t>Tak, wyczyść</button><button class="btn drugi" type="button" data-n>Anuluj</button></div></dialog>`);
+    document.body.append(dlg);
+    dlg.querySelector('[data-n]').onclick = () => dlg.close();
+    dlg.querySelector('[data-t]').onclick = () => { P = { v: 1, l: {}, q: {} }; zapiszP(); zapisz('pp-odpowiedzi', {}); dlg.close(); toast('Postęp wyczyszczony.'); };
+    dlg.addEventListener('close', () => dlg.remove());
+    dlg.showModal();
+  });
+}
+function potwierdzImport(box, postep, ustawienia, odpowiedzi, zQR) {
+  const ileSek = pp => Object.values(pp.l || {}).reduce((a, l) => a + Object.keys(l.s || {}).length, 0);
+  box.innerHTML = `<div class="info"><p style="margin:0 0 8px"><b>Wczytać postęp z drugiego urządzenia?</b> Przerobione sekcje: ${ileSek(postep)}, ocenione pytania: ${Object.keys(postep.q || {}).length}. Zostanie połączony z postępem zapisanym tutaj, nic nie zniknie.</p><div class="wiersz" style="margin:0"><button class="btn" type="button" data-t>Tak, wczytaj</button><button class="btn drugi" type="button" data-n>Anuluj</button></div></div>`;
+  box.querySelector('[data-n]').onclick = () => { box.innerHTML = ''; if (zQR) { box.classList.add('ukryte'); history.replaceState(null, '', location.pathname); } };
+  box.querySelector('[data-t]').onclick = () => {
+    polacz(postep);
+    if (ustawienia) { U = Object.assign({}, DOMYSLNE, ustawienia); zapiszU(); }
+    if (odpowiedzi) zapisz('pp-odpowiedzi', Object.assign(wczytaj('pp-odpowiedzi', {}), odpowiedzi));
+    try { localStorage.setItem('pp-wprowadzenie', '1'); } catch (e) {}
+    box.innerHTML = `<p class="info">Gotowe. Na tym urządzeniu jest teraz ${ileSek(P)} przerobionych sekcji i ${Object.keys(P.q).length} ocenionych pytań. <a href="${ROOT}index.html">Przejdź do przedmiotów</a></p>`;
+    if (zQR) history.replaceState(null, '', location.pathname);
+    setTimeout(() => location.reload(), zQR ? 2500 : 1500);
+  };
+}
+function polacz(inny) {
+  Object.entries(inny.l || {}).forEach(([k, l]) => {
+    const t = P.l[k] = Object.assign({ s: {}, z: {} }, P.l[k]);
+    Object.assign(t.s, l.s || {});
+    Object.assign(t.z, l.z || {});
+    if ((l.t || 0) > (t.t || 0)) { t.o = l.o; t.t = l.t; }
+  });
+  Object.entries(inny.q || {}).forEach(([k, r]) => { if (!P.q[k] || (r[1] || 0) > (P.q[k][1] || 0)) P.q[k] = r; });
+  const tOst = k => (k && P.l[k] && P.l[k].t) || 0;
+  if (inny.ost && tOst(inny.ost) >= tOst(P.ost)) P.ost = inny.ost;
+  zapiszP();
+}
+function kompakt() {
+  const l = {};
+  Object.entries(P.l).forEach(([k, v]) => {
+    const s = Object.keys(v.s || {}), z = Object.keys(v.z || {});
+    if (s.length || z.length || v.o) l[k] = [s, z, v.o || '', Math.round((v.t || 0) / 1000)];
+  });
+  const q = {}; Object.entries(P.q).forEach(([k, r]) => q[k] = [r[0], Math.round((r[1] || 0) / 1000)]);
+  return { v: 1, u: U, l, q, o: P.ost || '' };
+}
+function rozwin(d) {
+  const l = {};
+  Object.entries(d.l || {}).forEach(([k, [s, z, o, t]]) => {
+    l[k] = { s: Object.fromEntries(s.map(x => [x, t * 1000 || 1])), z: Object.fromEntries(z.map(x => [x, t * 1000 || 1])), o, t: t * 1000 };
+  });
+  const q = {}; Object.entries(d.q || {}).forEach(([k, r]) => q[k] = [r[0], r[1] * 1000]);
+  return { v: 1, l, q, ost: d.o };
+}
+const b64u = u8 => { let s = ''; u8.forEach(b => s += String.fromCharCode(b)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+const ub64 = s => { s = s.replace(/-/g, '+').replace(/_/g, '/'); const b = atob(s); return Uint8Array.from(b, c => c.charCodeAt(0)); };
+async function spakuj(obj) {
+  const bajty = new TextEncoder().encode(JSON.stringify(obj));
+  if ('CompressionStream' in window) {
+    const st = new Blob([bajty]).stream().pipeThrough(new CompressionStream('deflate-raw'));
+    return 'z' + b64u(new Uint8Array(await new Response(st).arrayBuffer()));
+  }
+  return 'j' + b64u(bajty);
+}
+async function rozpakuj(s) {
+  const typ = s[0], b = ub64(s.slice(1));
+  let bajty = b;
+  if (typ === 'z') {
+    const st = new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+    bajty = new Uint8Array(await new Response(st).arrayBuffer());
+  }
+  return JSON.parse(new TextDecoder().decode(bajty));
+}
+
+/* ---------- start ---------- */
+window.__pp = { spakuj, kompakt };
+rysujInstalacje();
+({ start: stronaGlowna, przedmiot: stronaPrzedmiotu, jak: stronaJak, lekcja: stronaLekcji, pojecia: stronaPojec, sprawdz: stronaSprawdz, oznaczone: stronaOznaczone, ustawienia: stronaUstawien }[STRONA] || (() => {}))();
+})();
