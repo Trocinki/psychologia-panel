@@ -4,5 +4,9 @@
   "logo_html": "Psychologia<span>panel</span>",
   "opis": "Lekcje z psychologii: wyjaśnienia, schematy, pytania do samosprawdzenia. Opracowanie studenckie.",
   "stopka": "Opracowanie studenckie, a nie oficjalne materiały uczelni. Może zawierać błędy: zgłaszaj je przyciskiem „Zgłoś błąd” pod każdą sekcją.",
-  "zglaszanie": {"github": "Trocinki/psychologia-panel", "email": ""}
+  "zglaszanie": {
+    "formularz": "https://docs.google.com/forms/d/e/1FAIpQLSeiwQKXp5uySeJVcN6WGEVAMxdC4cFggzj2_GKjgXC-LcmZQg/viewform",
+    "pole_lekcja": "entry.1171123013",
+    "pole_sekcja": "entry.1147515187"
+  }
 }
