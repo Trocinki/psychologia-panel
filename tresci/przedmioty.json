@@ -6,7 +6,6 @@
     {"id": "osobowosc-konw", "nazwa": "Osobowość – konwersatorium", "krotka": "Osobowość, konw.", "semestr": "2026-zima",
      "opis": "Dziewięć klasycznych teorii osobowości: od Freuda do Skinnera.",
      "terminy": [{"co": "Kolokwium", "data": "2027-01-13"}]},
-    {"id": "osobowosc-w", "nazwa": "Osobowość – wykład", "krotka": "Osobowość, wykład", "semestr": "2026-zima", "terminy": []},
     {"id": "pri-konw", "nazwa": "Podstawy różnic indywidualnych – konwersatorium", "krotka": "PRI, konw.", "semestr": "2026-zima",
      "terminy": [{"co": "Kolokwium", "data": "2027-01-20"}]},
     {"id": "pri-w", "nazwa": "Podstawy różnic indywidualnych – wykład", "krotka": "PRI, wykład", "semestr": "2026-zima", "terminy": []},

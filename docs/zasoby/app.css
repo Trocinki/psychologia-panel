@@ -465,3 +465,11 @@ html{scroll-behavior:smooth}
   .chip:active,.oznacz:active,.przerobiona:active,.zakladki a:active{transform:scale(.96)}
   a.poz:hover,.motyw:hover{top:0;box-shadow:var(--cien)}
 }
+
+/* zakres: podstawa poza wymaganiami prowadzącej */
+.plakietka-zakres{display:inline-block;font:600 12.5px/1 var(--fb);letter-spacing:.02em;padding:5px 9px;border-radius:99px;background:color-mix(in srgb,#c9a875 30%,var(--karta));color:var(--tekst);vertical-align:2px;margin-right:6px;white-space:nowrap}
+.sek-glowa .plakietka-zakres{display:table;margin:8px 0 0;font-size:13px}
+.tresc>section[data-zakres=podstawa]{border-left:4px solid color-mix(in srgb,#c9a875 55%,transparent);padding-left:18px;margin-left:-22px}
+@media (max-width:600px){.tresc>section[data-zakres=podstawa]{padding-left:12px;margin-left:-16px}}
+.spis small{display:block;font-size:12px;font-weight:400;color:var(--mute);margin-top:2px}
+.spis li.podstawa a{font-style:normal}

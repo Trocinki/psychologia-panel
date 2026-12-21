@@ -639,15 +639,17 @@ function stronaSprawdz() {
   const parametry = new URLSearchParams(location.search);
   let wybranaLekcja = parametry.get('lekcja') || '';
   let tylkoPowt = parametry.get('powtorka') === '1';
+  let bezPodstawy = false;
+  const maPodstawe = D.pytania.some(q => q.podstawa);
   const ust = $('#quiz-ustawienia');
   const NAZWY = ['Jeszcze nie', 'Częściowo', 'Dobrze'];
   function lista() {
-    return D.pytania.filter(q => (!wybranaLekcja || q.lekcja === wybranaLekcja) && (!tylkoPowt || ((P.q[q.klucz] || [2])[0] < 2)));
+    return D.pytania.filter(q => (!wybranaLekcja || q.lekcja === wybranaLekcja) && (!tylkoPowt || ((P.q[q.klucz] || [2])[0] < 2)) && (!bezPodstawy || !q.podstawa));
   }
   function rysujUst() {
     ust.innerHTML = `<p class="maly" style="margin-bottom:6px">Z której lekcji?</p>
       <div class="wiersz" style="margin-top:0"><button type="button" class="chip" data-l="" aria-pressed="${!wybranaLekcja}">Wszystkie</button>${D.lekcje.map(l => `<button type="button" class="chip" data-l="${esc(l.slug)}" aria-pressed="${wybranaLekcja === l.slug}">${esc(l.krotki)}</button>`).join('')}</div>
-      <label class="przelacznik" style="margin-top:16px"><input type="checkbox" id="tylko-powt"${tylkoPowt ? ' checked' : ''}><span>Tylko pytania do powtórki (ocenione „Częściowo” albo „Jeszcze nie”)</span></label>
+      <label class="przelacznik" style="margin-top:16px"><input type="checkbox" id="tylko-powt"${tylkoPowt ? ' checked' : ''}><span>Tylko pytania do powtórki (ocenione „Częściowo” albo „Jeszcze nie”)</span></label>${maPodstawe ? `<label class="przelacznik" style="margin-top:12px"><input type="checkbox" id="bez-podstawy"${bezPodstawy ? ' checked' : ''}><span>Tylko wymagania z listy zagadnień (bez pytań z podstawy)</span></label>` : ''}
       <div class="wiersz" style="margin-top:18px"><button type="button" class="btn" id="start-quiz">Zacznij (${lista().length} ${lista().length === 1 ? 'pytanie' : (lista().length % 10 >= 2 && lista().length % 10 <= 4 && (lista().length % 100 < 10 || lista().length % 100 >= 20)) ? 'pytania' : 'pytań'})</button></div>`;
     ust.querySelector('#start-quiz').disabled = !lista().length;
   }
@@ -655,7 +657,10 @@ function stronaSprawdz() {
     const c = e.target.closest('[data-l]'); if (c) { wybranaLekcja = c.dataset.l; rysujUst(); }
     if (e.target.closest('#start-quiz')) start();
   });
-  ust.addEventListener('change', e => { if (e.target.id === 'tylko-powt') { tylkoPowt = e.target.checked; rysujUst(); } });
+  ust.addEventListener('change', e => {
+    if (e.target.id === 'tylko-powt') { tylkoPowt = e.target.checked; rysujUst(); }
+    if (e.target.id === 'bez-podstawy') { bezPodstawy = e.target.checked; rysujUst(); }
+  });
   rysujUst();
   let kolejka = [], i = 0, wyniki = [];
   function start() {
@@ -666,7 +671,7 @@ function stronaSprawdz() {
   function pokaz() {
     if (i >= kolejka.length) return koniec();
     const q = kolejka[i];
-    box.innerHTML = `<div class="qz"><p class="skad">Pytanie ${i + 1} z ${kolejka.length} · ${esc(q.krotki)}</p>
+    box.innerHTML = `<div class="qz"><p class="skad">Pytanie ${i + 1} z ${kolejka.length} · ${esc(q.krotki)}${q.podstawa ? ' <span class="plakietka-zakres">podstawa, poza wymaganiami</span>' : ''}</p>
       <div class="pytanie" id="${esc(q.id)}" style="margin:0;padding:0;background:none">${q.pyt}<div class="odpowiedz">${q.odp}<p class="maly" style="margin-top:10px"><a href="${ROOT}${q.url}#${esc(q.id)}">To pytanie w lekcji</a></p></div></div>
       <div class="wiersz" style="margin-top:16px"><button type="button" class="btn drugi maly-btn" id="zakoncz">Zakończ</button></div></div>`;
     const qq = box.querySelector('.pytanie');

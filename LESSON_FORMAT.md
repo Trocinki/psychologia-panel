@@ -10,7 +10,7 @@ Wątek budujący stronę (szkielet, motywy, PWA) i wątki piszące treści pracu
 ```
 
 - `<przedmiot>` – jeden z identyfikatorów:
-  `osobowosc-konw`, `osobowosc-w`, `pri-konw`, `pri-w`, `diagnoza`, `seksuologia`, `pomiar`.
+  `osobowosc-konw`, `pri-konw`, `pri-w`, `diagnoza`, `seksuologia`, `pomiar`.
 - `<NN>` – dwucyfrowy numer kolejności (`01`, `02`…). `<slug>` – małe litery, bez polskich znaków, myślniki.
   Przykład: `tresci/osobowosc-konw/01-freud.html` → adres na stronie `p/osobowosc-konw/freud.html`.
 - Plik to **fragment HTML**, nie cały dokument: bez `<html>`, `<head>`, `<body>`, `<style>`, bez linków do fontów i bez zewnętrznych skryptów.
@@ -209,6 +209,17 @@ Gdy żaden element powyżej nie wystarcza, możesz dopisać **na końcu pliku** 
 </script>
 ```
 Zasady: IIFE, tylko elementy wewnątrz swojego kontenera, kolory przez zmienne CSS (`var(--akcent)`, `var(--wyroznienie)`, `var(--tekst)`, `var(--mute)`, `var(--pole)`, `var(--karta)`), przyciski klasami `btn` / `btn drugi` / `chip`, animacje wyłączone przy `prefers-reduced-motion`. Musi działać myszą, dotykiem i klawiaturą, na ekranie 360 px.
+
+### 4.12 Podstawa spoza wymagań (`data-zakres="podstawa"`)
+
+Gdy coś nie jest na liście zagadnień prowadzącej, ale bez tego nie da się zrozumieć tematu, oznacz to atrybutem `data-zakres="podstawa"`. Wolno go dać na `<section>`, `<p>`, `<li>`, `<aside>` i `<figure>`. Innych wartości nie ma.
+
+```html
+<section id="popedy" data-tytul="Energia i popędy" data-zakres="podstawa"> … </section>
+<p data-zakres="podstawa">…</p>
+```
+
+Strona sama dodaje plakietkę „podstawa, poza wymaganiami”: pod tytułem sekcji (plus beżowy pasek z lewej) albo na początku akapitu. W spisie treści sekcja dostaje dopisek, a w „Sprawdź się” pytania z takich sekcji mają plakietkę i da się je wyłączyć filtrem „Tylko wymagania z listy zagadnień”. Nie dopisuj więc „(podstawa)” w `data-tytul` ani w tekście, bo wyjdzie podwójnie.
 
 ## 5. Zasady pisania (obowiązkowe)
 

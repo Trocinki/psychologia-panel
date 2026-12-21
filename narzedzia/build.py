@@ -65,10 +65,11 @@ class Analiza(HTMLParser):
             self.problemy.append(f'<{tag}> z zewnętrznym adresem – pliki muszą być lokalne')
         if a.get('id'): self.idy.append(a['id'])
         if tag == 'section' and a.get('id') and not any(s[0] == 'section' for s in self.stos):
-            self.sekcje.append({'id': a['id'], 'tytul': a.get('data-tytul') or '', 'sciaga': 'sciaga' in klasy})
+            self.sekcje.append({'id': a['id'], 'tytul': a.get('data-tytul') or '', 'sciaga': 'sciaga' in klasy, 'podstawa': a.get('data-zakres') == 'podstawa'})
             if not a.get('data-tytul'): self.problemy.append(f'sekcja #{a["id"]} bez data-tytul')
         if 'pytanie' in klasy and tag == 'div':
-            self.pytania.append({'id': a.get('id') or '', 'start': start, 'odp': None, 'koniec': None, 'glebokosc': len(self.stos)})
+            self.pytania.append({'id': a.get('id') or '', 'start': start, 'odp': None, 'koniec': None, 'glebokosc': len(self.stos),
+                                 'podstawa': a.get('data-zakres') == 'podstawa' or any(x[3] for x in self.stos)})
             if not (a.get('id') or '').startswith('q-'): self.problemy.append(f'pytanie bez id zaczynającego się od „q-” ({a.get("id")!r})')
         if 'odpowiedz' in klasy and self.pytania and self.pytania[-1]['koniec'] is None:
             self.pytania[-1]['odp'] = [start, None, len(self.stos)]
@@ -77,18 +78,20 @@ class Analiza(HTMLParser):
             else: self.uzycia.append(a['data-p'])
         if tag == 'aside' and 'ramka' in klasy and a.get('data-typ') not in RAMKI:
             self.problemy.append(f'ramka z nieznanym data-typ={a.get("data-typ")!r}')
+        if a.get('data-zakres') and a['data-zakres'] != 'podstawa':
+            self.problemy.append(f'nieznane data-zakres={a["data-zakres"]!r} (dozwolone: podstawa)')
         if a.get('data-zrodlo') and a['data-zrodlo'] not in ZRODLA_TYPY:
             self.problemy.append(f'nieznane data-zrodlo={a["data-zrodlo"]!r}')
         for k, v in a.items():
             if k.startswith('on'): self.problemy.append(f'atrybut {k} – zdarzenia tylko w <script> na końcu pliku')
         if tag not in self.VOID and not self.get_starttag_text().rstrip().endswith('/>'):
-            self.stos.append((tag, klasy, start))
+            self.stos.append((tag, klasy, start, a.get('data-zakres') == 'podstawa'))
 
     def handle_endtag(self, tag):
         if tag == 'script': self.w_skrypcie = False
         if tag in self.VOID: return
         while self.stos:
-            t, kl, st = self.stos.pop()
+            t, kl, st, _ = self.stos.pop()
             if t == tag: break
         else:
             return
@@ -145,7 +148,7 @@ def wczytaj_lekcje(sciezka, pid):
             odp = wnetrze[o0:o1]
             odp_w = re.sub(r'^<div[^>]*>', '', odp)[:-len('</div>')]
             pyt = (wnetrze[:o0] + wnetrze[o1:]).strip()
-            pytania.append({'id': q['id'], 'pyt': pyt, 'odp': odp_w.strip()})
+            pytania.append({'id': q['id'], 'pyt': pyt, 'odp': odp_w.strip(), 'podstawa': q['podstawa']})
     czas = meta.get('czas') or max(5, int(round((an.slowa / 130 + 1.0 * len(pytania)) / 5.0) * 5))
     return {
         'pid': pid, 'slug': slug, 'kolejnosc': kolejnosc, 'meta': meta, 'tresc': tresc,
@@ -164,9 +167,13 @@ def przetworz_tresc(lek):
         if not sek: return m.group(0)
         licznik[0] += 1
         nr = 'Na koniec' if sek['sciaga'] else f'Sekcja {licznik[0]} z {n}'
-        return f'<section{atr}>\n<div class="sek-glowa"><h2><span class="nr">{nr}</span>{E(sek["tytul"])}</h2></div>'
+        plak = '<span class="plakietka-zakres">podstawa, poza wymaganiami</span>' if sek.get('podstawa') else ''
+        return f'<section{atr}>\n<div class="sek-glowa"><h2><span class="nr">{nr}</span>{E(sek["tytul"])}{plak}</h2></div>'
     # tylko sekcje najwyższego poziomu mają id z listy, więc wystarczy zwykłe podstawienie
-    return re.sub(r'<section(\s[^>]*)?>', lambda m: zamien(m) if m.group(1) else m.group(0), lek['tresc'])
+    t = re.sub(r'<section(\s[^>]*)?>', lambda m: zamien(m) if m.group(1) else m.group(0), lek['tresc'])
+    # plakietka na mniejszych blokach z data-zakres="podstawa"
+    t = re.sub(r'(<(p|li|aside|figure)\b[^>]*\bdata-zakres="podstawa"[^>]*>)', r'\1<span class="plakietka-zakres">podstawa, poza wymaganiami</span> ', t)
+    return t
 
 # ---------------------------------------------------------------- szablon strony
 NAV = [('start', 'index.html', 'Przedmioty', '<path d="M4 5h4v14H4zM10 5h4v14h-4zM16.2 6.2l3.4-.9 3.2 13.2-3.4.9z"/>'),
@@ -430,7 +437,7 @@ class Budowa:
             for q in l['pytania']:
                 czysc = lambda s: re.sub(r'<span class="pojecie"[^>]*>(.*?)</span>', r'\1', s, flags=re.S)
                 pyt.append({'klucz': f'{p["id"]}/{l["slug"]}#{q["id"]}', 'id': q['id'], 'lekcja': l['slug'], 'krotki': l['meta'].get('krotki', ''),
-                            'url': f'p/{p["id"]}/{l["slug"]}.html', 'pyt': czysc(q['pyt']), 'odp': czysc(q['odp'])})
+                            'url': f'p/{p["id"]}/{l["slug"]}.html', 'pyt': czysc(q['pyt']), 'odp': czysc(q['odp']), 'podstawa': q.get('podstawa', False)})
         dane = {'pytania': pyt, 'lekcje': [{'slug': l['slug'], 'krotki': l['meta'].get('krotki', '')} for l in p['lekcje'] if l['pytania']], 'przedmiotUrl': f'p/{p["id"]}/index.html'}
         tresc = f'''<div class="strona waska">
 <a class="wstecz" href="index.html">‹ {E(p["nazwa"])}</a>
@@ -443,7 +450,7 @@ class Budowa:
     def strona_lekcji(self, p, l):
         m = l['meta']
         n = len(l['sekcje'])
-        spis = ''.join(f'<li data-sek="{E(s["id"])}"><button type="button" class="st" aria-pressed="false" title="Zaznacz albo odznacz jako przerobioną"><span class="sr">Przerobiona: {E(s["tytul"])}</span></button><a href="#{E(s["id"])}">{E(s["tytul"])}</a></li>' for s in l['sekcje'])
+        spis = ''.join(f'<li data-sek="{E(s["id"])}"{" class=\"podstawa\"" if s.get("podstawa") else ""}><button type="button" class="st" aria-pressed="false" title="Zaznacz albo odznacz jako przerobioną"><span class="sr">Przerobiona: {E(s["tytul"])}</span></button><a href="#{E(s["id"])}"><span>{E(s["tytul"])}{"<small>podstawa, poza wymaganiami</small>" if s.get("podstawa") else ""}</span></a></li>' for s in l['sekcje'])
         zr = ''.join(f'<li>{E(z.get("opis", ""))} <span class="maly">({ZRODLA_TYPY.get(z.get("typ"), z.get("typ"))})</span></li>' for z in m.get('zrodla', []))
         zm = ''.join(f'<li><span class="mute">{data_krotka(z["data"])}.{z["data"][:4]}</span><span>{E(z["opis"])}</span></li>' for z in m.get('zmiany', []))
         npyt = len(l['pytania'])
