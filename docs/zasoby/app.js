@@ -123,6 +123,52 @@ document.addEventListener('click', e => {
   if (e.target.closest('[data-nie-teraz]')) { zapisz('pp-bez-instalacji', true); rysujInstalacje(); }
 });
 
+/* ---------- górny pasek chowa się przy przewijaniu w dół ---------- */
+{
+  let ostY = scrollY, czeka = false;
+  const krok = () => {
+    czeka = false;
+    const y = scrollY, d = y - ostY;
+    if (y < 80 || d < -6) H.classList.remove('gora-schowana');
+    else if (d > 6 && !$('.przewodnik')) H.classList.add('gora-schowana');
+    if (Math.abs(d) > 6 || y < 80) ostY = y;
+  };
+  addEventListener('scroll', () => { if (!czeka) { czeka = true; requestAnimationFrame(krok); } }, { passive: true });
+  document.addEventListener('focusin', e => { if (e.target.closest('.gora')) H.classList.remove('gora-schowana'); });
+}
+
+/* ---------- krótki przewodnik przy pierwszej wizycie ---------- */
+function przewodnik(kroki) {
+  const widoczny = n => n && n.getBoundingClientRect().width > 0 && getComputedStyle(n).visibility !== 'hidden';
+  kroki = kroki.map(k => Object.assign({}, k, { cel: k.cele.map(c => $(c)).find(widoczny) })).filter(k => k.cel);
+  if (!kroki.length) return;
+  let i = 0, box = null;
+  const czysc = () => { if (box) box.remove(); $$('.podswietl').forEach(n => n.classList.remove('podswietl')); };
+  const koniec = () => { czysc(); zapisz('pp-przewodnik', 1); removeEventListener('resize', pokaz); };
+  function pokaz() {
+    czysc();
+    if (i >= kroki.length) return koniec();
+    const k = kroki[i], c = k.cel;
+    H.classList.remove('gora-schowana');
+    c.classList.add('podswietl');
+    box = el(`<div class="przewodnik" role="dialog" aria-label="Przewodnik"><b>${esc(k.tytul)}</b><p>${k.tekst}</p><div class="wiersz"><span class="krok">${i + 1} z ${kroki.length}</span><span><button type="button" class="pomin">Pomiń</button> <button type="button" class="dalej">${i + 1 < kroki.length ? 'Dalej' : 'Rozumiem'}</button></span></div></div>`);
+    document.body.append(box);
+    const r = c.getBoundingClientRect(), w = box.offsetWidth, h = box.offsetHeight;
+    const dol = r.top > innerHeight / 2;
+    let x = r.left + r.width / 2 - w / 2;
+    x = Math.max(12, Math.min(x, document.documentElement.clientWidth - w - 12));
+    const y = dol ? r.top + scrollY - h - 14 : r.bottom + scrollY + 14;
+    box.classList.add(dol ? 'nad' : 'pod');
+    box.style.left = (x + scrollX) + 'px'; box.style.top = y + 'px';
+    box.style.setProperty('--strz', Math.max(18, Math.min(w - 18, r.left + r.width / 2 - x)) + 'px');
+    box.querySelector('.dalej').onclick = () => { i++; pokaz(); };
+    box.querySelector('.pomin').onclick = koniec;
+    box.querySelector('.dalej').focus({ preventScroll: true });
+  }
+  addEventListener('resize', pokaz);
+  pokaz();
+}
+
 /* ---------- wspólne pomocnicze ---------- */
 const INDEKS = daneJSON('indeks');
 function lekcjaZIndeksu(klucz) {
@@ -171,6 +217,11 @@ function stronaGlowna() {
     }
   }
   terminy();
+  if (!wczytaj('pp-przewodnik', null) && !location.hash) setTimeout(() => przewodnik([
+    { cele: ['.lista .poz'], tytul: 'Przedmioty', tekst: 'Kliknij przedmiot, żeby zobaczyć jego lekcje, pojęcia i pytania do sprawdzenia się.' },
+    { cele: ['.nav a[href$="ustawienia.html"]', '.zakladki a[href$="ustawienia.html"]'], tytul: 'Ustawienia', tekst: 'Tu zmienisz motyw kolorystyczny (jest też świąteczny), tryb ciemny i wielkość tekstu.' },
+    { cele: ['.pasek-info'], tytul: 'Postęp zostaje w tej przeglądarce', tekst: 'Nie ma kont. Żeby mieć postęp też na telefonie, przenieś go w Ustawieniach plikiem albo kodem QR.' }
+  ]), 400);
   const ozn = $('#oznaczone-licznik');
   if (ozn) {
     const n = Object.values(P.l).reduce((a, l) => a + Object.keys(l.z || {}).length, 0);
@@ -237,8 +288,9 @@ function stronaLekcji() {
       });
       glowa.append(b);
     }
-    const st = el(`<div class="sek-stopka"><button type="button" class="zglos">Zgłoś błąd w tej sekcji</button></div>`);
-    st.querySelector('button').addEventListener('click', () => zglos(s));
+    const st = el(`<div class="sek-stopka"><button type="button" class="przerobiona" aria-pressed="false"></button><button type="button" class="zglos">Zgłoś błąd w tej sekcji</button></div>`);
+    st.querySelector('.zglos').addEventListener('click', () => zglos(s));
+    st.querySelector('.przerobiona').addEventListener('click', () => przelacz(s.id));
     s.append(st);
     s.append(el('<div class="wartownik" aria-hidden="true" style="height:1px"></div>'));
   });
@@ -247,9 +299,15 @@ function stronaLekcji() {
     const zrob = sekcje.filter(s => L.s[s.id]).length;
     const proc = sekcje.length ? 100 * zrob / sekcje.length : 0;
     const pas = $('.postep-lekcji i'); if (pas) pas.style.width = proc + '%';
+    $$('.przerobiona').forEach(b => {
+      const id = b.closest('section').id, z = !!L.s[id];
+      b.setAttribute('aria-pressed', z);
+      b.textContent = z ? '✓ Przerobiona (kliknij, żeby cofnąć)' : 'Oznacz jako przerobioną';
+    });
     $$('.spis li').forEach(li => {
       const id = li.dataset.sek;
       li.classList.toggle('zrob', !!L.s[id]);
+      const bt = li.querySelector('.st'); if (bt) bt.setAttribute('aria-pressed', !!L.s[id]);
       let f = li.querySelector('.flaga');
       if (L.z[id] && !f) li.querySelector('a').append(el(`<span class="flaga" title="Oznaczona">${ICO.flaga.replace('class="ik"', 'class="ik" style="width:16px;height:16px;fill:currentColor"')}</span>`));
       if (!L.z[id] && f) f.remove();
@@ -263,18 +321,40 @@ function stronaLekcji() {
     $$('[data-postep-tekst]').forEach(n => n.textContent = zrob === sekcje.length ? 'Lekcja przerobiona' : `Przerobione sekcje: ${zrob} z ${sekcje.length}`);
   }
 
-  /* sekcja przerobiona = ktoś przewinął do jej końca */
+  /* sekcja przerobiona = przewinięta do końca ORAZ widoczna na ekranie wystarczająco długo
+     (ok. 1/4 czasu czytania, min. 4 s, maks. 45 s). Ręczne odznaczenie wyłącza automat dla tej sekcji. */
+  L.n = L.n || {};
+  const czas = {}, prog = {}, widoczne = new Set(), koniecWidoczny = new Set();
+  sekcje.forEach(s => {
+    const slowa = (s.textContent.match(/\S+/g) || []).length;
+    prog[s.id] = Math.min(45, Math.max(4, slowa * 0.06)); czas[s.id] = 0;
+  });
+  function sprawdzAuto() {
+    let zm = false;
+    koniecWidoczny.forEach(id => {
+      if (!L.s[id] && !L.n[id] && czas[id] >= prog[id]) { L.s[id] = Date.now(); zm = true; }
+    });
+    if (zm) { zapiszP(); odswiez(); }
+  }
+  function przelacz(id) {
+    if (L.s[id]) { delete L.s[id]; L.n[id] = 1; } else { L.s[id] = Date.now(); delete L.n[id]; }
+    zapiszP(); odswiez();
+  }
+  document.addEventListener('click', e => {
+    const b = e.target.closest('.spis .st'); if (!b) return;
+    const li = b.closest('li'); przelacz(li.dataset.sek);
+    if (b.closest('dialog')) { li.classList.toggle('zrob', !!L.s[li.dataset.sek]); b.setAttribute('aria-pressed', !!L.s[li.dataset.sek]); }
+  });
   if ('IntersectionObserver' in window) {
-    const io = new IntersectionObserver(wpisy => {
-      let zm = false;
-      wpisy.forEach(w => {
-        if (!w.isIntersecting) return;
-        const s = w.target.closest('section');
-        if (s && !L.s[s.id]) { L.s[s.id] = Date.now(); zm = true; }
-      });
-      if (zm) { zapiszP(); odswiez(); }
-    }, { rootMargin: '0px 0px -10% 0px' });
-    $$('.wartownik').forEach(w => io.observe(w));
+    const ioS = new IntersectionObserver(w => w.forEach(x => x.isIntersecting ? widoczne.add(x.target.id) : widoczne.delete(x.target.id)), { threshold: 0 });
+    sekcje.forEach(s => ioS.observe(s));
+    const ioK = new IntersectionObserver(w => w.forEach(x => { const id = x.target.closest('section').id; x.isIntersecting ? koniecWidoczny.add(id) : koniecWidoczny.delete(id); }), { rootMargin: '0px 0px -10% 0px' });
+    $$('.wartownik').forEach(x => ioK.observe(x));
+    setInterval(() => {
+      if (document.hidden) return;
+      widoczne.forEach(id => czas[id] += 1);
+      sprawdzAuto();
+    }, 1000);
   }
 
   /* bieżąca sekcja i miejsce, w którym skończono */
@@ -286,8 +366,8 @@ function stronaLekcji() {
     for (const s of sekcje) { if (s.getBoundingClientRect().top < prog) teraz = s; else break; }
     if (!teraz || teraz === biez) return;
     biez = teraz;
-    spisLinki().forEach(a => a.classList.toggle('teraz', a.getAttribute('href') === '#' + teraz.id));
-    const spisEl = $('.spis'), akt = spisEl && spisEl.querySelector('a.teraz');
+    $$('.spis li').forEach(li => li.classList.toggle('teraz', li.dataset.sek === teraz.id));
+    const spisEl = $('.spis'), akt = spisEl && spisEl.querySelector('li.teraz');
     if (akt && spisEl.scrollHeight > spisEl.clientHeight) {
       const r = akt.getBoundingClientRect(), rs = spisEl.getBoundingClientRect();
       if (r.top < rs.top + 40 || r.bottom > rs.bottom - 40) spisEl.scrollTop += r.top - rs.top - rs.height / 3;

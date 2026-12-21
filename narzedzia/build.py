@@ -235,7 +235,7 @@ class Budowa:
         root = '../' * glebokosc
         nazwa = self.S['nazwa']
         pelny = f'{tytul} · {nazwa}' if tytul != nazwa else nazwa
-        przekieruj = '' if typ == 'jak' else PRZEKIERUJ % root
+        przekieruj = PRZEKIERUJ % root if typ in ('przedmiot', 'lekcja', 'pojecia', 'sprawdz') else ''
         nav_html = ''.join(f'<a href="{root}{u}"{" aria-current=\"page\"" if k == nav else ""}><svg class="ik" viewBox="0 0 24 24" aria-hidden="true">{ik}</svg>{t}</a>' for k, u, t, ik in NAV)
         dane_html = ''.join(f'<script type="application/json" id="{k}">{json.dumps(v, ensure_ascii=False).replace("</", "<\\/")}</script>\n' for k, v in (dane or {}).items())
         stopka_linki = [f'<a href="{root}nowosci.html">Co nowego</a>', f'<a href="{root}oznaczone.html">Moje oznaczone</a>']
@@ -307,6 +307,7 @@ class Budowa:
         term = self.terminy_html(widoczne)
         tresc = f'''<div class="strona"><div class="start"><div>
 <div class="naglowek-strony"><h1>Przedmioty</h1><p class="mute">{E(sem["nazwa"])}</p></div>
+<p class="pasek-info"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/></svg><span>Postęp zapisuje się tylko w tej przeglądarce. <a href="ustawienia.html#przenies-postep">Jak przenieść go na telefon</a></span></p>
 <ul class="lista">{"".join(lista)}</ul>
 {'<p class="maly" style="margin-top:16px"><a href="archiwum.html">Poprzednie semestry</a></p>' if len(self.P['semestry']) > 1 else ''}
 </div><div class="boczne">
@@ -337,14 +338,16 @@ class Budowa:
         ]
         wzor = next((p for p in self.przedmioty if p['id'] == 'wzor' and p['lekcje']), None)
         tresc = f'''<div class="strona waska">
-<div class="info ukryte" id="pierwszy-raz" style="margin:0 0 18px"><p>Ta strona pokazuje się raz, przy pierwszej wizycie. Później znajdziesz ją w menu pod „Jak się uczyć”.</p></div>
+<div class="info ukryte" id="pierwszy-raz" style="margin:0 0 18px"><p>Ta strona pokazuje się raz, przy pierwszym wejściu do przedmiotu. Później znajdziesz ją w menu pod „Jak się uczyć”.</p></div>
 <div class="naglowek-strony"><h1>Jak uczyć się z tych lekcji</h1><p class="mute">Lekcje są zbudowane wokół kilku sprawdzonych zasad uczenia się. Warto je znać, bo wtedy wiadomo, po co są pytania, schematy i ściągi.</p></div>
 <ul class="zasady">{"".join(f'<li class="karta"><h3>{E(a)}</h3><p>{E(b)}</p></li>' for a, b in zasady)}</ul>
 <h2 class="sh">Co jest w lekcjach</h2>
 <div class="karta"><dl class="slownik" style="gap:0">{"".join(f'<div style="box-shadow:none;padding:8px 0;border-radius:0"><dt>{E(a)}</dt><dd>{E(b)}</dd></div>' for a, b in jak)}</dl></div>
 {f'<p style="margin-top:18px">Jak to wygląda w praktyce, pokazuje <a href="p/wzor/{wzor["lekcje"][0]["slug"]}.html">przykładowa lekcja</a> o tych zasadach.</p>' if wzor else ''}
-<h2 class="sh">Postęp i prywatność</h2>
-<p>Strona nie ma kont ani logowania. Postęp zapisuje się tylko w tej przeglądarce. Żeby przenieść go na telefon albo inny komputer, użyj opcji „Przenieś postęp” w Ustawieniach.</p>
+<div class="wazne" style="margin-top:30px"><h2>Twój postęp jest tylko w tej przeglądarce</h2>
+<p>Strona nie ma kont ani logowania i nic nie wysyła na serwer. Przerobione sekcje, oznaczenia i oceny pytań zapisują się wyłącznie w przeglądarce, w której się uczysz.</p>
+<ul><li>Na telefonie i na komputerze postęp jest osobny, dopóki go nie przeniesiesz.</li><li>Wyczyszczenie danych przeglądarki albo tryb prywatny (incognito) kasuje postęp.</li></ul>
+<a class="btn drugi" href="ustawienia.html#przenies-postep">Przenieś postęp na inne urządzenie</a></div>
 <div class="wiersz" style="margin-top:22px"><a class="btn" id="zaczynam" href="index.html">Rozumiem, zaczynam</a></div>
 </div>'''
         self.strona('jak-sie-uczyc.html', 'Jak się uczyć', tresc, 'jak', 'jak')
@@ -368,8 +371,8 @@ class Budowa:
 <label class="przelacznik"><input type="checkbox" id="odliczanie"><span>Pokazuj odliczanie dni do kolokwiów i egzaminów<br><span class="maly">Domyślnie wyłączone. Daty są zawsze widoczne, a licznik dni dla części osób bywa stresujący.</span></span></label>
 <h2 class="sh">Aplikacja na telefon i komputer</h2>
 <div class="karta"><div data-instalacja></div></div>
-<h2 class="sh">Przenieś postęp na inne urządzenie</h2>
-<p class="mute" style="max-width:62ch">Postęp i ustawienia są zapisane tylko w tej przeglądarce. Żeby mieć je też na telefonie albo na drugim komputerze, przenieś je jednym z dwóch sposobów. Nic nie trafia na żaden serwer.</p>
+<h2 class="sh" id="przenies-postep">Przenieś postęp na inne urządzenie</h2>
+<div class="wazne" style="margin-bottom:14px"><p><b>Postęp i ustawienia są zapisane tylko w tej przeglądarce.</b> Na telefonie i na komputerze są osobno, a wyczyszczenie danych przeglądarki je kasuje. Żeby mieć je na drugim urządzeniu albo zrobić kopię, użyj jednego z dwóch sposobów poniżej. Nic nie trafia na żaden serwer.</p></div>
 <div class="przenies">
 <div class="karta"><h3>Kodem QR</h3><p class="maly" style="margin:0">Najprościej, z komputera na telefon</p>
 <ol><li>Na komputerze kliknij „Pokaż kod”.</li><li>Na telefonie otwórz aparat i skieruj go na kod.</li><li>Stuknij link, który pojawi się na ekranie telefonu.</li><li>Strona zapyta, czy wczytać postęp. Potwierdź.</li></ol>
@@ -439,7 +442,7 @@ class Budowa:
     def strona_lekcji(self, p, l):
         m = l['meta']
         n = len(l['sekcje'])
-        spis = ''.join(f'<li data-sek="{E(s["id"])}"><a href="#{E(s["id"])}"><span class="st" aria-hidden="true"></span><span>{E(s["tytul"])}</span></a></li>' for s in l['sekcje'])
+        spis = ''.join(f'<li data-sek="{E(s["id"])}"><button type="button" class="st" aria-pressed="false" title="Zaznacz albo odznacz jako przerobioną"><span class="sr">Przerobiona: {E(s["tytul"])}</span></button><a href="#{E(s["id"])}">{E(s["tytul"])}</a></li>' for s in l['sekcje'])
         zr = ''.join(f'<li>{E(z.get("opis", ""))} <span class="maly">({ZRODLA_TYPY.get(z.get("typ"), z.get("typ"))})</span></li>' for z in m.get('zrodla', []))
         zm = ''.join(f'<li><span class="mute">{data_krotka(z["data"])}.{z["data"][:4]}</span><span>{E(z["opis"])}</span></li>' for z in m.get('zmiany', []))
         npyt = len(l['pytania'])
@@ -465,7 +468,7 @@ class Budowa:
 </div>
 </article>
 </div>
-<button type="button" class="btn wyjdz-skupienie" id="wyjdz-skupienie">Wyjdź z trybu skupienia</button>
+<button type="button" class="wyjdz-skupienie" id="wyjdz-skupienie" title="Wyjdź z trybu skupienia (Esc)"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>Wyjdź</button>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><marker id="grot" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--tekst)"/></marker></defs></svg>'''
         dane = {'lekcja-dane': {'klucz': f'{p["id"]}/{l["slug"]}', 'tytul': m['tytul'], 'krotki': m.get('krotki', ''),
                                 'pojecia': {k: {'termin': v['termin'], 'definicja': v['definicja']} for k, v in p['pojecia'].items()},
