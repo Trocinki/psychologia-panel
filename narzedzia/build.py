@@ -468,7 +468,7 @@ class Budowa:
 </div>
 </article>
 </div>
-<button type="button" class="wyjdz-skupienie" id="wyjdz-skupienie" title="Wyjdź z trybu skupienia (Esc)"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>Wyjdź</button>
+<button type="button" class="wyjdz-skupienie" id="wyjdz-skupienie" title="Wyjdź z trybu skupienia (Esc)"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>Wyjdź z trybu skupienia</button>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><marker id="grot" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--tekst)"/></marker></defs></svg>'''
         dane = {'lekcja-dane': {'klucz': f'{p["id"]}/{l["slug"]}', 'tytul': m['tytul'], 'krotki': m.get('krotki', ''),
                                 'pojecia': {k: {'termin': v['termin'], 'definicja': v['definicja']} for k, v in p['pojecia'].items()},

@@ -359,11 +359,11 @@ section.sciaga>p{background:none!important;box-shadow:none!important;padding:0!i
 /* tryb skupienia */
 html.skupienie .gora,html.skupienie .zakladki,html.skupienie .spis,html.skupienie .stopka,html.skupienie .spis-mobil,html.skupienie .narzedzia,html.skupienie .wstecz{display:none!important}
 html.skupienie .lek{grid-template-columns:minmax(0,1fr);max-width:820px}
-html.skupienie .tresc{max-width:66ch;margin:auto;font-size:1.04em;line-height:1.72}
+html.skupienie .tresc{width:100%;max-width:66ch;margin-inline:auto;font-size:1.04em;line-height:1.72}
 .wyjdz-skupienie{display:none}
-html.skupienie .wyjdz-skupienie{display:inline-flex;align-items:center;gap:6px;position:fixed;top:auto;right:14px;bottom:14px;z-index:30;border:0;background:var(--pole);color:var(--mute);font-size:14px;min-height:36px;padding:0 12px;border-radius:999px;cursor:pointer;opacity:.55;transition:opacity .15s}
-html.skupienie .wyjdz-skupienie:hover,html.skupienie .wyjdz-skupienie:focus-visible{opacity:1;color:var(--tekst)}
-html.skupienie .wyjdz-skupienie .ik{width:16px;height:16px}
+html.skupienie .wyjdz-skupienie{display:inline-flex;align-items:center;gap:8px;position:fixed;top:auto;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:30;border:1.5px solid color-mix(in srgb,var(--tekst) 22%,transparent);background:var(--karta);color:var(--tekst);font:600 15px/1 var(--fb);min-height:42px;padding:0 16px;border-radius:999px;cursor:pointer;box-shadow:var(--cien)}
+html.skupienie .wyjdz-skupienie:hover{border-color:var(--tekst)}
+html.skupienie .wyjdz-skupienie .ik{width:18px;height:18px}
 
 /* pojęcia przedmiotu */
 .slownik{display:grid;gap:10px;margin:0;padding:0}
