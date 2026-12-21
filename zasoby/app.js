@@ -93,19 +93,24 @@ function instrukcjaInstalacji() {
       <li>Stuknij <b>Udostępnij</b> ${ICO.udostepnij} na dolnym pasku (na iPadzie jest u góry).</li>
       <li>Przewiń listę w dół i wybierz <b>„Do ekranu początkowego”</b>.</li>
       <li>Stuknij <b>„Dodaj”</b>. Ikona pojawi się na ekranie początkowym.</li>
-    </ol></div>`;
+    </ol></div><p class="maly">Jeśli strona jest otwarta w Messengerze albo na Instagramie, najpierw wybierz „Otwórz w przeglądarce”.</p>`;
   if (ANDROID) return `<p>Jeśli nie widać przycisku instalacji, zrób to z menu przeglądarki:</p>
     <div class="instr"><ol>
       <li>Otwórz tę stronę w <b>Chrome</b>.</li>
       <li>Stuknij menu <b>⋮</b> w prawym górnym rogu.</li>
       <li>Wybierz <b>„Zainstaluj aplikację”</b> albo <b>„Dodaj do ekranu głównego”</b>.</li>
       <li>Potwierdź. Ikona pojawi się na ekranie głównym.</li>
-    </ol></div>`;
+    </ol></div><p class="maly">Jeśli strona jest otwarta w Messengerze albo na Instagramie, najpierw wybierz „Otwórz w Chrome” z menu ⋮.</p>`;
   if (FIREFOX) return '<p>Firefox na komputerze nie instaluje stron jako aplikacji. Otwórz tę stronę w Chrome albo Edge i kliknij ikonę instalacji po prawej stronie paska adresu.</p>';
   if (SAFARI_MAC) return '<p>W Safari na Macu wybierz z menu <b>Plik → Dodaj do Docka</b>.</p>';
   return '<p>W Chrome lub Edge kliknij ikonę instalacji po prawej stronie paska adresu albo wybierz z menu <b>⋮ → „Zainstaluj…”</b>.</p>';
 }
 function rysujInstalacje() {
+  const mozna = !zainstalowana() && (odroczony || IOS || ANDROID);
+  $$('[data-instaluj-otworz]').forEach(b => {
+    b.classList.toggle('ukryte', !mozna);
+    const t = b.querySelector('span'); if (t) t.textContent = innerWidth <= 600 ? 'Aplikacja' : 'Zainstaluj aplikację';
+  });
   $$('[data-instalacja]').forEach(n => {
     const karta = n.closest('[data-karta-instalacji]');
     if (karta) {
@@ -121,6 +126,14 @@ document.addEventListener('click', e => {
     odroczony.userChoice.finally(() => { odroczony = null; rysujInstalacje(); });
   }
   if (e.target.closest('[data-nie-teraz]')) { zapisz('pp-bez-instalacji', true); rysujInstalacje(); }
+  if (e.target.closest('[data-instaluj-otworz]')) {
+    if (odroczony) { odroczony.prompt(); odroczony.userChoice.finally(() => { odroczony = null; rysujInstalacje(); }); return; }
+    const dlg = el(`<dialog aria-label="Zainstaluj aplikację"><h2>Zainstaluj aplikację</h2><div>${instrukcjaInstalacji()}</div><div class="wiersz"><button type="button" class="btn drugi" data-zamknij>Zamknij</button></div></dialog>`);
+    document.body.append(dlg);
+    dlg.querySelector('[data-zamknij]').onclick = () => dlg.close();
+    dlg.addEventListener('close', () => dlg.remove());
+    dlg.showModal();
+  }
 });
 
 /* ---------- górny pasek chowa się przy przewijaniu w dół ---------- */

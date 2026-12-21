@@ -260,7 +260,7 @@ class Budowa:
 </head>
 <body data-strona="{typ}"{body_atr}>
 <a class="przeskocz" href="#tresc">Przejdź do treści</a>
-<header class="gora"><a class="logo" href="{root}index.html">{self.S["logo_html"]}</a><nav class="nav" aria-label="Główna nawigacja">{nav_html}</nav></header>
+<header class="gora"><a class="logo" href="{root}index.html">{self.S["logo_html"]}</a><button type="button" class="instaluj-gora ukryte" data-instaluj-otworz><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span>Zainstaluj aplikację</span></button><nav class="nav" aria-label="Główna nawigacja">{nav_html}</nav></header>
 {przed_main}<main id="tresc">
 {tresc}
 </main>
@@ -311,10 +311,10 @@ class Budowa:
 <ul class="lista">{"".join(lista)}</ul>
 {'<p class="maly" style="margin-top:16px"><a href="archiwum.html">Poprzednie semestry</a></p>' if len(self.P['semestry']) > 1 else ''}
 </div><div class="boczne">
+<div class="karta ukryte" data-karta-instalacji><h2>Aplikacja na telefon</h2><div data-instalacja></div><div class="wiersz"><button type="button" class="btn drugi maly-btn" data-nie-teraz>Nie teraz</button></div></div>
 <div class="karta ukryte" id="kontynuuj"></div>
 <div class="karta"><h2>Jak się uczyć</h2><p>Cztery zasady, dzięki którym te lekcje działają. Dwie minuty czytania.</p><a class="btn drugi" href="jak-sie-uczyc.html">Przeczytaj</a></div>
 {f'<div class="karta"><h2>Terminy</h2>{term}</div>' if term else ''}
-<div class="karta ukryte" data-karta-instalacji><h2>Aplikacja</h2><div data-instalacja></div><div class="wiersz"><button type="button" class="btn drugi maly-btn" data-nie-teraz>Nie teraz</button></div></div>
 <div class="karta"><h2>Moje oznaczone</h2><p id="oznaczone-licznik" class="mute">Nic jeszcze nie oznaczono.</p><a class="btn drugi" href="oznaczone.html">Otwórz</a></div>
 <div class="karta"><h2>Co nowego</h2>{zmiany_html}</div>
 </div></div></div>'''
@@ -369,7 +369,7 @@ class Budowa:
 <p style="margin-top:14px;max-width:60ch">Tak wygląda zwykły tekst lekcji w wybranym rozmiarze. Freud opisywał osobowość jako układ trzech struktur: id, ego i superego.</p>
 <h2 class="sh">Terminy</h2>
 <label class="przelacznik"><input type="checkbox" id="odliczanie"><span>Pokazuj odliczanie dni do kolokwiów i egzaminów<br><span class="maly">Domyślnie wyłączone. Daty są zawsze widoczne, a licznik dni dla części osób bywa stresujący.</span></span></label>
-<h2 class="sh">Aplikacja na telefon i komputer</h2>
+<h2 class="sh" id="aplikacja">Aplikacja na telefon i komputer</h2>
 <div class="karta"><div data-instalacja></div></div>
 <h2 class="sh" id="przenies-postep">Przenieś postęp na inne urządzenie</h2>
 <div class="wazne" style="margin-bottom:14px"><p><b>Postęp i ustawienia są zapisane tylko w tej przeglądarce.</b> Na telefonie i na komputerze są osobno, a wyczyszczenie danych przeglądarki je kasuje. Żeby mieć je na drugim urządzeniu albo zrobić kopię, użyj jednego z dwóch sposobów poniżej. Nic nie trafia na żaden serwer.</p></div>

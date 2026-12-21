@@ -52,6 +52,9 @@ html.gora-schowana .gora{transform:translateY(calc(-100% - 30px))}
 html{--nad:20px}html:not(.gora-schowana){--nad:96px}
 .logo{font-family:var(--fh);font-weight:var(--fw);font-size:21px;margin-right:auto;text-decoration:none;color:inherit;display:inline-flex;align-items:center;gap:8px;min-height:42px}
 .logo span{font-weight:400;opacity:.72}
+.instaluj-gora{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border:0;border-radius:999px;background:color-mix(in srgb,var(--wyroznienie) 30%,transparent);color:inherit;font-size:15px;font-weight:700;cursor:pointer}
+.instaluj-gora:hover{background:color-mix(in srgb,var(--wyroznienie) 45%,transparent)}
+@media (max-width:600px){.instaluj-gora{font-size:14px;padding:0 12px;min-height:38px}}
 .nav{display:flex;flex-wrap:wrap;gap:4px}
 .nav a,.zakladki a{text-decoration:none;color:inherit}
 .nav a{font-size:15px;min-height:42px;padding:0 14px;border-radius:999px;display:flex;align-items:center;gap:7px}
