@@ -9,12 +9,12 @@ Kopia robocza współdzielona przez wątki projektu: `/mnt/project-files/psychol
    Przy poprawce: dopisz wpis w `meta.zmiany` i zmień `meta.zaktualizowano`. Nie zmieniaj `id` sekcji ani pytań.
 2. Sklonuj repo (jeśli nie ma go w sesji): `git clone https://github.com/Trocinki/psychologia-panel`.
 3. Skopiuj treści z folderu projektu do repo:
-   `rsync -a /mnt/project-files/psychologia-panel/tresci/ <repo>/tresci/`
+   `cp -r /mnt/project-files/psychologia-panel/tresci/. <repo>/tresci/`
 4. `python3 narzedzia/build.py` – musi pokazać „Bez problemów”. Podgląd: `cd docs && python3 -m http.server 8080`.
 5. `git add -A && git commit -m "Lekcja: …" && git push` na `main`. Strona odświeża się w 1–2 minuty.
    Osoby z otwartą stroną zobaczą komunikat „Jest nowsza wersja strony – Odśwież”.
 6. Skopiuj repo z powrotem do folderu projektu (bez `.git`):
-   `rsync -a --exclude .git <repo>/ /mnt/project-files/psychologia-panel/`
+   `cd <repo> && tar cf - --exclude=.git --exclude=tresci . | (cd /mnt/project-files/psychologia-panel/ && tar xf - --no-same-owner)` (tresci nie nadpisujemy – tam piszą wątki z treściami)
 
 ## Nowy przedmiot albo nowy semestr
 
