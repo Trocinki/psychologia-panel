@@ -77,7 +77,7 @@ Generator w Pythonie jest w porządku (tak jak w `lekcje/src-konw/`), ale efekte
 - Każda sekcja: `<section id="…" data-tytul="…">`. **Jedna sekcja = jedna myśl.** Typowo 5–9 sekcji na lekcję.
 - `id` – unikalny w lekcji, małe litery, bez polskich znaków. **Nie zmieniaj `id` po publikacji** – na nich trzymany jest postęp, zakładki i miejsce, w którym ktoś skończył.
 - Nagłówka `<h2>` nie pisz – strona robi go z `data-tytul`. Wewnątrz sekcji możesz używać `<h3>`.
-- Strona sama dodaje: spis treści z postępem, przycisk „Oznacz”, „Zgłoś błąd” i licznik sekcji. Sekcja liczy się jako przerobiona, gdy ktoś przewinie do jej końca.
+- Strona sama dodaje: spis treści z postępem, przycisk „Oznacz”, „Zgłoś błąd” i licznik sekcji. Sekcja zalicza się sama, gdy była na ekranie przez ok. ćwierć czasu potrzebnego na jej przeczytanie i ktoś doszedł do jej końca. Można ją też zaznaczyć i odznaczyć ręcznie.
 - Ostatnia sekcja to zawsze **ściąga**: `id="sciaga" class="sciaga"`. Krótko, w punktach albo tabelą: tylko to, co trzeba umieć na kolokwium. Bez drukowania – to sekcja do powtórki na ekranie.
 - Po ściądze strona sama dopisuje „Sprawdź się” (zbiera wszystkie pytania z lekcji) oraz źródła i historię zmian z `meta`. Nie pisz ich ręcznie.
 
@@ -221,6 +221,38 @@ Gdy coś nie jest na liście zagadnień prowadzącej, ale bez tego nie da się z
 
 Strona sama dodaje plakietkę „podstawa, poza wymaganiami”: pod tytułem sekcji (plus beżowy pasek z lewej) albo na początku akapitu. W spisie treści sekcja dostaje dopisek, a w „Sprawdź się” pytania z takich sekcji mają plakietkę i da się je wyłączyć filtrem „Tylko wymagania z listy zagadnień”. Nie dopisuj więc „(podstawa)” w `data-tytul` ani w tekście, bo wyjdzie podwójnie.
 
+### 4.13 Widma: czego jeszcze nie ma na stronie
+
+Widmo to wygaszona pozycja, która mówi „to jest w wymaganiach, ale jeszcze tego nie opracowano”. Nie liczy się do postępu, nie ma przycisków i nie trafia do „Sprawdź się”. Są dwa rodzaje.
+
+**a) Brakująca lekcja: plik `tresci/<przedmiot>/plan.json`.** To lista wszystkich lekcji z zakresu, w kolejności z zagadnień:
+
+```json
+{"lekcje": [
+  {"slug": "freud", "tytul": "Zygmunt Freud"},
+  {"slug": "jung", "tytul": "Carl Gustav Jung", "stan": "w-przygotowaniu"},
+  {"slug": "xyz", "tytul": "Przykładowy temat", "stan": "brak-materialow", "opis": "Brakuje notatek z zajęć."}
+]}
+```
+
+- `slug` musi być taki sam, jak w nazwie pliku lekcji (`02-jung.html` → `jung`). Gdy plik lekcji się pojawi, widmo samo znika. Niczego nie trzeba usuwać z planu.
+- `stan`: `w-przygotowaniu` (domyślnie; materiały są, lekcja powstaje) albo `brak-materialow` (na razie nie da się jej napisać).
+- `opis` jest opcjonalny: jedno krótkie zdanie, które zrozumie osoba spoza projektu. Bez nazwisk i nazw plików.
+
+**b) Brakujące zagadnienie wewnątrz lekcji: sekcja z `data-widmo`.** Gdy cała lekcja jest gotowa, ale jeden punkt z listy wymagań nie ma wystarczających źródeł:
+
+```html
+<section id="test-cytryny" data-tytul="Test cytryny" data-widmo="brak-materialow">
+  <p>To zagadnienie jest na liście wymagań, ale w materiałach z zajęć jest tylko wzmianka. Sekcja powstanie, gdy pojawi się pewne źródło.</p>
+</section>
+```
+
+- `data-widmo` przyjmuje te same dwie wartości, co `stan`.
+- W środku tylko 1–2 akapity `<p>`: czego brakuje. Bez pytań, tabel, schematów i pojęć (walidator to odrzuci).
+- Sekcja stoi tam, gdzie docelowo ma być. Nie dostaje numeru i nie zmienia numeracji pozostałych. Ściąga nie może być widmem.
+- Gdy materiał się znajdzie, usuń `data-widmo` i napisz treść. `id` zostaw bez zmian.
+- Jeśli część zagadnienia da się pewnie opisać, napisz zwykłą sekcję z tym, co jest, a o reszcie dodaj jedno zdanie. Widmo jest dla punktów, o których nie da się napisać nic pewnego.
+
 ## 5. Zasady pisania (obowiązkowe)
 
 1. **Po polsku, neutralnie płciowo.** Bez form „zrobiłeś/zrobiłaś”, „jesteś gotowy”. Pisz bezosobowo albo w 2. os. bez rodzaju: „możesz”, „zauważ”, „warto”, „łatwo pomylić”.
@@ -239,6 +271,6 @@ python3 narzedzia/build.py --sprawdz
 ```
 Zgłasza: brak pól w `meta`, zdublowane `id`, `data-p` bez definicji, zakazane tagi (`<style>`, `<link>`, zewnętrzne `src`, atrybuty `on…`), brak ściągi. Bez `--sprawdz` buduje całą stronę do `docs/`; podgląd: `cd docs && python3 -m http.server 8080` i http://localhost:8080/ .
 
-Jak opublikować lekcję: patrz `PUBLIKACJA.md`.
+Na stronę trafiają tylko lekcje, które przeszły kontrolę ze źródłami. Do tego czasu lekcja jest widmem „w przygotowaniu”. Podgląd ze wszystkimi lekcjami: `build.py --wszystko` (na własnej kopii). Jak opublikować lekcję: patrz `PUBLIKACJA.md`.
 
 Przykładowa, kompletna lekcja (wzór wszystkich elementów): `tresci/wzor/01-jak-dziala-pamiec-w-nauce.html`. Na stronie: `p/wzor/jak-dziala-pamiec-w-nauce.html` (link z „Jak się uczyć”).

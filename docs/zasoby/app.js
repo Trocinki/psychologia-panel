@@ -3,7 +3,10 @@
    pp-ustawienia  {motyw, tryb, rozmiar, odliczanie}
    pp-postep      {v, l:{"przedmiot/slug":{s:{sekcja:ts}, z:{sekcja:ts}, o:"sekcja", t:ts}}, q:{"przedmiot/slug#q-id":[ocena, ts]}, ost:"przedmiot/slug"}
    pp-odpowiedzi  {"przedmiot/slug#q-id": "tekst"}
+                  (w postępie lekcji także n:{sekcja:1} – sekcje odznaczone ręcznie)
    pp-wprowadzenie "1" po przeczytaniu „Jak się uczyć”
+   Strona bywa otwarta w kilku kartach albo wraca z pamięci przeglądarki, więc przed zapisem
+   zawsze czytamy aktualny stan i podmieniamy tylko to, co zmieniła ta strona.
 */
 (() => {
 'use strict';
@@ -26,11 +29,37 @@ const ICO = {
 
 /* ---------- ustawienia i postęp ---------- */
 const DOMYSLNE = { motyw: 'morela', tryb: 'auto', rozmiar: 'm', odliczanie: false };
-let U = Object.assign({}, DOMYSLNE, wczytaj('pp-ustawienia', {}));
-let P = wczytaj('pp-postep', null);
-if (!P || typeof P !== 'object') P = {};
-P.v = 1; P.l = P.l || {}; P.q = P.q || {};
+const MOZLIWE = { motyw: ['morela', 'sliwka', 'kakao', 'szalwia', 'zatoka', 'swiateczny'], tryb: ['auto', 'jasny', 'ciemny'], rozmiar: ['s', 'm', 'l'], odliczanie: [true, false] };
+const poprawneU = u => Object.fromEntries(Object.keys(DOMYSLNE).map(k => [k, u && MOZLIWE[k].includes(u[k]) ? u[k] : DOMYSLNE[k]]));
+let U = poprawneU(wczytaj('pp-ustawienia', {}));
+function czytajP() {
+  let p = wczytaj('pp-postep', null);
+  if (!p || typeof p !== 'object') p = {};
+  p.v = 1; p.l = p.l || {}; p.q = p.q || {};
+  return p;
+}
+let P = czytajP();
+/* zapis całości: tylko po imporcie i czyszczeniu */
 const zapiszP = () => zapisz('pp-postep', P);
+/* zapis zmian jednej lekcji (klucz „przedmiot/slug”) */
+function zapiszLekcje(k, ost) {
+  const n = czytajP();
+  n.l[k] = P.l[k]; if (ost) n.ost = k;
+  P = n; zapiszP(); utrwal();
+}
+/* zapis oceny jednego pytania */
+function zapiszOcene(k, r) {
+  const n = czytajP();
+  n.q[k] = r; P.q = n.q;
+  zapisz('pp-postep', n); utrwal();
+}
+/* prośba do przeglądarki, żeby nie usuwała postępu przy braku miejsca (Firefox pyta o zgodę okienkiem, więc go pomijamy) */
+let poproszono = false;
+function utrwal() {
+  if (poproszono || /Firefox\//.test(navigator.userAgent)) return;
+  poproszono = true;
+  try { navigator.storage?.persist?.().catch(() => {}); } catch (e) {}
+}
 const zapiszU = () => { zapisz('pp-ustawienia', U); zastosujU(); };
 const mq = matchMedia('(prefers-color-scheme: dark)');
 function zastosujU() {
@@ -42,9 +71,11 @@ function zastosujU() {
 }
 mq.addEventListener && mq.addEventListener('change', zastosujU);
 zastosujU();
-window.addEventListener('storage', e => {
-  if (e.key === 'pp-ustawienia') { U = Object.assign({}, DOMYSLNE, wczytaj('pp-ustawienia', {})); zastosujU(); }
-});
+/* zmiany z innej karty albo powrót przyciskiem „wstecz” do strony z pamięci przeglądarki */
+let poZmianie = null;
+function odswiezStan() { U = poprawneU(wczytaj('pp-ustawienia', {})); zastosujU(); P = czytajP(); poZmianie && poZmianie(); }
+window.addEventListener('storage', e => { if (e.key === null || e.key === 'pp-ustawienia' || e.key === 'pp-postep') odswiezStan(); });
+window.addEventListener('pageshow', e => { if (e.persisted) odswiezStan(); });
 
 /* ---------- komunikat ---------- */
 let toastT;
@@ -63,7 +94,13 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (odswiezam) location.reload(); });
   window.addEventListener('load', () => {
     navigator.serviceWorker.register(ROOT + 'sw.js').then(reg => {
-      const pokaz = w => toast('Jest nowsza wersja strony.', 'Odśwież', () => { odswiezam = true; w.postMessage('skipWaiting'); }, 0);
+      const pokaz = w => {
+        try { if (sessionStorage.getItem('pp-pozniej')) return; } catch (e) {}
+        toast('Jest nowsza wersja strony.', 'Odśwież', () => { odswiezam = true; w.postMessage('skipWaiting'); }, 0);
+        const t = $('.toast'), z = el('<button type="button" class="pozniej">Później</button>');
+        z.onclick = () => { t.remove(); try { sessionStorage.setItem('pp-pozniej', '1'); } catch (e) {} };
+        t.append(z);
+      };
       if (reg.waiting && navigator.serviceWorker.controller) pokaz(reg.waiting);
       reg.addEventListener('updatefound', () => {
         const w = reg.installing;
@@ -208,13 +245,15 @@ const dataPL = s => { const [r, m, d] = s.split('-'); return `${+d}.${m}.${r}`; 
 
 /* ---------- strona główna ---------- */
 function stronaGlowna() {
+  poZmianie = stronaGlowna;
   $$('[data-przedmiot]').forEach(n => {
     const p = INDEKS.przedmioty.find(x => x.id === n.dataset.przedmiot);
     if (!p || !p.lekcje.length) return;
     const pr = postepPrzedmiotu(p);
     const i = n.querySelector('.pasek i'); if (i) i.style.width = pr + '%';
-    const o = n.querySelector('[data-proc]'); if (o && pr > 0) o.textContent = ` · ${pr}% przerobione`;
+    const o = n.querySelector('[data-proc]'); if (o) o.textContent = pr > 0 ? ` · ${pr}% ${p.komplet ? 'przerobione' : 'z gotowych'}` : '';
   });
+  $$('[data-do]').forEach(n => { if (dniDo(n.dataset.do) < 0) { if (n.dataset.potem) n.textContent = n.dataset.potem; else n.remove(); } });
   const duzy = $('[data-wyrozniony]');
   const k = $('#kontynuuj');
   if (P.ost) {
@@ -237,10 +276,10 @@ function stronaGlowna() {
   $$('.terminy-lista [data-termin]').forEach(n => { if (dniDo(n.dataset.termin) < 0) n.remove(); });
   const tp = $('.terminy-panel'); if (tp && !$('.terminy-lista li', tp)) tp.remove();
   terminy();
-  if (!wczytaj('pp-przewodnik', null) && !location.hash) setTimeout(() => przewodnik([
+  if (!wczytaj('pp-przewodnik', null) && !location.hash && !$('.przewodnik')) setTimeout(() => przewodnik([
     { cele: ['.kafle .kafel', '.lista .poz'], tytul: 'Przedmioty', tekst: 'Kliknij przedmiot, żeby zobaczyć jego lekcje, pojęcia i pytania do sprawdzenia się.' },
     { cele: ['.nav a[href$="ustawienia.html"]', '.zakladki a[href$="ustawienia.html"]'], tytul: 'Ustawienia', tekst: 'Tu zmienisz motyw kolorystyczny (jest też świąteczny), tryb ciemny i wielkość tekstu.' },
-    { cele: ['.pasek-info'], tytul: 'Postęp zostaje w tej przeglądarce', tekst: 'Nie ma kont. Żeby mieć postęp też na telefonie, przenieś go w Ustawieniach plikiem albo kodem QR.' }
+    { cele: ['.nav a[href$="ustawienia.html"]', '.zakladki a[href$="ustawienia.html"]'], tytul: 'Postęp zostaje w tej przeglądarce', tekst: 'Nie ma kont. Żeby mieć postęp też na drugim urządzeniu albo zrobić kopię, wejdź tutaj i przenieś go plikiem albo kodem QR.' }
   ]), 400);
   const ozn = $('#oznaczone-licznik');
   if (ozn) {
@@ -263,6 +302,7 @@ function stronaPrzedmiotu() {
   const pid = document.body.dataset.przedmiot;
   const p = INDEKS && INDEKS.przedmioty.find(x => x.id === pid);
   if (!p) return;
+  poZmianie = stronaPrzedmiotu;
   $$('[data-lekcja]').forEach(n => {
     const l = p.lekcje.find(x => x.slug === n.dataset.lekcja);
     if (!l) return;
@@ -271,6 +311,8 @@ function stronaPrzedmiotu() {
     const o = n.querySelector('[data-proc]');
     if (o) o.textContent = z === 0 ? '' : z >= l.sekcje.length ? ' · przerobiona' : ` · ${z} z ${l.sekcje.length} sekcji`;
   });
+  $$('.terminy [data-termin]').forEach(n => { if (dniDo(n.dataset.termin) < 0) n.remove(); });
+  const kt = $('[data-karta-terminow]'); if (kt && !$('.terminy li', kt)) kt.remove();
   terminy();
 }
 
@@ -279,7 +321,7 @@ function stronaJak() {
   const dalej = new URLSearchParams(location.search).get('dalej');
   const b = $('#zaczynam');
   if (b) {
-    if (dalej && /^\/(?!\/)/.test(dalej)) b.href = dalej;
+    try { const u = new URL(dalej || '', location.origin); if (dalej && u.origin === location.origin) b.href = u.href; } catch (e) {}
     b.addEventListener('click', () => { try { localStorage.setItem('pp-wprowadzenie', '1'); } catch (e) {} });
   }
   if (!wczytaj('pp-wprowadzenie', null)) $('#pierwszy-raz')?.classList.remove('ukryte');
@@ -290,11 +332,12 @@ function stronaLekcji() {
   const D = daneJSON('lekcja-dane');
   if (!D) return;
   const K = D.klucz;
-  const L = P.l[K] = Object.assign({ s: {}, z: {} }, P.l[K]);
-  L.s = L.s || {}; L.z = L.z || {};
-  const sekcje = $$('.tresc section[id]');
+  let L;
+  const wezL = () => { L = P.l[K] = Object.assign({ s: {}, z: {}, n: {} }, P.l[K]); };
+  wezL();
+  const zapiszL = ost => { P.l[K] = L; zapiszLekcje(K, ost); };
+  const sekcje = $$('.tresc section[id]:not([data-widmo])');
   const tytulSek = s => s.dataset.tytul || s.id;
-  const spisLinki = () => $$('.spis a[href^="#"]');
 
   /* przyciski „Oznacz” i stopki sekcji */
   sekcje.forEach(s => {
@@ -303,7 +346,7 @@ function stronaLekcji() {
       const b = el(`<button type="button" class="oznacz" aria-pressed="false" title="Oznacz sekcję, żeby do niej wrócić">${ICO.flaga}<span>Oznacz</span></button>`);
       b.addEventListener('click', () => {
         if (L.z[s.id]) delete L.z[s.id]; else L.z[s.id] = Date.now();
-        zapiszP(); odswiez();
+        zapiszL(); odswiez();
         toast(L.z[s.id] ? 'Oznaczono. Wszystkie oznaczone sekcje są w „Moje oznaczone”.' : 'Usunięto oznaczenie.', L.z[s.id] ? 'Pokaż' : null, () => location.href = ROOT + 'oznaczone.html', 4000);
       });
       glowa.append(b);
@@ -324,7 +367,7 @@ function stronaLekcji() {
       b.setAttribute('aria-pressed', z);
       b.textContent = z ? '✓ Przerobiona (kliknij, żeby cofnąć)' : 'Oznacz jako przerobioną';
     });
-    $$('.spis li').forEach(li => {
+    $$('.spis li[data-sek]').forEach(li => {
       const id = li.dataset.sek;
       li.classList.toggle('zrob', !!L.s[id]);
       const bt = li.querySelector('.st'); if (bt) bt.setAttribute('aria-pressed', !!L.s[id]);
@@ -337,13 +380,12 @@ function stronaLekcji() {
       b.setAttribute('aria-pressed', !!L.z[s.id]);
       b.querySelector('span').textContent = L.z[s.id] ? 'Oznaczona' : 'Oznacz';
     });
-    const lic = $('#spis-licznik'); if (lic) lic.textContent = `${zrob}/${sekcje.length}`;
+    $$('[data-spis-licznik]').forEach(n => n.textContent = `${zrob}/${sekcje.length}`);
     $$('[data-postep-tekst]').forEach(n => n.textContent = zrob === sekcje.length ? 'Lekcja przerobiona' : `Przerobione sekcje: ${zrob} z ${sekcje.length}`);
   }
 
   /* sekcja przerobiona = przewinięta do końca ORAZ widoczna na ekranie wystarczająco długo
      (ok. 1/4 czasu czytania, min. 4 s, maks. 45 s). Ręczne odznaczenie wyłącza automat dla tej sekcji. */
-  L.n = L.n || {};
   const czas = {}, prog = {}, widoczne = new Set(), koniecWidoczny = new Set();
   sekcje.forEach(s => {
     const slowa = (s.textContent.match(/\S+/g) || []).length;
@@ -354,16 +396,15 @@ function stronaLekcji() {
     koniecWidoczny.forEach(id => {
       if (!L.s[id] && !L.n[id] && czas[id] >= prog[id]) { L.s[id] = Date.now(); zm = true; }
     });
-    if (zm) { zapiszP(); odswiez(); }
+    if (zm) { zapiszL(); odswiez(); }
   }
   function przelacz(id) {
     if (L.s[id]) { delete L.s[id]; L.n[id] = 1; } else { L.s[id] = Date.now(); delete L.n[id]; }
-    zapiszP(); odswiez();
+    zapiszL(); odswiez();
   }
   document.addEventListener('click', e => {
     const b = e.target.closest('.spis .st'); if (!b) return;
-    const li = b.closest('li'); przelacz(li.dataset.sek);
-    if (b.closest('dialog')) { li.classList.toggle('zrob', !!L.s[li.dataset.sek]); b.setAttribute('aria-pressed', !!L.s[li.dataset.sek]); }
+    przelacz(b.closest('li').dataset.sek);
   });
   if ('IntersectionObserver' in window) {
     const ioS = new IntersectionObserver(w => w.forEach(x => x.isIntersecting ? widoczne.add(x.target.id) : widoczne.delete(x.target.id)), { threshold: 0 });
@@ -378,7 +419,7 @@ function stronaLekcji() {
   }
 
   /* bieżąca sekcja i miejsce, w którym skończono */
-  let biez = null, ostZapis = 0, czeka = false;
+  let biez = null, zapisT = 0, czeka = false;
   function sledz() {
     czeka = false;
     const prog = innerHeight * 0.3;
@@ -386,18 +427,21 @@ function stronaLekcji() {
     for (const s of sekcje) { if (s.getBoundingClientRect().top < prog) teraz = s; else break; }
     if (!teraz || teraz === biez) return;
     biez = teraz;
-    $$('.spis li').forEach(li => li.classList.toggle('teraz', li.dataset.sek === teraz.id));
+    $$('.spis li[data-sek]').forEach(li => li.classList.toggle('teraz', li.dataset.sek === teraz.id));
     const spisEl = $('.spis'), akt = spisEl && spisEl.querySelector('li.teraz');
     if (akt && spisEl.scrollHeight > spisEl.clientHeight) {
       const r = akt.getBoundingClientRect(), rs = spisEl.getBoundingClientRect();
       if (r.top < rs.top + 40 || r.bottom > rs.bottom - 40) spisEl.scrollTop += r.top - rs.top - rs.height / 3;
     }
-    const nr = $('#spis-nr'); if (nr) nr.textContent = `${sekcje.indexOf(teraz) + 1}/${sekcje.length}`;
+    $$('[data-spis-nr]').forEach(n => n.textContent = `${sekcje.indexOf(teraz) + 1}/${sekcje.length}`);
     if (scrollY > 200) {
-      L.o = teraz.id; L.t = Date.now(); P.ost = K;
-      const t = Date.now(); if (t - ostZapis > 800) { ostZapis = t; zapiszP(); } else setTimeout(zapiszP, 900);
+      L.o = teraz.id; L.t = Date.now();
+      clearTimeout(zapisT); zapisT = setTimeout(zapiszMiejsce, 600);
     }
   }
+  function zapiszMiejsce() { if (zapisT) { clearTimeout(zapisT); zapisT = 0; zapiszL(true); } }
+  addEventListener('pagehide', zapiszMiejsce);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) zapiszMiejsce(); });
   addEventListener('scroll', () => { if (!czeka) { czeka = true; requestAnimationFrame(sledz); } }, { passive: true });
 
   /* baner „wróć tam, gdzie skończono” */
@@ -480,7 +524,7 @@ function stronaLekcji() {
   /* pytania */
   const ODP = wczytaj('pp-odpowiedzi', {});
   const NAZWY = ['Jeszcze nie', 'Częściowo', 'Dobrze'];
-  $$('.tresc .pytanie').forEach(q => przygotujPytanie(q, K + '#' + q.id, ODP, () => { rysujPowtorke(); }));
+  $$('.tresc .pytanie').forEach(q => przygotujPytanie(q, K + '#' + q.id, ODP, () => rysujPowtorke()));
   function rysujPowtorke() {
     const box = $('#do-powtorki'); if (!box) return;
     const lista = $$('.tresc .pytanie').filter(q => { const r = P.q[K + '#' + q.id]; return r && r[0] < 2; });
@@ -496,9 +540,11 @@ function stronaLekcji() {
   pojecia(D);
   tabele(); eksploratory();
   odswiez(); sledz();
+  poZmianie = () => { wezL(); odswiez(); rysujPowtorke(); };
 }
 
-/* pytanie: pole odpowiedzi, Sprawdzam, Pomiń z potwierdzeniem, samoocena */
+/* pytanie: pole odpowiedzi, Sprawdzam, Pomiń z potwierdzeniem, samoocena
+   ODP = zapisane odpowiedzi; null w trybie „Sprawdź się”, gdzie wpisany tekst nie jest zapisywany */
 function przygotujPytanie(q, klucz, ODP, poOcenie) {
   const odp = q.querySelector('.odpowiedz');
   if (!odp) return;
@@ -511,8 +557,14 @@ function przygotujPytanie(q, klucz, ODP, poOcenie) {
   const ster = el('<div class="ster"></div>');
   q.append(pole, ster, odp);
   const ta = pole.querySelector('textarea');
-  ta.value = ODP[klucz] || '';
-  ta.addEventListener('input', () => { ODP[klucz] = ta.value; if (!ta.value) delete ODP[klucz]; zapisz('pp-odpowiedzi', ODP); });
+  if (ODP) {
+    ta.value = ODP[klucz] || '';
+    ta.addEventListener('input', () => {
+      const o = wczytaj('pp-odpowiedzi', {});
+      if (ta.value) o[klucz] = ta.value; else delete o[klucz];
+      zapisz('pp-odpowiedzi', o);
+    });
+  }
   const NAZWY = ['Jeszcze nie', 'Częściowo', 'Dobrze'];
   const stan = s => {
     const r = P.q[klucz];
@@ -532,7 +584,7 @@ function przygotujPytanie(q, klucz, ODP, poOcenie) {
   q.addEventListener('click', e => {
     const a = e.target.closest('[data-a]'), o = e.target.closest('[data-o]');
     if (a) { stan(a.dataset.a); if (a.dataset.a === 'pokaz') odp.querySelector('.ocena button')?.focus({ preventScroll: true }); }
-    if (o) { P.q[klucz] = [+o.dataset.o, Date.now()]; zapiszP(); stan('ocenione'); poOcenie && poOcenie(+o.dataset.o); }
+    if (o) { zapiszOcene(klucz, [+o.dataset.o, Date.now()]); stan('ocenione'); poOcenie && poOcenie(+o.dataset.o); }
   });
   stan('pytaj');
 }
@@ -579,10 +631,14 @@ function tabele() {
     t.before(w); w.append(t);
     if (t.dataset.tytul && !t.querySelector('caption')) t.prepend(el(`<caption>${esc(t.dataset.tytul)}</caption>`));
     const ukr = $$('td.ukryj', t);
+    /* tabelę szerszą niż ekran da się przewinąć klawiaturą */
+    if (!ukr.length) { w.tabIndex = 0; w.setAttribute('role', 'region'); w.setAttribute('aria-label', t.querySelector('caption')?.textContent || 'Tabela'); }
     if (!ukr.length) return;
+    /* etykieta tylko na zasłoniętym polu: na odsłoniętym czytnik ekranu ma przeczytać treść */
+    function opisz(c) { if (c.classList.contains('odkryta')) c.removeAttribute('aria-label'); else c.setAttribute('aria-label', 'Pole zasłonięte. Odsłoń'); }
     ukr.forEach(c => {
-      c.tabIndex = 0; c.setAttribute('role', 'button'); c.setAttribute('aria-label', 'Odsłoń pole');
-      const prz = () => { c.classList.toggle('odkryta'); c.setAttribute('aria-label', c.classList.contains('odkryta') ? 'Zasłoń pole' : 'Odsłoń pole'); licz(); };
+      c.tabIndex = 0; c.setAttribute('role', 'button'); opisz(c);
+      const prz = () => { c.classList.toggle('odkryta'); opisz(c); licz(); };
       c.addEventListener('click', prz);
       c.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); prz(); } });
     });
@@ -594,7 +650,7 @@ function tabele() {
       info.textContent = `Odsłonięte: ${od} z ${ukr.length}. Najpierw spróbuj odpowiedzieć w myślach, potem kliknij pole.`;
       b.textContent = od === ukr.length ? 'Zasłoń wszystko' : 'Odsłoń wszystko';
     }
-    b.addEventListener('click', () => { const wsz = ukr.every(c => c.classList.contains('odkryta')); ukr.forEach(c => c.classList.toggle('odkryta', !wsz)); licz(); });
+    b.addEventListener('click', () => { const wsz = ukr.every(c => c.classList.contains('odkryta')); ukr.forEach(c => { c.classList.toggle('odkryta', !wsz); opisz(c); }); licz(); });
     licz();
   });
 }
@@ -608,6 +664,7 @@ function eksploratory() {
     const chipy = el('<div class="chipy"></div>');
     info.filter(i => i.dataset.etykieta).forEach(i => chipy.append(el(`<button type="button" class="chip" data-k="${esc(i.dataset.klucz)}" aria-pressed="false">${esc(i.dataset.etykieta)}</button>`)));
     const fig = ex.querySelector('.schemat');
+    fig.querySelector('svg')?.setAttribute('role', 'group');
     fig.after(chipy); ex.append(panel);
     const wybierz = k => {
       $$('[data-pokaz]', ex).forEach(n => n.classList.toggle('wybrany', n.dataset.pokaz === k));
@@ -643,7 +700,6 @@ function stronaPojec() {
 function stronaSprawdz() {
   const D = daneJSON('pytania-dane');
   if (!D) return;
-  const ODP = {};
   const box = $('#quiz');
   const parametry = new URLSearchParams(location.search);
   let wybranaLekcja = parametry.get('lekcja') || '';
@@ -684,7 +740,7 @@ function stronaSprawdz() {
       <div class="pytanie" id="${esc(q.id)}" style="margin:0;padding:0;background:none">${q.pyt}<div class="odpowiedz">${q.odp}<p class="maly" style="margin-top:10px"><a href="${ROOT}${q.url}#${esc(q.id)}">To pytanie w lekcji</a></p></div></div>
       <div class="wiersz" style="margin-top:16px"><button type="button" class="btn drugi maly-btn" id="zakoncz">Zakończ</button></div></div>`;
     const qq = box.querySelector('.pytanie');
-    przygotujPytanie(qq, q.klucz, ODP, o => {
+    przygotujPytanie(qq, q.klucz, null, o => {
       wyniki.push(o);
       const w = qq.querySelector('.ocena .wiersz');
       w.innerHTML = `<button class="btn maly-btn" type="button" id="nastepne">${i + 1 < kolejka.length ? 'Następne pytanie' : 'Podsumowanie'}</button>`;
@@ -723,10 +779,11 @@ function stronaOznaczone() {
   box.addEventListener('click', e => {
     const b = e.target.closest('[data-usun]'); if (!b) return;
     const [k, s] = b.dataset.usun.split('|');
-    if (P.l[k] && P.l[k].z) delete P.l[k].z[s];
-    zapiszP(); rysuj();
+    P = czytajP();
+    if (P.l[k] && P.l[k].z) { delete P.l[k].z[s]; zapiszLekcje(k); }
+    rysuj();
   });
-  rysuj();
+  rysuj(); poZmianie = rysuj;
 }
 
 /* ---------- ustawienia ---------- */
@@ -743,25 +800,29 @@ function stronaUstawien() {
     const r = e.target.closest('[data-rozmiar-wybor]'); if (r) { U.rozmiar = r.dataset.rozmiarWybor; zapiszU(); rysuj(); }
   });
   $('#odliczanie')?.addEventListener('change', e => { U.odliczanie = e.target.checked; zapiszU(); });
-  rysuj();
+  rysuj(); poZmianie = rysuj;
+  if (IOS) $$('[data-tylko-ios]').forEach(n => n.classList.remove('ukryte'));
 
   /* przenoszenie postępu */
   const qrBox = $('#qr-box'), plikInfo = $('#plik-info');
   $('#pokaz-qr')?.addEventListener('click', async () => {
     if (!qrBox.classList.contains('ukryte')) { qrBox.classList.add('ukryte'); $('#pokaz-qr').textContent = 'Pokaż kod'; return; }
-    const dane = await spakuj(kompakt());
-    const url = new URL(ROOT + 'ustawienia.html', location.href).href.split('#')[0] + '#przenies=' + dane;
+    P = czytajP();
+    const adres = new URL(ROOT + 'ustawienia.html', location.href).href.split('#')[0] + '#przenies=';
+    let url = adres + await spakuj(kompakt());
+    if (url.length > 1200) url = adres + zakodujZwarte();
     if (url.length > 2300 || typeof qrcode !== 'function') {
       qrBox.innerHTML = '<p class="info">Postępu jest już za dużo, żeby zmieścił się w kodzie QR. Użyj przenoszenia plikiem obok.</p>';
     } else {
       const q = qrcode(0, 'L'); q.addData(url); q.make();
       const n = q.getModuleCount(); let d = '';
       for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) d += `M${x + 4},${y + 4}h1v1h-1z`;
-      qrBox.innerHTML = `<svg class="qr" viewBox="0 0 ${n + 8} ${n + 8}" role="img" aria-label="Kod QR z postępem" shape-rendering="crispEdges"><rect width="${n + 8}" height="${n + 8}" fill="#fff"/><path d="${d}" fill="#111"/></svg><p class="maly">Kod zawiera tylko postęp i ustawienia, bez treści wpisanych odpowiedzi.</p>`;
+      qrBox.innerHTML = `<svg class="qr" style="width:min(100%,${Math.max(260, Math.round(n * 2.6))}px)" viewBox="0 0 ${n + 8} ${n + 8}" role="img" aria-label="Kod QR z postępem" shape-rendering="crispEdges"><rect width="${n + 8}" height="${n + 8}" fill="#fff"/><path d="${d}" fill="#111"/></svg><p class="maly">Kod zawiera tylko postęp i ustawienia, bez treści wpisanych odpowiedzi.</p>`;
     }
     qrBox.classList.remove('ukryte'); $('#pokaz-qr').textContent = 'Ukryj kod';
   });
   $('#eksport')?.addEventListener('click', () => {
+    P = czytajP();
     const dane = { aplikacja: 'psychologia-panel', wersja: 1, zapisano: new Date().toISOString(), ustawienia: U, postep: P, odpowiedzi: wczytaj('pp-odpowiedzi', {}), wprowadzenie: true };
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([JSON.stringify(dane)], { type: 'application/json' }));
@@ -786,11 +847,12 @@ function stronaUstawien() {
   const m = location.hash.match(/^#przenies=(.+)$/);
   if (m) {
     const box = $('#import-qr');
-    rozpakuj(m[1]).then(d => {
+    (async () => {
+      const d = m[1][0] === 'k' ? odkodujZwarte(ub64(m[1].slice(1))) : rozwin(await rozpakuj(m[1]));
       box.classList.remove('ukryte');
       box.scrollIntoView();
-      potwierdzImport(box, rozwin(d), d.u, null, true);
-    }).catch(() => { box.classList.remove('ukryte'); box.innerHTML = '<p>Nie udało się odczytać kodu. Spróbuj zeskanować go jeszcze raz albo użyj przenoszenia plikiem.</p>'; });
+      potwierdzImport(box, d, d.u, null, true);
+    })().catch(() => { box.classList.remove('ukryte'); box.innerHTML = '<p>Nie udało się odczytać kodu. Spróbuj zeskanować go jeszcze raz albo użyj przenoszenia plikiem.</p>'; });
   }
 
   $('#wyczysc')?.addEventListener('click', () => {
@@ -804,11 +866,11 @@ function stronaUstawien() {
 }
 function potwierdzImport(box, postep, ustawienia, odpowiedzi, zQR) {
   const ileSek = pp => Object.values(pp.l || {}).reduce((a, l) => a + Object.keys(l.s || {}).length, 0);
-  box.innerHTML = `<div class="info"><p style="margin:0 0 8px"><b>Wczytać postęp z drugiego urządzenia?</b> Przerobione sekcje: ${ileSek(postep)}, ocenione pytania: ${Object.keys(postep.q || {}).length}. Zostanie połączony z postępem zapisanym tutaj, nic nie zniknie.</p><div class="wiersz" style="margin:0"><button class="btn" type="button" data-t>Tak, wczytaj</button><button class="btn drugi" type="button" data-n>Anuluj</button></div></div>`;
+  box.innerHTML = `<div class="info"><p style="margin:0 0 8px"><b>Wczytać postęp z drugiego urządzenia?</b> Przerobione sekcje: ${ileSek(postep)}, ocenione pytania: ${Object.keys(postep.q || {}).length}. Zostanie połączony z postępem zapisanym tutaj, nic nie zniknie.</p>${postep.nieznane ? '<p style="margin:0 0 8px">Część zapisów dotyczy lekcji, których ta wersja strony jeszcze nie zna. Odśwież stronę i zeskanuj kod jeszcze raz, żeby wczytać wszystko.</p>' : ''}<div class="wiersz" style="margin:0"><button class="btn" type="button" data-t>Tak, wczytaj</button><button class="btn drugi" type="button" data-n>Anuluj</button></div></div>`;
   box.querySelector('[data-n]').onclick = () => { box.innerHTML = ''; if (zQR) { box.classList.add('ukryte'); history.replaceState(null, '', location.pathname); } };
   box.querySelector('[data-t]').onclick = () => {
     polacz(postep);
-    if (ustawienia) { U = Object.assign({}, DOMYSLNE, ustawienia); zapiszU(); }
+    if (ustawienia) { U = poprawneU(ustawienia); zapiszU(); }
     if (odpowiedzi) zapisz('pp-odpowiedzi', Object.assign(wczytaj('pp-odpowiedzi', {}), odpowiedzi));
     try { localStorage.setItem('pp-wprowadzenie', '1'); } catch (e) {}
     box.innerHTML = `<p class="info">Gotowe. Na tym urządzeniu jest teraz ${ileSek(P)} przerobionych sekcji i ${Object.keys(P.q).length} ocenionych pytań. <a href="${ROOT}index.html">Przejdź do przedmiotów</a></p>`;
@@ -817,6 +879,7 @@ function potwierdzImport(box, postep, ustawienia, odpowiedzi, zQR) {
   };
 }
 function polacz(inny) {
+  P = czytajP();
   Object.entries(inny.l || {}).forEach(([k, l]) => {
     const t = P.l[k] = Object.assign({ s: {}, z: {} }, P.l[k]);
     Object.assign(t.s, l.s || {});
@@ -832,9 +895,9 @@ function kompakt() {
   const l = {};
   Object.entries(P.l).forEach(([k, v]) => {
     const s = Object.keys(v.s || {}), z = Object.keys(v.z || {});
-    if (s.length || z.length || v.o) l[k] = [s, z, v.o || '', Math.round((v.t || 0) / 1000)];
+    if (s.length || z.length || v.o) l[k] = [s, z, v.o || '', Math.floor((v.t || 0) / 1000)];
   });
-  const q = {}; Object.entries(P.q).forEach(([k, r]) => q[k] = [r[0], Math.round((r[1] || 0) / 1000)]);
+  const q = {}; Object.entries(P.q).forEach(([k, r]) => q[k] = [r[0], Math.floor((r[1] || 0) / 1000)]);
   return { v: 1, u: U, l, q, o: P.ost || '' };
 }
 function rozwin(d) {
@@ -843,7 +906,47 @@ function rozwin(d) {
     l[k] = { s: Object.fromEntries(s.map(x => [x, t * 1000 || 1])), z: Object.fromEntries(z.map(x => [x, t * 1000 || 1])), o, t: t * 1000 };
   });
   const q = {}; Object.entries(d.q || {}).forEach(([k, r]) => q[k] = [r[0], r[1] * 1000]);
-  return { v: 1, l, q, ost: d.o };
+  return { v: 1, l, q, ost: d.o, u: d.u };
+}
+/* Zwarty zapis postępu do kodu QR: zamiast identyfikatorów ich krótkie skróty, zamiast dat „ile temu”.
+   Drugie urządzenie odtwarza identyfikatory z listy lekcji na stronie ustawień. Czas zaokrąglamy wstecz,
+   żeby wczytana kopia nigdy nie wygrała z nowszym zapisem. */
+const skrot = (t, bity) => { let h = 0x811c9dc5; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 0x01000193); } h ^= h >>> 15; return (h >>> 0) % (2 ** bity - 1) + 1; };
+const poLekcjach = q => { const w = {}; Object.keys(q).forEach(k => { const [l, id] = k.split('#'); (w[l] = w[l] || []).push(id); }); return w; };
+function zakodujZwarte() {
+  const b = [], u = (x, n) => { while (n--) b.push(Math.floor(x / 256 ** n) & 255); };
+  const teraz = Math.floor(Date.now() / 6e4), pyt = poLekcjach(P.q);
+  const klucze = [...new Set([...Object.keys(P.l), ...Object.keys(pyt)])].filter(k => {
+    const v = P.l[k] || {}; return pyt[k] || v.o || Object.keys(v.s || {}).length || Object.keys(v.z || {}).length;
+  });
+  u(1, 1); u(MOZLIWE.motyw.indexOf(U.motyw), 1); u(MOZLIWE.tryb.indexOf(U.tryb) + 4 * MOZLIWE.rozmiar.indexOf(U.rozmiar) + 16 * U.odliczanie, 1);
+  u(teraz, 4); u(klucze.indexOf(P.ost) + 1, 2); u(klucze.length, 2);
+  klucze.forEach(k => {
+    const v = P.l[k] || {}, s = Object.keys(v.s || {}).slice(0, 255), z = Object.keys(v.z || {}).slice(0, 255), q = (pyt[k] || []).slice(0, 255);
+    u(skrot(k, 24), 3); u(v.t ? Math.min(2 ** 24 - 2, Math.max(0, Math.ceil(teraz - v.t / 6e4))) : 2 ** 24 - 1, 3); u(v.o ? skrot(v.o, 16) : 0, 2);
+    u(s.length, 1); s.forEach(x => u(skrot(x, 16), 2));
+    u(z.length, 1); z.forEach(x => u(skrot(x, 16), 2));
+    u(q.length, 1); q.forEach(x => { const r = P.q[k + '#' + x]; u(skrot(x, 16), 2); u(r[0] * 16384 + Math.min(16383, Math.max(0, Math.ceil((teraz - r[1] / 6e4) / 60))), 2); });
+  });
+  return 'k' + b64u(Uint8Array.from(b));
+}
+function odkodujZwarte(b) {
+  let i = 0; const u = n => { let x = 0; while (n--) { if (i >= b.length) throw new Error('za krótkie'); x = x * 256 + b[i++]; } return x; };
+  if (u(1) !== 1) throw new Error('nieznana wersja');
+  const motyw = MOZLIWE.motyw[u(1)], c = u(1);
+  const wynik = { v: 1, l: {}, q: {}, ost: '', u: poprawneU({ motyw, tryb: MOZLIWE.tryb[c & 3], rozmiar: MOZLIWE.rozmiar[c >> 2 & 3], odliczanie: !!(c >> 4) }), nieznane: 0 };
+  const teraz = u(4), ost = u(2), ile = u(2), PYT = daneJSON('pytania-id') || {};
+  const znane = {}; INDEKS.przedmioty.forEach(p => p.lekcje.forEach(l => { const k = p.id + '/' + l.slug; znane[skrot(k, 24)] = { k, sek: Object.fromEntries(l.sekcje.map(s => [skrot(s[0], 16), s[0]])), pyt: Object.fromEntries((PYT[k] || []).map(x => [skrot(x, 16), x])) }; }));
+  for (let n = 1; n <= ile; n++) {
+    const z = znane[u(3)], temu = u(3), o = u(2), t = temu === 2 ** 24 - 1 ? 0 : (teraz - temu) * 6e4;
+    const lista = () => { const w = {}; for (let j = u(1); j > 0; j--) { const id = z.sek[u(2)]; if (id) w[id] = t || 1; else wynik.nieznane++; } return w; };
+    const s = z ? lista() : pomin(2), oz = z ? lista() : pomin(2);
+    if (z) wynik.l[z.k] = { s, z: oz, o: z.sek[o] || '', t };
+    for (let j = u(1); j > 0; j--) { const id = u(2), r = u(2), q = z && z.pyt[id]; if (q) wynik.q[z.k + '#' + q] = [r >> 14, (teraz - (r & 16383) * 60) * 6e4]; else wynik.nieznane++; }
+    if (z && n === ost) wynik.ost = z.k;
+  }
+  function pomin(bajty) { const n = u(1); i += n * bajty; wynik.nieznane += n; return {}; }
+  return wynik;
 }
 const b64u = u8 => { let s = ''; u8.forEach(b => s += String.fromCharCode(b)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
 const ub64 = s => { s = s.replace(/-/g, '+').replace(/_/g, '/'); const b = atob(s); return Uint8Array.from(b, c => c.charCodeAt(0)); };
@@ -866,7 +969,6 @@ async function rozpakuj(s) {
 }
 
 /* ---------- start ---------- */
-window.__pp = { spakuj, kompakt };
 rysujInstalacje();
 ({ start: stronaGlowna, przedmiot: stronaPrzedmiotu, jak: stronaJak, lekcja: stronaLekcji, pojecia: stronaPojec, sprawdz: stronaSprawdz, oznaczone: stronaOznaczone, ustawienia: stronaUstawien }[STRONA] || (() => {}))();
 })();

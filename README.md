@@ -22,7 +22,7 @@ Format lekcji: [LESSON_FORMAT.md](LESSON_FORMAT.md). Publikacja: [PUBLIKACJA.md]
 
 ```
 python3 narzedzia/build.py --sprawdz   # sprawdź lekcje
-python3 narzedzia/build.py             # zbuduj docs/
+python3 narzedzia/build.py             # zbuduj docs/ (lekcje zatwierdzone w publikacja.json)
 cd docs && python3 -m http.server 8080 # podgląd na http://localhost:8080/
 ```
 

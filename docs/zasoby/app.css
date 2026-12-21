@@ -139,7 +139,7 @@ a.poz:active{top:1px;box-shadow:var(--cien)}
 
 /* ---------- jak się uczyć ---------- */
 .zasady{list-style:none;margin:22px 0 26px;padding:0;display:grid;gap:12px}
-.zasady h3{font-size:20px;margin-bottom:4px}
+.zasady h2{font-size:20px;margin-bottom:4px}
 .zasady p{margin:0}
 
 /* ---------- ustawienia ---------- */
@@ -234,13 +234,12 @@ dialog textarea,.pytanie textarea,.qz textarea{width:100%;min-height:96px;font:i
 
 /* etykiety źródeł */
 [data-zrodlo]::before{display:inline-block;font:600 12.5px/1 var(--fb);letter-spacing:.02em;padding:5px 9px;border-radius:99px;background:var(--pole);color:var(--mute);margin-right:8px;vertical-align:2px}
-section[data-zrodlo]::before,figure[data-zrodlo]::before,aside[data-zrodlo]::before,div[data-zrodlo]::before{display:table;margin-bottom:8px}
+section[data-zrodlo]::before,figure[data-zrodlo]::before,aside[data-zrodlo]:not(.ramka)::before,div[data-zrodlo]::before{display:table;margin-bottom:8px}
 [data-zrodlo=wyklad]::before{content:"z wykładu"}
 [data-zrodlo=zajecia]::before{content:"z zajęć"}
 [data-zrodlo=podrecznik]::before{content:"z podręcznika"}
 [data-zrodlo=lektura]::before{content:"z lektury"}
 [data-zrodlo=spoza]::before{content:"spoza zajęć";background:color-mix(in srgb,var(--morze) 18%,var(--karta));color:var(--tekst)}
-aside.ramka[data-zrodlo]::before{display:none}
 
 /* ramki */
 .ramka{background:var(--karta);border-radius:var(--r);padding:18px 22px;margin:1.3em 0;box-shadow:var(--cien);border-left:5px solid var(--pole)}
@@ -255,7 +254,14 @@ aside.ramka[data-zrodlo]::before{display:none}
 html[data-ciemny] .ramka[data-typ=pulapka]::before{color:#f0a08c}
 .ramka[data-typ=polacz]{border-left-color:var(--mute)}.ramka[data-typ=polacz]::before{content:"Połącz z…"}
 .ramka[data-typ=margines]{box-shadow:none;background:var(--pole);border-left-color:transparent;font-size:.95em}.ramka[data-typ=margines]::before{content:"Na marginesie"}
-.ramka[data-zrodlo=spoza]::after{content:"spoza zajęć";display:block;font-size:13px;color:var(--mute);margin-top:10px}
+/* ramka ze źródłem: u góry zostaje typ ramki, źródło jest na dole */
+.ramka[data-zrodlo]::before{display:block;padding:0;margin:0 0 8px;background:none;font:700 13px/1.2 var(--fb);letter-spacing:.06em}
+.ramka[data-zrodlo]::after{display:block;font-size:13px;color:var(--mute);margin-top:10px}
+.ramka[data-zrodlo=wyklad]::after{content:"z wykładu"}
+.ramka[data-zrodlo=zajecia]::after{content:"z zajęć"}
+.ramka[data-zrodlo=podrecznik]::after{content:"z podręcznika"}
+.ramka[data-zrodlo=lektura]::after{content:"z lektury"}
+.ramka[data-zrodlo=spoza]::after{content:"spoza zajęć"}
 
 /* pojęcia */
 .pojecie{text-decoration:underline dotted color-mix(in srgb,var(--tekst) 55%,transparent);text-decoration-thickness:1.5px;text-underline-offset:4px;cursor:help;border-radius:4px}
@@ -403,8 +409,6 @@ html{scroll-behavior:smooth}
 .wazne h2{font-size:20px;margin-bottom:8px}
 .wazne>:last-child{margin-bottom:0}
 .wazne ul{padding-left:1.2em;margin:0 0 14px}
-.pasek-info{display:flex;gap:10px;align-items:flex-start;font-size:15px;background:color-mix(in srgb,var(--wyroznienie) 14%,var(--karta));border-radius:14px;padding:10px 14px;margin:-6px 0 4px;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--wyroznienie) 45%,transparent)}
-.pasek-info .ik{flex:none;margin-top:2px}
 
 /* przewodnik */
 .przewodnik{position:absolute;z-index:45;width:min(320px,calc(100vw - 24px));background:var(--tekst);color:var(--tlo);border-radius:16px;padding:16px 18px;box-shadow:var(--cienH);font-size:15.5px;line-height:1.5}
@@ -488,7 +492,7 @@ html[data-ciemny] .kol-niebo{--k1:#1f2e33;--k2:#27393f;--ki:#8cc5cc}
 html[data-ciemny] .kol-roza{--k1:#382529;--k2:#462d32;--ki:#e7a1b0}
 html[data-ciemny] .kol-lawenda{--k1:#2a2634;--k2:#352f43;--ki:#bcaee0}
 .strona.panel{max-width:1120px}
-.panel .pasek-info{margin:-6px 0 20px}
+.postep-info{margin:20px 0 0}
 .ik-p{width:46px;height:35px;flex:none;fill:none;stroke:var(--ki);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .ik-p.duza{width:104px;height:78px;stroke-width:2}
 .wroc{display:flex;align-items:center;gap:12px;max-width:520px;margin:0 0 16px;background:var(--karta);color:var(--tekst);border-radius:999px;padding:8px 8px 8px 18px;box-shadow:var(--cien);text-decoration:none}
@@ -566,3 +570,17 @@ a.kafel:hover{top:-2px;box-shadow:var(--cienH)}
   .kafle-male>li:nth-child(4),.terminy-lista>li:nth-child(4){animation-delay:.12s}
   .kafle-male>li:nth-child(n+5),.terminy-lista>li:nth-child(n+5){animation-delay:.16s}
 }
+
+/* ---------- widma: zakres, którego jeszcze nie ma na stronie ---------- */
+.poz.widmo,.tresc section[data-widmo]>p{color:var(--mute)}
+.poz.widmo{background:none;box-shadow:none;border:1.5px dashed color-mix(in srgb,var(--mute) 45%,transparent);padding:12px 18px}
+.poz.widmo b{font-size:17px}
+.widmo-stan{font-size:14px;color:var(--mute);align-self:center;white-space:nowrap}
+.plan-info{font-size:16px;margin:0 0 14px}
+.tresc section[data-widmo] .sek-glowa{margin-bottom:8px}
+.tresc section[data-widmo] h2{color:var(--mute);font-size:clamp(20px,2.8vw,25px)}
+.tresc section[data-widmo]>p{border:1.5px dashed color-mix(in srgb,var(--mute) 45%,transparent);border-radius:var(--r);padding:14px 18px}
+.spis li.widmo{padding-left:36px}
+.spis li.widmo a{font-style:normal;opacity:.85}
+.spis li.widmo::before{content:"";position:absolute;left:8px;top:8px;width:18px;height:18px;border-radius:50%;border:1.5px dashed color-mix(in srgb,var(--mute) 60%,transparent)}
+.toast button.pozniej{background:none;color:inherit;font-weight:400;text-decoration:underline;text-underline-offset:3px;padding:0 4px}

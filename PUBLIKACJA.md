@@ -8,8 +8,11 @@ Kopia robocza współdzielona przez wątki projektu: `/mnt/project-files/psychol
 1. Zapisz lekcję w `/mnt/project-files/psychologia-panel/tresci/<przedmiot>/<NN>-<slug>.html` zgodnie z `LESSON_FORMAT.md`.
    Przy poprawce: dopisz wpis w `meta.zmiany` i zmień `meta.zaktualizowano`. Nie zmieniaj `id` sekcji ani pytań.
 2. Sklonuj repo (jeśli nie ma go w sesji): `git clone https://github.com/Trocinki/psychologia-panel`.
-3. Skopiuj treści z folderu projektu do repo:
-   `cp -r /mnt/project-files/psychologia-panel/tresci/. <repo>/tresci/`
+3. Pobierz treści z folderu projektu:
+   `python3 narzedzia/pobierz.py /mnt/project-files/psychologia-panel/tresci`
+   Skrypt kopiuje tylko lekcje zatwierdzone w `publikacja.json`. Nie kopiuj ręcznie: repozytorium jest publiczne, więc niesprawdzona lekcja byłaby widoczna w plikach źródłowych.
+   Gdy lekcja przejdzie kontrolę ze źródłami: `… pobierz.py <folder tresci> --zatwierdz osobowosc-konw/jung`. Zatwierdzana jest konkretna wersja pliku. Po późniejszej zmianie trzeba zatwierdzić ją ponownie, a na stronie zostaje do tego czasu poprzednia.
+   Lekcja bez zatwierdzenia jest na stronie widmem „w przygotowaniu” (z `plan.json`).
 4. `python3 narzedzia/build.py` – musi pokazać „Bez problemów”. Podgląd: `cd docs && python3 -m http.server 8080`.
 5. `git add -A && git commit -m "Lekcja: …" && git push` na `main`. Strona odświeża się w 1–2 minuty.
    Osoby z otwartą stroną zobaczą komunikat „Jest nowsza wersja strony – Odśwież”.

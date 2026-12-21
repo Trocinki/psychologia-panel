@@ -2,8 +2,9 @@
 """Buduje stronę psychologia-panel z katalogu tresci/ do katalogu docs/ (GitHub Pages).
 
 Użycie:
-  python3 narzedzia/build.py            # zbuduj docs/
-  python3 narzedzia/build.py --sprawdz  # tylko sprawdź lekcje, nic nie zapisuj
+  python3 narzedzia/build.py             # zbuduj docs/ (tylko lekcje zatwierdzone w publikacja.json)
+  python3 narzedzia/build.py --sprawdz   # tylko sprawdź wszystkie lekcje, nic nie zapisuj
+  python3 narzedzia/build.py --wszystko  # podgląd: zbuduj docs/ także z niezatwierdzonymi lekcjami
 
 Tylko biblioteka standardowa Pythona.
 """
@@ -17,6 +18,7 @@ WYJ = os.path.join(KAT, 'docs')
 E = lambda s: html.escape(str(s), quote=True)
 
 ZRODLA_TYPY = {'wyklad': 'wykład', 'zajecia': 'zajęcia', 'podrecznik': 'podręcznik', 'lektura': 'lektura', 'spoza': 'spoza zajęć'}
+WIDMA = {'w-przygotowaniu': 'w przygotowaniu', 'brak-materialow': 'brakuje materiałów'}
 RAMKI = {'przyklad', 'poludzku', 'pamietaj', 'kolokwium', 'pulapka', 'polacz', 'margines'}
 MIESIACE = ['stycznia', 'lutego', 'marca', 'kwietnia', 'maja', 'czerwca', 'lipca', 'sierpnia', 'września', 'października', 'listopada', 'grudnia']
 
@@ -58,6 +60,7 @@ class Analiza(HTMLParser):
         self.sekcje, self.pytania, self.uzycia, self.problemy, self.idy = [], [], [], [], []
         self.slowa = 0
         self.w_skrypcie = False
+        self.widmo = None  # id sekcji-widma, w której jest parser
 
     def poz(self):
         l, c = self.getpos()
@@ -76,8 +79,16 @@ class Analiza(HTMLParser):
             self.problemy.append(f'<{tag}> z zewnętrznym adresem – pliki muszą być lokalne')
         if a.get('id'): self.idy.append(a['id'])
         if tag == 'section' and a.get('id') and not any(s[0] == 'section' for s in self.stos):
-            self.sekcje.append({'id': a['id'], 'tytul': a.get('data-tytul') or '', 'sciaga': 'sciaga' in klasy, 'podstawa': a.get('data-zakres') == 'podstawa'})
+            self.sekcje.append({'id': a['id'], 'tytul': a.get('data-tytul') or '', 'sciaga': 'sciaga' in klasy, 'podstawa': a.get('data-zakres') == 'podstawa', 'widmo': a.get('data-widmo')})
             if not a.get('data-tytul'): self.problemy.append(f'sekcja #{a["id"]} bez data-tytul')
+            if 'data-widmo' in a:
+                self.widmo = a['id']
+                if a['data-widmo'] not in WIDMA: self.problemy.append(f'sekcja #{a["id"]}: nieznane data-widmo={a["data-widmo"]!r} (dozwolone: {", ".join(WIDMA)})')
+                if 'sciaga' in klasy: self.problemy.append(f'sekcja #{a["id"]}: ściąga nie może być widmem')
+        elif self.widmo and tag not in ('p', 'b', 'strong', 'em', 'i', 'a', 'br'):
+            self.problemy.append(f'widmo #{self.widmo}: w środku mogą być tylko akapity <p>, jest <{tag}>')
+        elif 'data-widmo' in a:
+            self.problemy.append(f'data-widmo tylko na <section> najwyższego poziomu, jest na <{tag}>')
         if 'pytanie' in klasy and tag == 'div':
             self.pytania.append({'id': a.get('id') or '', 'start': start, 'odp': None, 'koniec': None, 'glebokosc': len(self.stos),
                                  'podstawa': a.get('data-zakres') == 'podstawa' or any(x[3] for x in self.stos)})
@@ -106,6 +117,7 @@ class Analiza(HTMLParser):
             if t == tag: break
         else:
             return
+        if tag == 'section' and not any(x[0] == 'section' for x in self.stos): self.widmo = None
         koniec = self.poz() + len(f'</{tag}>')
         if self.pytania:
             q = self.pytania[-1]
@@ -163,7 +175,8 @@ def wczytaj_lekcje(sciezka, pid):
     czas = meta.get('czas') or max(5, int(round((an.slowa / 130 + 1.0 * len(pytania)) / 5.0) * 5))
     return {
         'pid': pid, 'slug': slug, 'kolejnosc': kolejnosc, 'meta': meta, 'tresc': tresc,
-        'sekcje': an.sekcje, 'pytania': pytania, 'uzycia': an.uzycia, 'czas': czas, 'plik': sciezka,
+        # „sekcje” to tylko prawdziwe sekcje (postęp, numeracja); „spis” zawiera też widma
+        'sekcje': [x for x in an.sekcje if x['widmo'] is None], 'spis': an.sekcje, 'pytania': pytania, 'uzycia': an.uzycia, 'czas': czas, 'plik': sciezka,
     }, problemy
 
 
@@ -174,8 +187,10 @@ def przetworz_tresc(lek):
     def zamien(m):
         atr = m.group(1)
         idm = re.search(r'\bid="([^"]+)"', atr)
-        sek = next((s for s in lek['sekcje'] if idm and s['id'] == idm.group(1)), None)
+        sek = next((s for s in lek['spis'] if idm and s['id'] == idm.group(1)), None)
         if not sek: return m.group(0)
+        if sek['widmo'] is not None:
+            return f'<section{atr}>\n<div class="sek-glowa"><h2><span class="nr">{WIDMA.get(sek["widmo"], "")}</span>{E(sek["tytul"])}</h2></div>'
         licznik[0] += 1
         nr = 'Na koniec' if sek['sciaga'] else f'Sekcja {licznik[0]} z {n}'
         plak = '<span class="plakietka-zakres">podstawa, poza wymaganiami</span>' if sek.get('podstawa') else ''
@@ -197,13 +212,15 @@ var t=s.tryb||'auto';if(t==='ciemny'||(t==='auto'&&window.matchMedia&&matchMedia
 h.className+=' js';
 window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__ppInstalacja=e});
 %s})();"""
-PRZEKIERUJ = """try{if(!localStorage.getItem('pp-wprowadzenie')&&location.hash.indexOf('#przenies=')!==0&&!/bot|crawl|spider|lighthouse/i.test(navigator.userAgent)){localStorage.setItem('pp-test','1');location.replace('%sjak-sie-uczyc.html?dalej='+encodeURIComponent(location.pathname+location.search+location.hash))}}catch(e){}
+PRZEKIERUJ = """try{if(!localStorage.getItem('pp-wprowadzenie')&&location.hash.indexOf('#przenies=')!==0&&!/bot|crawl|spider|lighthouse/i.test(navigator.userAgent)){location.replace('%sjak-sie-uczyc.html?dalej='+encodeURIComponent(location.pathname+location.search+location.hash))}}catch(e){}
 """
 
 
 class Budowa:
-    def __init__(self, sprawdz=False):
-        self.sprawdz = sprawdz
+    def __init__(self, wszystko=False):
+        """wszystko=True bierze też lekcje, których nie ma w publikacja.json (sprawdzanie, podgląd)."""
+        zatw = {} if wszystko else json.load(open(os.path.join(KAT, 'publikacja.json'), encoding='utf-8'))['lekcje']
+        self.wstrzymane = []
         self.S = json.load(open(os.path.join(TRESCI, 'strona.json'), encoding='utf-8'))
         self.P = json.load(open(os.path.join(TRESCI, 'przedmioty.json'), encoding='utf-8'))
         self.semestry = {s['id']: s for s in self.P['semestry']}
@@ -218,6 +235,10 @@ class Budowa:
             if os.path.isdir(kat):
                 for f in sorted(os.listdir(kat)):
                     if not f.endswith('.html') or f.startswith('_'): continue
+                    klucz = f'{p["id"]}/{re.sub(r"^[0-9]+-", "", f[:-5])}'
+                    if not wszystko and klucz not in zatw:
+                        self.wstrzymane.append(klucz)
+                        continue
                     lek, pr = wczytaj_lekcje(os.path.join(kat, f), p['id'])
                     if pr: self.problemy[f'{p["id"]}/{f}'] = pr
                     if lek: p['lekcje'].append(lek)
@@ -225,6 +246,7 @@ class Budowa:
             slugi = [l['slug'] for l in p['lekcje']]
             for s in {x for x in slugi if slugi.count(x) > 1}:
                 self.problemy.setdefault(p['id'], []).append(f'dwie lekcje z tym samym adresem „{s}”')
+            p['plan'] = self.wczytaj_plan(p, kat)
             # słowniczek przedmiotu
             p['pojecia'] = {}
             for l in p['lekcje']:
@@ -242,9 +264,31 @@ class Budowa:
         nieznane = [d for d in os.listdir(TRESCI) if os.path.isdir(os.path.join(TRESCI, d)) and not d.startswith('_') and d not in {p['id'] for p in self.przedmioty}]
         for d in nieznane: self.problemy.setdefault(d, []).append('katalog nie odpowiada żadnemu przedmiotowi w przedmioty.json')
 
+    def wczytaj_plan(self, p, kat):
+        """Lista lekcji w kolejności z plan.json: {'slug', 'tytul', 'lekcja' albo None, 'stan', 'opis'}."""
+        gotowe = {l['slug']: l for l in p['lekcje']}
+        sciezka = os.path.join(kat, 'plan.json')
+        plan, klucz = [], f'{p["id"]}/plan.json'
+        if os.path.exists(sciezka):
+            try:
+                for x in json.load(open(sciezka, encoding='utf-8'))['lekcje']:
+                    stan = x.get('stan', 'w-przygotowaniu')
+                    if stan not in WIDMA: self.problemy.setdefault(klucz, []).append(f'{x["slug"]}: nieznany stan {stan!r} (dozwolone: {", ".join(WIDMA)})')
+                    plan.append({'slug': x['slug'], 'tytul': x['tytul'], 'lekcja': gotowe.pop(x['slug'], None), 'stan': stan, 'opis': x.get('opis', '')})
+            except (json.JSONDecodeError, KeyError, TypeError) as e:
+                self.problemy.setdefault(klucz, []).append(f'niepoprawny plik: {e!r}')
+            for s in gotowe: self.problemy.setdefault(klucz, []).append(f'lekcji „{s}” nie ma w planie')
+        return plan + [{'slug': s, 'tytul': l['meta']['tytul'], 'lekcja': l, 'stan': '', 'opis': ''} for s, l in gotowe.items()]
+
+    @staticmethod
+    def ile_lekcji(p):
+        """„9 lekcji” albo „1 z 9 lekcji”, gdy części jeszcze brakuje."""
+        n, w = len(p['lekcje']), len(p['plan'])
+        return f'{n} z {w} lekcji' if n < w else f'{n} {pl_liczba(n, "lekcja", "lekcje", "lekcji")}'
+
     # ------------------------------------------------------------ wspólne
     def indeks(self):
-        return {'przedmioty': [{'id': p['id'], 'nazwa': p['nazwa'], 'lekcje': [
+        return {'przedmioty': [{'id': p['id'], 'nazwa': p['nazwa'], 'komplet': len(p['lekcje']) == len(p['plan']), 'lekcje': [
             {'slug': l['slug'], 'krotki': l['meta'].get('krotki', ''), 'url': f'p/{p["id"]}/{l["slug"]}.html',
              'sekcje': [[s['id'], s['tytul']] for s in l['sekcje']]} for l in p['lekcje']]} for p in self.przedmioty]}
 
@@ -334,14 +378,13 @@ class Budowa:
             wyr = min(z_lekcjami, key=lambda p: (self.nastepny_termin(p) or {'data': '9999'})['data'])
         duzy = ''
         if wyr:
-            n = len(wyr['lekcje'])
             t = self.nastepny_termin(wyr)
             pierwsza = wyr['lekcje'][0]
             duzy = f'''<section class="kafel duzy kol-{E(wyr.get("kolor", "piasek"))}" data-przedmiot="{wyr["id"]}" data-wyrozniony>
-<div class="kafel-gora">{self.ikona_przedmiotu(wyr, "ik-p duza")}{f'<span class="kafel-chip">{E(t_lower(t["co"]))} {data_pl(t["data"], False)}</span>' if t else ''}</div>
-<p class="etykieta">{'Najbliżej terminu' if t else 'Ostatnio dodane'}</p>
+<div class="kafel-gora">{self.ikona_przedmiotu(wyr, "ik-p duza")}{f'<span class="kafel-chip" data-do="{t["data"]}">{E(t_lower(t["co"]))} {data_pl(t["data"], False)}</span>' if t else ''}</div>
+<p class="etykieta"{f' data-do="{t["data"]}" data-potem="Ostatnio dodane"' if t else ''}>{'Najbliżej terminu' if t else 'Ostatnio dodane'}</p>
 <h2><a href="p/{wyr["id"]}/index.html">{E(wyr["nazwa"])}</a></h2>
-<p class="opis">{n} {pl_liczba(n, "lekcja", "lekcje", "lekcji")}<span data-proc></span></p>
+<p class="opis">{self.ile_lekcji(wyr)}<span data-proc></span></p>
 <span class="pasek"><i></i></span>
 <div class="wiersz">
 <a class="btn ciemny" data-czytaj href="p/{wyr["id"]}/{pierwsza["slug"]}.html">Zacznij: {E(pierwsza["meta"].get("krotki") or pierwsza["meta"]["tytul"])}</a>
@@ -353,12 +396,14 @@ class Budowa:
             t = self.nastepny_termin(p)
             kol = E(p.get('kolor', 'piasek'))
             if p['lekcje']:
-                n = len(p['lekcje'])
-                opis = f'{n} {pl_liczba(n, "lekcja", "lekcje", "lekcji")}' + (f' · {data_pl(t["data"], False)}' if t else '')
+                opis = self.ile_lekcji(p) + (f'<span data-do="{t["data"]}"> · {data_pl(t["data"], False)}</span>' if t else '')
                 male.append(f'<li><a class="kafel kol-{kol}" href="p/{p["id"]}/index.html" data-przedmiot="{p["id"]}">{self.ikona_przedmiotu(p)}<span class="kafel-tekst"><b><span class="pelna">{E(p["nazwa"])}</span><span class="krotka">{E(p.get("krotka", p["nazwa"]))}</span></b><span class="opis">{opis}<span data-proc></span></span></span><span class="pasek"><i></i></span></a></li>')
             else:
-                opis = (f'{t_lower(t["co"])} {data_pl(t["data"], False)} · ' if t else '') + 'w przygotowaniu'
-                male.append(f'<li><div class="kafel kol-{kol} nieaktywny">{self.ikona_przedmiotu(p)}<span class="kafel-tekst"><b><span class="pelna">{E(p["nazwa"])}</span><span class="krotka">{E(p.get("krotka", p["nazwa"]))}</span></b><span class="opis">{opis}</span><span class="opis-krotki">{(data_pl(t["data"], False) + " · ") if t else ""}wkrótce</span></span></div></li>')
+                # bez lekcji: klikalny tylko wtedy, gdy na stronie przedmiotu widać plan
+                zn, atr = ('a', f' href="p/{p["id"]}/index.html"') if p['plan'] else ('div', '')
+                opis = (f'<span data-do="{t["data"]}">{t_lower(t["co"])} {data_pl(t["data"], False)} · </span>' if t else '') + 'w przygotowaniu'
+                krotki = (f'<span data-do="{t["data"]}">{data_pl(t["data"], False)} · </span>' if t else '') + 'wkrótce'
+                male.append(f'<li><{zn}{atr} class="kafel kol-{kol} nieaktywny">{self.ikona_przedmiotu(p)}<span class="kafel-tekst"><b><span class="pelna">{E(p["nazwa"])}</span><span class="krotka">{E(p.get("krotka", p["nazwa"]))}</span></b><span class="opis">{opis}</span><span class="opis-krotki">{krotki}</span></span></{zn}></li>')
         # terminy: każdy z datą, rodzajem i przedmiotem
         poz = sorted(((t['data'], p, t) for p in widoczne for t in p.get('terminy', []) if t['data'] >= self.dzis), key=lambda x: x[0])
         def termin(d, p, t):
@@ -371,7 +416,6 @@ class Budowa:
         nowosci = ''.join(f'<li><a href="{g["url"]}">{E(g["krotki"])}</a><span class="mute">{g["n"]} {pl_liczba(g["n"], "zmiana", "zmiany", "zmian")} · {data_pl(g["data"], False)}</span></li>' for g in grupy)
         tresc = f'''<div class="strona panel">
 <div class="naglowek-strony"><h1>Przedmioty</h1><p class="mute">{E(sem["nazwa"])}</p></div>
-<p class="pasek-info"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/></svg><span>Postęp zapisuje się tylko w tej przeglądarce. <a href="ustawienia.html#przenies-postep">Jak przenieść go na telefon</a></span></p>
 <a class="wroc ukryte" id="kontynuuj" href="#"></a>
 <div class="kafle">{duzy}<ul class="kafle-male">{"".join(male)}</ul></div>
 {terminy}
@@ -381,6 +425,7 @@ class Budowa:
 <div class="dodatek"><b><a href="nowosci.html">Co nowego</a></b>{f'<ul class="nowosci-krotko">{nowosci}</ul>' if grupy else '<span class="mute">pierwsze lekcje w przygotowaniu</span>'}</div>
 <a class="dodatek" href="jak-sie-uczyc.html"><b>Jak się uczyć</b><span class="mute">4 zasady, 2 minuty</span></a>
 </div>
+<p class="maly postep-info">Postęp zapisuje się tylko w tej przeglądarce. <a href="ustawienia.html#przenies-postep">Przenieś go na inne urządzenie albo zrób kopię</a></p>
 {'<p class="maly" style="margin-top:16px"><a href="archiwum.html">Poprzednie semestry</a></p>' if len(self.P['semestry']) > 1 else ''}
 </div>'''
         self.strona('index.html', self.S['nazwa'], tresc, 'start', 'start', dane={'indeks': self.indeks()})
@@ -393,19 +438,20 @@ class Budowa:
             ('Tłumacz własnymi słowami', 'Jeśli czegoś nie da się wyjaśnić bez zaglądania do tekstu, to jeszcze nie jest opanowane. Dlatego część pytań prosi o wyjaśnienie, a nie o definicję.'),
         ]
         jak = [
-            ('Przerobione sekcje', 'Sekcja liczy się jako przerobiona, gdy przewiniesz do jej końca. Postęp widać w spisie treści i na liście przedmiotów.'),
+            ('Przerobione sekcje', 'Sekcja zalicza się sama, gdy spędzisz na niej trochę czasu i dojdziesz do końca. Szybkie przewinięcie nie wystarczy. Kółkiem w spisie treści możesz ją zaznaczyć albo odznaczyć ręcznie. Postęp widać w spisie treści i na liście przedmiotów.'),
             ('Oznacz', 'Przycisk przy tytule sekcji. Oznaczone sekcje zbierają się w „Moje oznaczone”, na przykład trudne fragmenty do powtórki.'),
             ('Podkreślone pojęcia', 'Najedź albo stuknij, żeby zobaczyć definicję. Wszystkie pojęcia przedmiotu są na osobnej stronie z wyszukiwarką.'),
             ('Tabele z zasłoniętymi polami', 'Najpierw odpowiedz w myślach, potem kliknij pole. „Odsłoń wszystko” pokazuje całą tabelę.'),
             ('Sprawdź się', 'Same pytania, w losowej kolejności, bez tekstu dookoła. Nieobowiązkowe, dla chętnych przed kolokwium.'),
             ('Tryb skupienia', 'Chowa menu i spis treści, zostaje sam tekst. Wyjście klawiszem Esc albo przyciskiem w rogu.'),
+            ('Wygaszone pozycje', 'To zagadnienia z wymagań, których jeszcze tu nie ma: lekcja powstaje albo brakuje do niej materiałów. Nie liczą się do postępu, ale trzeba ich poszukać gdzie indziej.'),
             ('Etykiety źródeł', '„z wykładu”, „z zajęć”, „z podręcznika”, „spoza zajęć” mówią, skąd jest dany fragment. Treści spoza zajęć pomagają zrozumieć, ale nie muszą być na kolokwium.'),
         ]
         wzor = next((p for p in self.przedmioty if p['id'] == 'wzor' and p['lekcje']), None)
         tresc = f'''<div class="strona waska">
 <div class="info ukryte" id="pierwszy-raz" style="margin:0 0 18px"><p>Ta strona pokazuje się raz, przy pierwszym wejściu do przedmiotu. Później znajdziesz ją w menu pod „Jak się uczyć”.</p></div>
 <div class="naglowek-strony"><h1>Jak uczyć się z tych lekcji</h1><p class="mute">Lekcje są zbudowane wokół kilku sprawdzonych zasad uczenia się. Warto je znać, bo wtedy wiadomo, po co są pytania, schematy i ściągi.</p></div>
-<ul class="zasady">{"".join(f'<li class="karta"><h3>{E(a)}</h3><p>{E(b)}</p></li>' for a, b in zasady)}</ul>
+<ul class="zasady">{"".join(f'<li class="karta"><h2>{E(a)}</h2><p>{E(b)}</p></li>' for a, b in zasady)}</ul>
 <h2 class="sh">Co jest w lekcjach</h2>
 <div class="karta"><dl class="slownik" style="gap:0">{"".join(f'<div style="box-shadow:none;padding:8px 0;border-radius:0"><dt>{E(a)}</dt><dd>{E(b)}</dd></div>' for a, b in jak)}</dl></div>
 {f'<p style="margin-top:18px">Jak to wygląda w praktyce, pokazuje <a href="p/wzor/{wzor["lekcje"][0]["slug"]}.html">przykładowa lekcja</a> o tych zasadach.</p>' if wzor else ''}
@@ -437,7 +483,7 @@ class Budowa:
 <h2 class="sh" id="aplikacja">Aplikacja na telefon i komputer</h2>
 <div class="karta"><div data-instalacja></div></div>
 <h2 class="sh" id="przenies-postep">Przenieś postęp na inne urządzenie</h2>
-<div class="wazne" style="margin-bottom:14px"><p><b>Postęp i ustawienia są zapisane tylko w tej przeglądarce.</b> Na telefonie i na komputerze są osobno, a wyczyszczenie danych przeglądarki je kasuje. Żeby mieć je na drugim urządzeniu albo zrobić kopię, użyj jednego z dwóch sposobów poniżej. Nic nie trafia na żaden serwer.</p></div>
+<div class="wazne" style="margin-bottom:14px"><p><b>Postęp i ustawienia są zapisane tylko w tej przeglądarce.</b> Na telefonie i na komputerze są osobno, a wyczyszczenie danych przeglądarki je kasuje. Żeby mieć je na drugim urządzeniu albo zrobić kopię, użyj jednego z dwóch sposobów poniżej. Nic nie trafia na żaden serwer.</p><p class="ukryte" data-tylko-ios>Safari na iPhonie i iPadzie potrafi usunąć zapisany postęp, jeśli przez tydzień nie otwierasz strony. Aplikacji dodanej do ekranu początkowego to nie dotyczy, ale ma ona osobny postęp, więc najlepiej uczyć się od razu w niej albo przenieść postęp plikiem.</p></div>
 <div class="przenies">
 <div class="karta"><h3>Kodem QR</h3><p class="maly" style="margin:0">Najprościej, z komputera na telefon</p>
 <ol><li>Na komputerze kliknij „Pokaż kod”.</li><li>Na telefonie otwórz aparat i skieruj go na kod.</li><li>Stuknij link, który pojawi się na ekranie telefonu.</li><li>Strona zapyta, czy wczytać postęp. Potwierdź.</li></ol>
@@ -454,14 +500,21 @@ class Budowa:
 <p class="mute" style="max-width:62ch">Usuwa przerobione sekcje, oznaczenia, oceny pytań i wpisane odpowiedzi z tej przeglądarki.</p>
 <button type="button" class="btn drugi" id="wyczysc">Wyczyść postęp…</button>
 </div>'''
-        self.strona('ustawienia.html', 'Ustawienia', tresc, 'ustawienia', 'ustawienia', skrypty=['qrcode.js'])
+        self.strona('ustawienia.html', 'Ustawienia', tresc, 'ustawienia', 'ustawienia', skrypty=['qrcode.js'],
+                    dane={'indeks': self.indeks(), 'pytania-id': {f'{p["id"]}/{l["slug"]}': [q['id'] for q in l['pytania']] for p in self.przedmioty for l in p['lekcje']}})
 
     def strona_przedmiotu(self, p):
         archiwum = p.get('semestr') != self.aktualny
         lek = []
-        for i, l in enumerate(p['lekcje']):
+        for i, x in enumerate(p['plan']):
+            l = x['lekcja']
+            if l is None:
+                opis = f'<span class="opis">{E(x["opis"])}</span>' if x['opis'] else ''
+                lek.append(f'''<li><div class="poz widmo"><b><span class="nr">Lekcja {i + 1}</span>{E(x["tytul"])}</b><span class="widmo-stan">{WIDMA.get(x["stan"], "")}</span>{opis}</div></li>''')
+                continue
             m = l['meta']
             lek.append(f'''<li><a class="poz" href="{l["slug"]}.html" data-lekcja="{l["slug"]}"><b><span class="nr">Lekcja {i + 1} · ok. {l["czas"]} min</span>{E(m["tytul"])}</b><span class="dalej" aria-hidden="true">›</span><span class="opis">{E(m.get("opis", ""))}<br><span class="maly">Zaktualizowano {data_pl(m["zaktualizowano"])}<span data-proc></span></span></span><span class="pasek"><i></i></span></a></li>''')
+        brakuje = len(p['plan']) - len(p['lekcje'])
         npyt = sum(len(l['pytania']) for l in p['lekcje'])
         term = self.terminy_html([p], z_nazwa=False)
         tresc = f'''<div class="strona">
@@ -469,10 +522,11 @@ class Budowa:
 {f'<div class="archiwum-info">Archiwum: {E(self.semestry[p["semestr"]]["nazwa"])}. Materiały mogą być nieaktualne.</div>' if archiwum else ''}
 <div class="naglowek-strony"><h1>{E(p["nazwa"])}</h1>{f'<p class="mute">{E(p["opis"])}</p>' if p.get("opis") else ''}</div>
 <div class="start"><div>
+{f'<p class="mute plan-info">{f"Gotowe: {self.ile_lekcji(p)}. Wygaszone pozycje to reszta zakresu, której jeszcze tu nie ma." if p["lekcje"] else "Lekcje jeszcze powstają. Poniżej jest cały zakres."}</p>' if brakuje else ''}
 <ul class="lekcje">{"".join(lek) or '<li><div class="poz nieaktywny"><b>Lekcje w przygotowaniu</b></div></li>'}</ul>
 </div><div class="boczne">
-{f'<div class="karta"><h2>Terminy</h2>{term}</div>' if term else ''}
-<div class="karta"><h2>Pojęcia</h2><p>Wszystkie definicje z lekcji tego przedmiotu, z wyszukiwarką.</p><a class="btn drugi" href="pojecia.html">Pojęcia ({len(p["pojecia"])})</a></div>
+{f'<div class="karta" data-karta-terminow><h2>Terminy</h2>{term}</div>' if term else ''}
+{f'<div class="karta"><h2>Pojęcia</h2><p>Wszystkie definicje z lekcji tego przedmiotu, z wyszukiwarką.</p><a class="btn drugi" href="pojecia.html">Pojęcia ({len(p["pojecia"])})</a></div>' if p['pojecia'] else ''}
 {f'<div class="karta"><h2>Sprawdź się</h2><p>Same pytania z lekcji, w losowej kolejności. Nieobowiązkowe.</p><a class="btn drugi" href="sprawdz.html">Pytania ({npyt})</a></div>' if npyt else ''}
 </div></div></div>'''
         self.strona(f'p/{p["id"]}/index.html', p['nazwa'], tresc, 'przedmiot', 'start', opis=p.get('opis', ''), dane={'indeks': self.indeks()}, body_atr=f' data-przedmiot="{p["id"]}"')
@@ -507,13 +561,13 @@ class Budowa:
     def strona_lekcji(self, p, l):
         m = l['meta']
         n = len(l['sekcje'])
-        spis = ''.join(f'<li data-sek="{E(s["id"])}"{" class=\"podstawa\"" if s.get("podstawa") else ""}><button type="button" class="st" aria-pressed="false" title="Zaznacz albo odznacz jako przerobioną"><span class="sr">Przerobiona: {E(s["tytul"])}</span></button><a href="#{E(s["id"])}"><span>{E(s["tytul"])}{"<small>podstawa, poza wymaganiami</small>" if s.get("podstawa") else ""}</span></a></li>' for s in l['sekcje'])
+        spis = ''.join(f'<li class="widmo"><a href="#{E(s["id"])}"><span>{E(s["tytul"])}<small>{WIDMA.get(s["widmo"], "")}</small></span></a></li>' if s['widmo'] is not None else f'<li data-sek="{E(s["id"])}"{" class=\"podstawa\"" if s.get("podstawa") else ""}><button type="button" class="st" aria-pressed="false" title="Zaznacz albo odznacz jako przerobioną"><span class="sr">Przerobiona: {E(s["tytul"])}</span></button><a href="#{E(s["id"])}"><span>{E(s["tytul"])}{"<small>podstawa, poza wymaganiami</small>" if s.get("podstawa") else ""}</span></a></li>' for s in l['spis'])
         zr = ''.join(f'<li>{E(z.get("opis", ""))} <span class="maly">({ZRODLA_TYPY.get(z.get("typ"), z.get("typ"))})</span></li>' for z in m.get('zrodla', []))
         zm = ''.join(f'<li><span class="mute">{data_krotka(z["data"])}.{z["data"][:4]}</span><span>{E(z["opis"])}</span></li>' for z in m.get('zmiany', []))
         npyt = len(l['pytania'])
         tresc = f'''<div class="postep-lekcji" aria-hidden="true"><i></i></div>
 <div class="lek">
-<nav class="spis" aria-label="Spis treści lekcji"><p class="maly">{E(m.get("krotki", ""))} · <span id="spis-nr">1/{n}</span></p><ol>{spis}</ol></nav>
+<nav class="spis" aria-label="Spis treści lekcji"><p class="maly">{E(m.get("krotki", ""))} · <span data-spis-nr>1/{n}</span></p><ol>{spis}</ol></nav>
 <article class="tresc">
 <header>
 <a class="wstecz" href="index.html">‹ {E(p["nazwa"])}</a>
@@ -521,7 +575,7 @@ class Budowa:
 <h1>{E(m["tytul"])}</h1>
 <div class="metryka"><span>ok. {l["czas"]} min</span><span>{n} {pl_liczba(n, "sekcja", "sekcje", "sekcji")}</span>{f'<span>{npyt} {pl_liczba(npyt, "pytanie", "pytania", "pytań")}</span>' if npyt else ''}<span>zaktualizowano {data_pl(m["zaktualizowano"])}</span><span data-postep-tekst></span></div>
 <div class="narzedzia"><button type="button" class="chip" id="skupienie">{'<svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>'}Tryb skupienia</button><a class="chip" href="pojecia.html">Pojęcia przedmiotu</a></div>
-<div class="spis-mobil"><button type="button" class="chip" id="spis-mobil"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>Spis treści · <span id="spis-licznik">0/{n}</span></button></div>
+<div class="spis-mobil"><button type="button" class="chip" id="spis-mobil"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>Spis treści · <span data-spis-licznik>0/{n}</span></button></div>
 </header>
 <div class="wznow ukryte" id="wznow"></div>
 {przetworz_tresc(l)}
@@ -536,7 +590,7 @@ class Budowa:
 <button type="button" class="wyjdz-skupienie" id="wyjdz-skupienie" title="Wyjdź z trybu skupienia (Esc)"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>Wyjdź z trybu skupienia</button>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><marker id="grot" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--tekst)"/></marker></defs></svg>'''
         dane = {'lekcja-dane': {'klucz': f'{p["id"]}/{l["slug"]}', 'tytul': m['tytul'], 'przedmiot': p['nazwa'], 'krotki': m.get('krotki', ''),
-                                'pojecia': {k: {'termin': v['termin'], 'definicja': v['definicja']} for k, v in p['pojecia'].items()},
+                                'pojecia': {k: {'termin': v['termin'], 'definicja': v['definicja']} for k, v in p['pojecia'].items() if k in l['uzycia']},
                                 'pojeciaUrl': f'p/{p["id"]}/pojecia.html', 'zglaszanie': self.S.get('zglaszanie', {})}}
         self.strona(f'p/{p["id"]}/{l["slug"]}.html', m['tytul'], tresc, 'lekcja', 'start', opis=m.get('opis', ''), dane=dane)
 
@@ -589,15 +643,35 @@ class Budowa:
 
     def sw(self):
         lista = sorted(set(self.pliki) - {'404.html'})
-        h = hashlib.sha256()
+        mapa = {}
         for f in lista:
-            with open(os.path.join(WYJ, f), 'rb') as fh: h.update(f.encode() + fh.read())
-        wersja = h.hexdigest()[:12]
+            with open(os.path.join(WYJ, f), 'rb') as fh: mapa['./' + f] = hashlib.sha256(fh.read()).hexdigest()[:10]
+        mapa['./'] = mapa['./index.html']
+        wersja = hashlib.sha256(json.dumps(mapa, sort_keys=True).encode()).hexdigest()[:12]
         kod = '''// Service worker – praca bez internetu. Generowany przez narzedzia/build.py, nie edytować ręcznie.
 const WERSJA = 'pp-%s';
 const PLIKI = %s;
+// Przy aktualizacji pobierane są tylko pliki, których skrót się zmienił. Reszta jest kopiowana z poprzedniej wersji.
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(WERSJA).then(c => c.addAll(PLIKI.map(p => new Request(p, { cache: 'reload' })))));
+  e.waitUntil((async () => {
+    const nowy = await caches.open(WERSJA);
+    const stare = [];
+    for (const n of await caches.keys()) {
+      if (!n.startsWith('pp-') || n === WERSJA) continue;
+      const c = await caches.open(n), m = await c.match('./__skroty');
+      if (m) stare.push([c, await m.json()]);
+    }
+    await Promise.all(Object.entries(PLIKI).map(async ([p, skrot]) => {
+      for (const [c, m] of stare) {
+        const z = m[p] === skrot && await c.match(p);
+        if (z) return nowy.put(p, z);
+      }
+      const odp = await fetch(new Request(p, { cache: 'reload' }));
+      if (!odp.ok) throw new Error(p + ' ' + odp.status);
+      return nowy.put(p, odp);
+    }));
+    await nowy.put('./__skroty', new Response(JSON.stringify(PLIKI)));
+  })());
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n.startsWith('pp-') && n !== WERSJA).map(n => caches.delete(n)))).then(() => self.clients.claim()));
@@ -611,16 +685,14 @@ self.addEventListener('fetch', e => {
     const z = await c.match(r, { ignoreSearch: true });
     if (z) return z;
     try {
-      const odp = await fetch(r);
-      if (odp.ok && odp.type === 'basic') c.put(r, odp.clone());
-      return odp;
+      return await fetch(r);
     } catch (err) {
       if (r.mode === 'navigate') return (await c.match('./index.html')) || Response.error();
       return Response.error();
     }
   })());
 });
-''' % (wersja, json.dumps(['./' + (p if p != 'index.html' else '') for p in lista] + ['./index.html'], ensure_ascii=False))
+''' % (wersja, json.dumps(mapa, ensure_ascii=False))
         self.zapisz('sw.js', kod)
         self.pliki.remove('sw.js')
         return wersja
@@ -658,7 +730,7 @@ def t_lower(s):
 
 def main():
     sprawdz = '--sprawdz' in sys.argv
-    b = Budowa(sprawdz)
+    b = Budowa(wszystko=sprawdz or '--wszystko' in sys.argv)
     nlek = sum(len(p['lekcje']) for p in b.przedmioty)
     if b.problemy:
         print('PROBLEMY:')
@@ -666,6 +738,7 @@ def main():
             for x in v: print(f'  {k}: {x}')
     else:
         print(f'Lekcje: {nlek}. Bez problemów.')
+    if b.wstrzymane: print('Czekają na zatwierdzenie (na stronie jako widma):', ', '.join(b.wstrzymane))
     if sprawdz:
         sys.exit(1 if b.problemy else 0)
     w = b.buduj()

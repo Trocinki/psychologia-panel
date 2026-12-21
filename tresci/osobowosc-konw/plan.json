@@ -1,0 +1,11 @@
+{"lekcje": [
+  {"slug": "freud", "tytul": "Zygmunt Freud"},
+  {"slug": "jung", "tytul": "Carl Gustav Jung"},
+  {"slug": "erikson", "tytul": "Erik Erikson"},
+  {"slug": "cattell", "tytul": "Raymond Cattell"},
+  {"slug": "murray", "tytul": "Henry Murray"},
+  {"slug": "eysenck", "tytul": "Hans Eysenck"},
+  {"slug": "dollard-miller", "tytul": "John Dollard i Neal Miller"},
+  {"slug": "bandura", "tytul": "Albert Bandura"},
+  {"slug": "skinner", "tytul": "Burrhus Skinner"}
+]}
