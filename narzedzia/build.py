@@ -254,6 +254,7 @@ class Budowa:
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="{E(self.S['nazwa_krotka'])}">
+<link rel="preload" href="{root}zasoby/fonty/atkinson-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{root}zasoby/fonty.css?v={self.wersja}">
 <link rel="stylesheet" href="{root}zasoby/app.css?v={self.wersja}">
 <script>{GLOWA_SKRYPT % przekieruj}</script>

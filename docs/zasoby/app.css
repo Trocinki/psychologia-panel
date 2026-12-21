@@ -30,7 +30,7 @@ html[data-motyw=swiateczny][data-ciemny]{--tlo:#0f1d16;--karta:#17291f;--pole:#1
 
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%;scroll-padding-top:24px}
-body{margin:0;background:var(--tlo);color:var(--tekst);font:calc(var(--fs)*var(--k))/1.62 var(--fb);min-height:100vh;display:flex;flex-direction:column;overflow-x:clip}
+body{margin:0;background:var(--tlo);color:var(--tekst);-webkit-tap-highlight-color:transparent;font:calc(var(--fs)*var(--k))/1.62 var(--fb);min-height:100vh;display:flex;flex-direction:column;overflow-x:clip}
 body>main{flex:1}
 h1,h2,h3,h4{font-family:var(--fh);font-weight:var(--fw);line-height:1.18;margin:0;text-wrap:balance}
 p{margin:0 0 .9em}
@@ -38,6 +38,7 @@ a{color:inherit;text-decoration-color:color-mix(in srgb,var(--wyroznienie) 70%,t
 a:hover{text-decoration-color:var(--wyroznienie)}
 img,svg{max-width:100%}
 button{font:inherit;color:inherit}
+a,button,input,label,summary,[role=button]{touch-action:manipulation}
 :focus-visible{outline:3px solid var(--wyroznienie);outline-offset:2px;border-radius:6px}
 .mute{color:var(--mute)}
 .maly{font-size:.84em;color:var(--mute)}
@@ -47,7 +48,7 @@ button{font:inherit;color:inherit}
 .przeskocz:focus{top:12px}
 
 /* ---------- nagłówek i nawigacja ---------- */
-.gora{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:10px 12px 10px 20px;margin:12px auto 0;width:calc(100% - 24px);max-width:1160px;border-radius:var(--r);background:var(--naglowek-tlo);color:var(--naglowek-tekst);box-shadow:var(--cien);position:sticky;top:10px;z-index:25;transition:transform .25s ease}
+.gora{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:10px 12px 10px 20px;margin:12px auto 0;width:calc(100% - 24px);max-width:1160px;border-radius:var(--r);background:var(--naglowek-tlo);color:var(--naglowek-tekst);box-shadow:var(--cien);position:sticky;top:10px;z-index:25;transition:transform .28s cubic-bezier(.2,.7,.2,1);will-change:transform;view-transition-name:gora}
 html.gora-schowana .gora{transform:translateY(calc(-100% - 30px))}
 html{--nad:20px}html:not(.gora-schowana){--nad:96px}
 .logo{font-family:var(--fh);font-weight:var(--fw);font-size:21px;margin-right:auto;text-decoration:none;color:inherit;display:inline-flex;align-items:center;gap:8px;min-height:42px}
@@ -106,14 +107,15 @@ html[data-motyw=swiateczny] .pasek i{background:repeating-linear-gradient(135deg
 .stopka p{margin:0 0 4px;max-width:80ch}
 
 /* ---------- motyw świąteczny ---------- */
-html[data-motyw=swiateczny] body{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22180%22%20height%3D%22180%22%3E%3Cg%20fill%3D%22%237f9fb2%22%20opacity%3D%22.35%22%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%2230%22%20r%3D%222%22/%3E%3Ccircle%20cx%3D%2290%22%20cy%3D%2212%22%20r%3D%221.4%22/%3E%3Ccircle%20cx%3D%22150%22%20cy%3D%2258%22%20r%3D%222.2%22/%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%2296%22%20r%3D%221.5%22/%3E%3Ccircle%20cx%3D%22128%22%20cy%3D%22130%22%20r%3D%221.8%22/%3E%3Ccircle%20cx%3D%2234%22%20cy%3D%22160%22%20r%3D%221.3%22/%3E%3Ccircle%20cx%3D%22104%22%20cy%3D%2278%22%20r%3D%221.1%22/%3E%3Ccircle%20cx%3D%22170%22%20cy%3D%22168%22%20r%3D%221.5%22/%3E%3C/g%3E%3C/svg%3E");background-size:180px 180px}
-html[data-motyw=swiateczny][data-ciemny] body{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22180%22%20height%3D%22180%22%3E%3Cg%20fill%3D%22%23ffffff%22%20opacity%3D%22.22%22%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%2230%22%20r%3D%222%22/%3E%3Ccircle%20cx%3D%2290%22%20cy%3D%2212%22%20r%3D%221.4%22/%3E%3Ccircle%20cx%3D%22150%22%20cy%3D%2258%22%20r%3D%222.2%22/%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%2296%22%20r%3D%221.5%22/%3E%3Ccircle%20cx%3D%22128%22%20cy%3D%22130%22%20r%3D%221.8%22/%3E%3Ccircle%20cx%3D%2234%22%20cy%3D%22160%22%20r%3D%221.3%22/%3E%3Ccircle%20cx%3D%22104%22%20cy%3D%2278%22%20r%3D%221.1%22/%3E%3Ccircle%20cx%3D%22170%22%20cy%3D%22168%22%20r%3D%221.5%22/%3E%3C/g%3E%3C/svg%3E")}
-@media (prefers-reduced-motion:no-preference){html[data-motyw=swiateczny] body{animation:snieg 40s linear infinite}@keyframes snieg{to{background-position:30px 180px}}}
 html[data-motyw=swiateczny] h1,html[data-motyw=swiateczny] h2{color:#1f5a3c}
 html[data-motyw=swiateczny][data-ciemny] h1,html[data-motyw=swiateczny][data-ciemny] h2{color:#f3ede4}
 html[data-motyw=swiateczny] .gora{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22140%22%20height%3D%2264%22%3E%3Cg%20opacity%3D%22.16%22%3E%3Cg%20transform%3D%22translate%2822%2018%29%22%3E%3Cpath%20d%3D%22M0-6V6M-5.2-3%205.2%203M-5.2%203%205.2-3M0-6l-1.5-1.5M0-6l1.5-1.5M0%206l-1.5%201.5M0%206l1.5%201.5%22%20stroke%3D%22white%22%20stroke-width%3D%221%22%20stroke-linecap%3D%22round%22%20fill%3D%22none%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%2896%2044%29%20scale%28.7%29%22%3E%3Cpath%20d%3D%22M0-6V6M-5.2-3%205.2%203M-5.2%203%205.2-3M0-6l-1.5-1.5M0-6l1.5-1.5M0%206l-1.5%201.5M0%206l1.5%201.5%22%20stroke%3D%22white%22%20stroke-width%3D%221%22%20stroke-linecap%3D%22round%22%20fill%3D%22none%22/%3E%3C/g%3E%3Ccircle%20cx%3D%2264%22%20cy%3D%2214%22%20r%3D%221.3%22%20fill%3D%22white%22/%3E%3Ccircle%20cx%3D%22128%22%20cy%3D%2212%22%20r%3D%221%22%20fill%3D%22white%22/%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2250%22%20r%3D%221.1%22%20fill%3D%22white%22/%3E%3C/g%3E%3C/svg%3E");margin-bottom:10px}
 html[data-motyw=swiateczny] .gora::after{content:"";position:absolute;left:22px;right:22px;bottom:-9px;height:14px;pointer-events:none;background:radial-gradient(circle at 7px 8px,#e9c04a 3.6px,transparent 4.2px) 0 0/54px 14px,radial-gradient(circle at 7px 8px,#d8434a 3.6px,transparent 4.2px) 18px 0/54px 14px,radial-gradient(circle at 7px 8px,#5aa974 3.6px,transparent 4.2px) 36px 0/54px 14px,linear-gradient(#173f2b,#173f2b) 0 4px/100% 1.5px no-repeat}
 html[data-motyw=swiateczny] .logo::before{content:"";display:inline-block;width:20px;height:20px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M6%2014c2-1%204-4%205-8%201%204%203%207%205%208-2%201-4%200-5-1-1%201-3%202-5%201z%22%20fill%3D%22%234f9a63%22/%3E%3Cpath%20d%3D%22M13%2014c2-1%204-4%205-8%201%204%203%207%205%208-2%201-4%200-5-1-1%201-3%202-5%201z%22%20transform%3D%22rotate%2835%2018%2010%29%20translate%28-4%201%29%22%20fill%3D%22%233c8452%22/%3E%3Ccircle%20cx%3D%2211%22%20cy%3D%2216%22%20r%3D%222.2%22%20fill%3D%22%23d8434a%22/%3E%3Ccircle%20cx%3D%2214.5%22%20cy%3D%2217%22%20r%3D%222.2%22%20fill%3D%22%23c3343b%22/%3E%3Ccircle%20cx%3D%2212.6%22%20cy%3D%2219.6%22%20r%3D%222.2%22%20fill%3D%22%23e0565c%22/%3E%3C/svg%3E") center/contain no-repeat}
+
+html[data-motyw=swiateczny] body::before{content:"";position:fixed;left:0;right:0;top:-180px;height:calc(100vh + 360px);z-index:-1;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22180%22%20height%3D%22180%22%3E%3Cg%20fill%3D%22%237f9fb2%22%20opacity%3D%22.35%22%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%2230%22%20r%3D%222%22/%3E%3Ccircle%20cx%3D%2290%22%20cy%3D%2212%22%20r%3D%221.4%22/%3E%3Ccircle%20cx%3D%22150%22%20cy%3D%2258%22%20r%3D%222.2%22/%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%2296%22%20r%3D%221.5%22/%3E%3Ccircle%20cx%3D%22128%22%20cy%3D%22130%22%20r%3D%221.8%22/%3E%3Ccircle%20cx%3D%2234%22%20cy%3D%22160%22%20r%3D%221.3%22/%3E%3Ccircle%20cx%3D%22104%22%20cy%3D%2278%22%20r%3D%221.1%22/%3E%3Ccircle%20cx%3D%22170%22%20cy%3D%22168%22%20r%3D%221.5%22/%3E%3C/g%3E%3C/svg%3E");background-size:180px 180px;will-change:transform}
+html[data-motyw=swiateczny][data-ciemny] body::before{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22180%22%20height%3D%22180%22%3E%3Cg%20fill%3D%22%23ffffff%22%20opacity%3D%22.22%22%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%2230%22%20r%3D%222%22/%3E%3Ccircle%20cx%3D%2290%22%20cy%3D%2212%22%20r%3D%221.4%22/%3E%3Ccircle%20cx%3D%22150%22%20cy%3D%2258%22%20r%3D%222.2%22/%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%2296%22%20r%3D%221.5%22/%3E%3Ccircle%20cx%3D%22128%22%20cy%3D%22130%22%20r%3D%221.8%22/%3E%3Ccircle%20cx%3D%2234%22%20cy%3D%22160%22%20r%3D%221.3%22/%3E%3Ccircle%20cx%3D%22104%22%20cy%3D%2278%22%20r%3D%221.1%22/%3E%3Ccircle%20cx%3D%22170%22%20cy%3D%22168%22%20r%3D%221.5%22/%3E%3C/g%3E%3C/svg%3E")}
+@media (prefers-reduced-motion:no-preference){html[data-motyw=swiateczny] body::before{animation:snieg 40s linear infinite}@keyframes snieg{from{transform:translate3d(0,0,0)}to{transform:translate3d(30px,180px,0)}}}
 
 /* ---------- strona główna ---------- */
 .start{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:28px;align-items:start}
@@ -169,11 +171,11 @@ a.poz:active{top:1px;box-shadow:var(--cien)}
 
 /* ---------- lekcja ---------- */
 .postep-lekcji{position:sticky;top:0;z-index:26;height:6px;background:var(--pole)}
-.postep-lekcji i{display:block;height:100%;width:0;background:var(--wyroznienie);transition:width .3s}
+.postep-lekcji i{display:block;height:100%;width:0;background:var(--wyroznienie)}
 html[data-motyw=swiateczny] .postep-lekcji i{background:repeating-linear-gradient(135deg,#b3262e 0 6px,#f6efe6 6px 12px)}
 .lek{display:grid;grid-template-columns:220px minmax(0,1fr);gap:40px;padding:28px 24px 44px;max-width:1120px;margin:auto;width:100%}
 @media (max-width:900px){.lek{grid-template-columns:minmax(0,1fr);padding:20px 16px 36px}}
-.spis{font-size:15px;position:sticky;top:var(--nad);align-self:start;max-height:calc(100vh - var(--nad) - 20px);overflow:auto;padding:2px;transition:top .25s ease}
+.spis{font-size:15px;position:sticky;top:var(--nad);align-self:start;max-height:calc(100vh - var(--nad) - 20px);overflow:auto;padding:2px;overscroll-behavior:contain}
 .spis .maly{margin:0 0 6px 12px}
 .spis ol{list-style:none;margin:0;padding:0;display:grid;gap:2px}
 .spis li{display:flex;align-items:flex-start;gap:2px;border-radius:12px;position:relative}
@@ -194,7 +196,7 @@ html[data-motyw=swiateczny] .postep-lekcji i{background:repeating-linear-gradien
 .spis-mobil{display:none}
 @media (max-width:900px){
   .spis{display:none}
-  .spis-mobil{display:flex;position:sticky;top:calc(var(--nad) - 8px);z-index:14;transition:top .25s ease;margin:0 0 14px;justify-content:flex-start}
+  .spis-mobil{display:flex;position:sticky;top:calc(var(--nad) - 8px);z-index:14;margin:0 0 14px;justify-content:flex-start}
   .spis-mobil .chip{box-shadow:var(--cien);background:var(--karta)}
 }
 dialog{border:0;border-radius:var(--r);background:var(--karta);color:var(--tekst);box-shadow:var(--cienH);padding:22px 22px 18px;width:min(560px,calc(100% - 24px));max-height:calc(100vh - 40px)}
@@ -393,7 +395,6 @@ html.skupienie .wyjdz-skupienie .ik{width:18px;height:18px}
 .toast button{background:var(--tlo);color:var(--tekst);border:0;border-radius:10px;min-height:36px;padding:0 12px;font-weight:700;cursor:pointer}
 @media (min-width:601px){.toast{bottom:24px}}
 
-@media (prefers-reduced-motion:no-preference){.btn,.chip,.motyw,.poz,.oznacz{transition:background .15s,box-shadow .15s,top .1s}}
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 html{scroll-behavior:smooth}
 
@@ -417,3 +418,50 @@ html{scroll-behavior:smooth}
 .przewodnik.pod::before{top:-6px}.przewodnik.nad::before{bottom:-6px}
 .podswietl{position:relative;z-index:44;box-shadow:0 0 0 4px var(--wyroznienie)!important;border-radius:999px}
 @media (prefers-reduced-motion:no-preference){.przewodnik{animation:wjazd .2s ease}@keyframes wjazd{from{opacity:0;transform:translateY(4px)}}}
+
+/* ---------- wydajność długich lekcji ---------- */
+.tresc>section{content-visibility:auto;contain-intrinsic-size:auto 1100px}
+
+/* ---------- animacje (tylko gdy system nie prosi o ograniczenie ruchu) ---------- */
+.zakladki{view-transition-name:zakladki}
+@media (prefers-reduced-motion:no-preference){
+  @view-transition{navigation:auto}
+  ::view-transition-old(root){animation:vt-out .16s ease both}
+  ::view-transition-new(root){animation:vt-in .24s cubic-bezier(.2,.7,.2,1) both}
+  @keyframes vt-out{to{opacity:0}}
+  @keyframes vt-in{from{opacity:0;transform:translateY(8px)}}
+
+  body{transition:background-color .3s,color .3s}
+  .lista>li,.lekcje>li,.boczne>.karta:not(.ukryte),.zasady>li,.motywy>.motyw{animation:wejscie .42s cubic-bezier(.2,.7,.2,1) both}
+  .lista>li:nth-child(2),.lekcje>li:nth-child(2),.boczne>.karta:nth-child(2),.zasady>li:nth-child(2),.motywy>.motyw:nth-child(2){animation-delay:.04s}
+  .lista>li:nth-child(3),.lekcje>li:nth-child(3),.boczne>.karta:nth-child(3),.zasady>li:nth-child(3),.motywy>.motyw:nth-child(3){animation-delay:.08s}
+  .lista>li:nth-child(4),.lekcje>li:nth-child(4),.boczne>.karta:nth-child(4),.zasady>li:nth-child(4),.motywy>.motyw:nth-child(4){animation-delay:.12s}
+  .lista>li:nth-child(5),.lekcje>li:nth-child(5),.boczne>.karta:nth-child(5),.motywy>.motyw:nth-child(5){animation-delay:.16s}
+  .lista>li:nth-child(n+6),.lekcje>li:nth-child(n+6),.boczne>.karta:nth-child(n+6),.motywy>.motyw:nth-child(n+6){animation-delay:.2s}
+  @keyframes wejscie{from{opacity:0;transform:translateY(10px)}}
+
+  .pasek i,.postep-lekcji i{transition:width .6s cubic-bezier(.2,.7,.2,1)}
+  .pytanie.pokazane .odpowiedz{animation:odslon .32s cubic-bezier(.2,.7,.2,1)}
+  .ostrzezenie,.ocena,.info,.wznow,.eksp-panel>*{animation:pojaw .26s ease both}
+  @keyframes odslon{from{opacity:0;transform:translateY(-6px)}}
+  @keyframes pojaw{from{opacity:0;transform:translateY(4px)}}
+  td.ukryj.odkryta{animation:pojaw .25s ease}
+  .spis .zrob .st::before{animation:pyk .34s cubic-bezier(.3,1.6,.5,1)}
+  .spis .zrob .st::after{animation:pojaw .2s .08s ease both}
+  @keyframes pyk{0%{transform:scale(.6)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
+  .przerobiona[aria-pressed=true],.oznacz[aria-pressed=true]{animation:pyk .34s cubic-bezier(.3,1.6,.5,1)}
+  dialog[open]{animation:okno .22s cubic-bezier(.2,.7,.2,1)}
+  dialog[open]::backdrop{animation:tlo .22s ease}
+  @keyframes okno{from{opacity:0;transform:translateY(10px) scale(.98)}}
+  @keyframes tlo{from{opacity:0}}
+  .toast{animation:toast .26s cubic-bezier(.2,.7,.2,1)}
+  @keyframes toast{from{opacity:0;transform:translate(-50%,10px)}}
+  .dymek{animation:pojaw .16s ease}
+  .chip,.btn,.poz,.motyw,.oznacz,.przerobiona,.st{transition:background-color .15s,box-shadow .15s,transform .12s,top .1s}
+}
+/* dotyk: wyraźna reakcja na naciśnięcie */
+@media (hover:none){
+  a.poz:active,.motyw:active{transform:scale(.985);box-shadow:var(--cien)}
+  .chip:active,.oznacz:active,.przerobiona:active,.zakladki a:active{transform:scale(.96)}
+  a.poz:hover,.motyw:hover{top:0;box-shadow:var(--cien)}
+}
