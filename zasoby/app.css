@@ -473,3 +473,96 @@ html{scroll-behavior:smooth}
 @media (max-width:600px){.tresc>section[data-zakres=podstawa]{padding-left:12px;margin-left:-16px}}
 .spis small{display:block;font-size:12px;font-weight:400;color:var(--mute);margin-top:2px}
 .spis li.podstawa a{font-style:normal}
+
+/* ---------- panel główny: kafle przedmiotów w kolorach (wersja C2) ---------- */
+.kol-morela{--k1:#fde6d9;--k2:#fbd6c1;--ki:#a4532f}
+.kol-szalwia{--k1:#e4ead9;--k2:#d6e1c7;--ki:#56704f}
+.kol-piasek{--k1:#efe3cf;--k2:#e9d8bd;--ki:#8a6a3c}
+.kol-niebo{--k1:#dde8ec;--k2:#cde0e7;--ki:#2f6d77}
+.kol-roza{--k1:#f4dde0;--k2:#efcfd5;--ki:#9a4a5a}
+.kol-lawenda{--k1:#e7e1ee;--k2:#dcd3e8;--ki:#6a5b86}
+html[data-ciemny] .kol-morela{--k1:#3a2a22;--k2:#4a3328;--ki:#f2a883}
+html[data-ciemny] .kol-szalwia{--k1:#263024;--k2:#2f3c2c;--ki:#a9c39a}
+html[data-ciemny] .kol-piasek{--k1:#342c22;--k2:#413729;--ki:#dcbd8a}
+html[data-ciemny] .kol-niebo{--k1:#1f2e33;--k2:#27393f;--ki:#8cc5cc}
+html[data-ciemny] .kol-roza{--k1:#382529;--k2:#462d32;--ki:#e7a1b0}
+html[data-ciemny] .kol-lawenda{--k1:#2a2634;--k2:#352f43;--ki:#bcaee0}
+.strona.panel{max-width:1120px}
+.panel .pasek-info{margin:-6px 0 20px}
+.ik-p{width:46px;height:35px;flex:none;fill:none;stroke:var(--ki);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.ik-p.duza{width:104px;height:78px;stroke-width:2}
+.wroc{display:flex;align-items:center;gap:12px;max-width:520px;margin:0 0 16px;background:var(--karta);color:var(--tekst);border-radius:999px;padding:8px 8px 8px 18px;box-shadow:var(--cien);text-decoration:none}
+.wroc .tekst{flex:1;min-width:0}
+.wroc .strz{width:36px;height:36px;border-radius:50%;background:var(--akcent);color:var(--na-akcencie);display:flex;align-items:center;justify-content:center;flex:none;font-weight:700;font-size:20px}
+.kafle{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,2fr);gap:16px;align-items:stretch}
+.kafle-male{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-content:stretch}
+.kafle-male>li{display:flex}
+.kafel{flex:1;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;background:var(--k1);color:var(--tekst);border-radius:20px;padding:16px 18px;min-height:92px;text-decoration:none;position:relative;top:0;transition:box-shadow .2s,top .2s}
+a.kafel:hover{top:-2px;box-shadow:var(--cienH)}
+.kafel-tekst{flex:1;min-width:0}
+.kafel b{display:block;font-family:var(--fh);font-weight:var(--fw);font-size:17px;line-height:1.25}
+.kafel .krotka,.kafel .opis-krotki{display:none}
+.kafel .opis{display:block;margin-top:3px;font-size:14px;color:color-mix(in srgb,var(--tekst) 80%,var(--k1))}
+.kafel .pasek{flex-basis:100%;height:6px;background:color-mix(in srgb,var(--karta) 70%,transparent)}
+.kafel .pasek i{background:var(--ki)}
+.kafel.duzy{flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:10px;background:var(--k2);border-radius:26px;padding:26px 28px;min-height:0}
+.kafel-gora{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.kafel-chip{background:var(--karta);color:var(--tekst);border-radius:999px;padding:5px 12px;font-size:14px;font-weight:700;white-space:nowrap}
+.duzy .etykieta{margin:auto 0 0;padding-top:14px;font-size:14px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:color-mix(in srgb,var(--tekst) 82%,var(--k2))}
+.duzy h2{font-size:30px;line-height:1.15;margin:0}
+.duzy h2 a{color:inherit;text-decoration:none}
+.duzy h2 a:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+.duzy .opis{font-size:16px;color:color-mix(in srgb,var(--tekst) 82%,var(--k2))}
+.kafel.duzy .pasek{flex:none;height:9px;width:100%}
+.kafle-male>li:last-child:nth-child(odd){grid-column:1/-1}
+.duzy .wiersz{margin-top:8px}
+.btn.ciemny{background:var(--tekst);color:var(--tlo);box-shadow:0 3px 0 color-mix(in srgb,var(--tekst) 55%,#000)}
+.btn.jasny{background:var(--karta);color:var(--tekst);box-shadow:0 3px 0 color-mix(in srgb,var(--tekst) 15%,transparent)}
+.terminy-panel{margin-top:30px}
+.terminy-panel h2{font-size:22px;margin:0 0 12px}
+.terminy-lista{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.terminy-lista li{display:flex;align-items:center;gap:14px;background:var(--karta);border-radius:18px;padding:12px 16px;box-shadow:var(--cien)}
+.terminy-lista .dzien{width:56px;height:60px;border-radius:14px;background:var(--k2);display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none;font-size:13px;line-height:1.1}
+.terminy-lista .dzien b{font-family:var(--fh);font-weight:var(--fw);font-size:23px}
+.terminy-lista .co{display:flex;flex-direction:column;min-width:0;font-size:15px;line-height:1.3}
+.terminy-lista .co span{color:var(--mute)}
+.terminy-lista .co .za{color:var(--tekst);font-size:14px;font-weight:700}
+.dodatki{margin-top:28px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:start}
+.dodatki [data-karta-instalacji]{grid-column:1/-1}
+.dodatek{display:flex;flex-direction:column;gap:4px;background:var(--karta);color:var(--tekst);border-radius:18px;padding:14px 18px;box-shadow:var(--cien);text-decoration:none;font-size:15px}
+.dodatek b a{color:inherit}
+.nowosci-krotko{list-style:none;margin:2px 0 0;padding:0;display:grid;gap:4px}
+.nowosci-krotko li{display:flex;justify-content:space-between;flex-wrap:wrap;gap:0 10px}
+@media (max-width:760px){
+  .kafle{grid-template-columns:1fr;gap:10px}
+  .kafle-male{gap:10px}
+  .kafle-male .kafel{flex-direction:column;align-items:flex-start;gap:8px;padding:12px 14px;min-height:0;border-radius:18px}
+  .kafle-male .kafel-tekst{width:100%}
+  .kafle-male .ik-p{width:34px;height:26px;stroke-width:3}
+  .kafle-male .kafel b{font-size:15px}
+  .kafle-male .pelna{display:none}.kafle-male .krotka{display:inline}
+  .kafle-male .nieaktywny .opis{display:none}.kafle-male .nieaktywny .opis-krotki{display:block;margin-top:2px;font-size:13px;color:color-mix(in srgb,var(--tekst) 80%,var(--k1))}
+  .kafle-male .opis{font-size:13px}
+  .kafel.duzy{padding:18px;border-radius:22px;gap:8px}
+  .ik-p.duza{width:64px;height:48px;stroke-width:2.6}
+  .duzy .etykieta{padding-top:4px;font-size:13px}
+  .duzy h2{font-size:22px}
+  .duzy .opis{font-size:15px}
+  .duzy .wiersz .btn{flex:1 1 auto}
+  .wroc{margin-bottom:10px}
+  .terminy-panel{margin-top:22px}
+  .terminy-panel h2{font-size:19px;margin-bottom:8px}
+  .terminy-lista{grid-template-columns:1fr;gap:0;background:var(--karta);border-radius:18px;box-shadow:var(--cien);padding:2px 14px}
+  .terminy-lista li{background:none;box-shadow:none;border-radius:0;padding:10px 0;border-bottom:1px solid var(--linia)}
+  .terminy-lista li:last-child{border:0}
+  .terminy-lista .dzien{width:46px;height:50px;border-radius:12px;font-size:12px}
+  .terminy-lista .dzien b{font-size:19px}
+  .dodatki{grid-template-columns:1fr;gap:8px;margin-top:22px}
+}
+@media (prefers-reduced-motion:no-preference){
+  .kafel.duzy,.kafle-male>li,.terminy-lista>li,.dodatki>*{animation:wejscie .42s cubic-bezier(.2,.7,.2,1) both}
+  .kafle-male>li:nth-child(2),.terminy-lista>li:nth-child(2){animation-delay:.04s}
+  .kafle-male>li:nth-child(3),.terminy-lista>li:nth-child(3){animation-delay:.08s}
+  .kafle-male>li:nth-child(4),.terminy-lista>li:nth-child(4){animation-delay:.12s}
+  .kafle-male>li:nth-child(n+5),.terminy-lista>li:nth-child(n+5){animation-delay:.16s}
+}

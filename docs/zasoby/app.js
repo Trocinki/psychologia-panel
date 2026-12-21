@@ -215,28 +215,37 @@ function stronaGlowna() {
     const i = n.querySelector('.pasek i'); if (i) i.style.width = pr + '%';
     const o = n.querySelector('[data-proc]'); if (o && pr > 0) o.textContent = ` · ${pr}% przerobione`;
   });
+  const duzy = $('[data-wyrozniony]');
   const k = $('#kontynuuj');
-  if (k && P.ost) {
+  if (P.ost) {
     const z = lekcjaZIndeksu(P.ost);
     if (z) {
       const st = P.l[P.ost] || {};
       const idx = z.l.sekcje.findIndex(s => s[0] === st.o);
       const sek = idx >= 0 ? z.l.sekcje[idx] : null;
-      k.innerHTML = `<h2>Kontynuuj</h2><p>${esc(z.p.nazwa)}<br><span class="mute">${esc(z.l.krotki)}${sek ? `, sekcja ${idx + 1} z ${z.l.sekcje.length}` : ''}</span></p>
-        <a class="btn" href="${ROOT}${z.l.url}${sek ? '#' + sek[0] : ''}">Wróć do lekcji</a>`;
-      k.classList.remove('ukryte');
+      const href = `${ROOT}${z.l.url}${sek ? '#' + sek[0] : ''}`;
+      const opis = `${z.l.krotki}${sek ? `, sekcja ${idx + 1}` : ''}`;
+      const btn = duzy && duzy.dataset.przedmiot === z.p.id && duzy.querySelector('[data-czytaj]');
+      if (btn) { btn.href = href; btn.textContent = `Czytaj dalej: ${opis}`; }
+      else if (k) {
+        k.href = href;
+        k.innerHTML = `<span class="tekst"><span class="mute">Wróć do:</span> <b>${esc(opis)}</b></span><span class="strz" aria-hidden="true">›</span>`;
+        k.classList.remove('ukryte');
+      }
     }
   }
+  $$('.terminy-lista [data-termin]').forEach(n => { if (dniDo(n.dataset.termin) < 0) n.remove(); });
+  const tp = $('.terminy-panel'); if (tp && !$('.terminy-lista li', tp)) tp.remove();
   terminy();
   if (!wczytaj('pp-przewodnik', null) && !location.hash) setTimeout(() => przewodnik([
-    { cele: ['.lista .poz'], tytul: 'Przedmioty', tekst: 'Kliknij przedmiot, żeby zobaczyć jego lekcje, pojęcia i pytania do sprawdzenia się.' },
+    { cele: ['.kafle .kafel', '.lista .poz'], tytul: 'Przedmioty', tekst: 'Kliknij przedmiot, żeby zobaczyć jego lekcje, pojęcia i pytania do sprawdzenia się.' },
     { cele: ['.nav a[href$="ustawienia.html"]', '.zakladki a[href$="ustawienia.html"]'], tytul: 'Ustawienia', tekst: 'Tu zmienisz motyw kolorystyczny (jest też świąteczny), tryb ciemny i wielkość tekstu.' },
     { cele: ['.pasek-info'], tytul: 'Postęp zostaje w tej przeglądarce', tekst: 'Nie ma kont. Żeby mieć postęp też na telefonie, przenieś go w Ustawieniach plikiem albo kodem QR.' }
   ]), 400);
   const ozn = $('#oznaczone-licznik');
   if (ozn) {
     const n = Object.values(P.l).reduce((a, l) => a + Object.keys(l.z || {}).length, 0);
-    ozn.textContent = n ? `Oznaczone sekcje: ${n}` : 'Nic jeszcze nie oznaczono.';
+    ozn.textContent = n ? `${n} ${n === 1 ? 'sekcja' : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14)) ? 'sekcje' : 'sekcji'}` : 'nic jeszcze';
   }
 }
 function terminy() {

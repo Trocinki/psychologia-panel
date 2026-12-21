@@ -18,7 +18,7 @@ Kopia robocza współdzielona przez wątki projektu: `/mnt/project-files/psychol
 
 ## Nowy przedmiot albo nowy semestr
 
-- Przedmiot: dopisz go w `tresci/przedmioty.json` (id = nazwa katalogu w `tresci/`).
+- Przedmiot: dopisz go w `tresci/przedmioty.json` (id = nazwa katalogu w `tresci/`). Pola `kolor` (morela, szalwia, piasek, niebo, roza, lawenda) i `ikona` (osobowosc, krzywa, krzywa-srednia, lupa, serce, puls) ustawiają kafelek na stronie głównej. Terminy: `"terminy": [{"co": "Kolokwium", "data": "RRRR-MM-DD"}]`; minione same znikają.
 - Terminy kolokwiów/egzaminów: pole `terminy` przedmiotu, daty `RRRR-MM-DD`.
 - Nowy semestr: dodaj wpis w `semestry` z `"aktualny": true` i zdejmij `aktualny` ze starego. Przedmioty starego semestru znikną ze strony głównej i będą w „Poprzednie semestry”; adresy lekcji i postęp zostają.
 

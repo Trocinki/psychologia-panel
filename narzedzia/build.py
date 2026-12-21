@@ -20,6 +20,17 @@ ZRODLA_TYPY = {'wyklad': 'wykład', 'zajecia': 'zajęcia', 'podrecznik': 'podrę
 RAMKI = {'przyklad', 'poludzku', 'pamietaj', 'kolokwium', 'pulapka', 'polacz', 'margines'}
 MIESIACE = ['stycznia', 'lutego', 'marca', 'kwietnia', 'maja', 'czerwca', 'lipca', 'sierpnia', 'września', 'października', 'listopada', 'grudnia']
 
+# ikonki przedmiotów (viewBox 0 0 64 48, kreska w kolorze przedmiotu)
+IKONY_PRZEDMIOTOW = {
+    'osobowosc': '<circle cx="24" cy="24" r="16"/><circle cx="40" cy="24" r="16"/>',
+    'krzywa': '<path d="M4 42 C18 42 22 6 32 6 S46 42 60 42"/>',
+    'krzywa-srednia': '<path d="M4 42 C18 42 22 6 32 6 S46 42 60 42"/><path d="M32 6 V42" stroke-dasharray="3 4"/>',
+    'lupa': '<circle cx="26" cy="22" r="13"/><path d="M36 32 L48 44"/><path d="M20 22 h12 M26 16 v12"/>',
+    'serce': '<path d="M32 42 C14 30 8 22 8 15 C8 9 13 5 19 5 C25 5 29 9 32 14 C35 9 39 5 45 5 C51 5 56 9 56 15 C56 22 50 30 32 42 Z"/>',
+    'puls': '<path d="M2 26 H18 L24 12 L32 40 L38 20 L42 26 H62"/>',
+    'kropka': '<circle cx="32" cy="24" r="12"/>',
+}
+
 def data_pl(s, rok=True):
     d = datetime.date.fromisoformat(s)
     return f"{d.day} {MIESIACE[d.month - 1]}" + (f" {d.year}" if rok else '')
@@ -298,34 +309,80 @@ class Budowa:
             for d, p, t in poz) + '</ul>'
 
     # ------------------------------------------------------------ strony
+    def ikona_przedmiotu(self, p, klasa='ik-p'):
+        d = IKONY_PRZEDMIOTOW.get(p.get('ikona', ''), IKONY_PRZEDMIOTOW['kropka'])
+        return f'<svg class="{klasa}" viewBox="0 0 64 48" aria-hidden="true">{d}</svg>'
+
+    def nastepny_termin(self, p):
+        return next((t for t in sorted(p.get('terminy', []), key=lambda t: t['data']) if t['data'] >= self.dzis), None)
+
+    def zmiany_grupami(self, ile=3):
+        grupy = {}
+        for z in self.wszystkie_zmiany():
+            g = grupy.setdefault(z['url'], {'url': z['url'], 'krotki': z['krotki'] or z['tytul'], 'przedmiot': z['przedmiot'], 'n': 0, 'data': z['data']})
+            g['n'] += 1
+            if z['data'] > g['data']: g['data'] = z['data']
+        return sorted(grupy.values(), key=lambda g: g['data'], reverse=True)[:ile]
+
     def strona_glowna(self):
         sem = self.semestry[self.aktualny]
         widoczne = [p for p in self.przedmioty if p.get('semestr') == self.aktualny and not p.get('ukryty')]
-        lista = []
+        z_lekcjami = [p for p in widoczne if p['lekcje']]
+        # wyróżniony: przedmiot z lekcjami i najbliższym terminem, inaczej pierwszy z lekcjami
+        wyr = None
+        if z_lekcjami:
+            wyr = min(z_lekcjami, key=lambda p: (self.nastepny_termin(p) or {'data': '9999'})['data'])
+        duzy = ''
+        if wyr:
+            n = len(wyr['lekcje'])
+            t = self.nastepny_termin(wyr)
+            pierwsza = wyr['lekcje'][0]
+            duzy = f'''<section class="kafel duzy kol-{E(wyr.get("kolor", "piasek"))}" data-przedmiot="{wyr["id"]}" data-wyrozniony>
+<div class="kafel-gora">{self.ikona_przedmiotu(wyr, "ik-p duza")}{f'<span class="kafel-chip">{E(t_lower(t["co"]))} {data_pl(t["data"], False)}</span>' if t else ''}</div>
+<p class="etykieta">{'Najbliżej terminu' if t else 'Ostatnio dodane'}</p>
+<h2><a href="p/{wyr["id"]}/index.html">{E(wyr["nazwa"])}</a></h2>
+<p class="opis">{n} {pl_liczba(n, "lekcja", "lekcje", "lekcji")}<span data-proc></span></p>
+<span class="pasek"><i></i></span>
+<div class="wiersz">
+<a class="btn ciemny" data-czytaj href="p/{wyr["id"]}/{pierwsza["slug"]}.html">Zacznij: {E(pierwsza["meta"].get("krotki") or pierwsza["meta"]["tytul"])}</a>
+<a class="btn jasny" href="p/{wyr["id"]}/sprawdz.html">Sprawdź się</a>
+</div></section>'''
+        male = []
         for p in widoczne:
-            n = len(p['lekcje'])
-            if n:
-                term = next((t for t in sorted(p.get('terminy', []), key=lambda t: t['data']) if t['data'] >= self.dzis), None)
-                opis = f'{n} {pl_liczba(n, "lekcja", "lekcje", "lekcji")}' + (f' · {t_lower(term["co"])} {data_pl(term["data"], False)}' if term else '')
-                lista.append(f'<li><a class="poz" href="p/{p["id"]}/index.html" data-przedmiot="{p["id"]}"><b>{E(p["nazwa"])}</b><span class="dalej" aria-hidden="true">›</span><span class="opis">{opis}<span data-proc></span></span><span class="pasek"><i></i></span></a></li>')
+            if p is wyr: continue
+            t = self.nastepny_termin(p)
+            kol = E(p.get('kolor', 'piasek'))
+            if p['lekcje']:
+                n = len(p['lekcje'])
+                opis = f'{n} {pl_liczba(n, "lekcja", "lekcje", "lekcji")}' + (f' · {data_pl(t["data"], False)}' if t else '')
+                male.append(f'<li><a class="kafel kol-{kol}" href="p/{p["id"]}/index.html" data-przedmiot="{p["id"]}">{self.ikona_przedmiotu(p)}<span class="kafel-tekst"><b><span class="pelna">{E(p["nazwa"])}</span><span class="krotka">{E(p.get("krotka", p["nazwa"]))}</span></b><span class="opis">{opis}<span data-proc></span></span></span><span class="pasek"><i></i></span></a></li>')
             else:
-                lista.append(f'<li><div class="poz nieaktywny"><b>{E(p["nazwa"])}</b><span class="opis">w przygotowaniu</span></div></li>')
-        zmiany = self.wszystkie_zmiany()[:4]
-        zmiany_html = ('<ul class="terminy">' + ''.join(f'<li><a href="{z["url"]}">{E(z["krotki"])}</a><span class="mute">{data_krotka(z["data"])}</span></li>' for z in zmiany) + '</ul><p style="margin:10px 0 0"><a href="nowosci.html">Wszystkie zmiany</a></p>') if zmiany else '<p class="mute">Pierwsze lekcje są w przygotowaniu.</p>'
-        term = self.terminy_html(widoczne)
-        tresc = f'''<div class="strona"><div class="start"><div>
+                opis = (f'{t_lower(t["co"])} {data_pl(t["data"], False)} · ' if t else '') + 'w przygotowaniu'
+                male.append(f'<li><div class="kafel kol-{kol} nieaktywny">{self.ikona_przedmiotu(p)}<span class="kafel-tekst"><b><span class="pelna">{E(p["nazwa"])}</span><span class="krotka">{E(p.get("krotka", p["nazwa"]))}</span></b><span class="opis">{opis}</span><span class="opis-krotki">{(data_pl(t["data"], False) + " · ") if t else ""}wkrótce</span></span></div></li>')
+        # terminy: każdy z datą, rodzajem i przedmiotem
+        poz = sorted(((t['data'], p, t) for p in widoczne for t in p.get('terminy', []) if t['data'] >= self.dzis), key=lambda x: x[0])
+        def termin(d, p, t):
+            dd = datetime.date.fromisoformat(d)
+            mies = ['sty', 'lut', 'mar', 'kwi', 'maj', 'cze', 'lip', 'sie', 'wrz', 'paź', 'lis', 'gru'][dd.month - 1]
+            return (f'<li data-termin="{d}" class="kol-{E(p.get("kolor", "piasek"))}"><span class="dzien"><b>{dd.day}</b>{mies}</span>'
+                    f'<span class="co"><b>{E(t["co"])}</b><span>{E(p["nazwa"])}</span><span class="za ukryte"></span></span></li>')
+        terminy = (f'<section class="terminy-panel" aria-labelledby="h-terminy"><h2 id="h-terminy">Terminy</h2><ul class="terminy-lista">{"".join(termin(*x) for x in poz)}</ul></section>') if poz else ''
+        grupy = self.zmiany_grupami()
+        nowosci = ''.join(f'<li><a href="{g["url"]}">{E(g["krotki"])}</a><span class="mute">{g["n"]} {pl_liczba(g["n"], "zmiana", "zmiany", "zmian")} · {data_pl(g["data"], False)}</span></li>' for g in grupy)
+        tresc = f'''<div class="strona panel">
 <div class="naglowek-strony"><h1>Przedmioty</h1><p class="mute">{E(sem["nazwa"])}</p></div>
 <p class="pasek-info"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/></svg><span>Postęp zapisuje się tylko w tej przeglądarce. <a href="ustawienia.html#przenies-postep">Jak przenieść go na telefon</a></span></p>
-<ul class="lista">{"".join(lista)}</ul>
-{'<p class="maly" style="margin-top:16px"><a href="archiwum.html">Poprzednie semestry</a></p>' if len(self.P['semestry']) > 1 else ''}
-</div><div class="boczne">
+<a class="wroc ukryte" id="kontynuuj" href="#"></a>
+<div class="kafle">{duzy}<ul class="kafle-male">{"".join(male)}</ul></div>
+{terminy}
+<div class="dodatki">
 <div class="karta ukryte" data-karta-instalacji><h2>Aplikacja na telefon</h2><div data-instalacja></div><div class="wiersz"><button type="button" class="btn drugi maly-btn" data-nie-teraz>Nie teraz</button></div></div>
-<div class="karta ukryte" id="kontynuuj"></div>
-<div class="karta"><h2>Jak się uczyć</h2><p>Cztery zasady, dzięki którym te lekcje działają. Dwie minuty czytania.</p><a class="btn drugi" href="jak-sie-uczyc.html">Przeczytaj</a></div>
-{f'<div class="karta"><h2>Terminy</h2>{term}</div>' if term else ''}
-<div class="karta"><h2>Moje oznaczone</h2><p id="oznaczone-licznik" class="mute">Nic jeszcze nie oznaczono.</p><a class="btn drugi" href="oznaczone.html">Otwórz</a></div>
-<div class="karta"><h2>Co nowego</h2>{zmiany_html}</div>
-</div></div></div>'''
+<a class="dodatek" href="oznaczone.html"><b>Moje oznaczone</b><span id="oznaczone-licznik" class="mute">nic jeszcze</span></a>
+<div class="dodatek"><b><a href="nowosci.html">Co nowego</a></b>{f'<ul class="nowosci-krotko">{nowosci}</ul>' if grupy else '<span class="mute">pierwsze lekcje w przygotowaniu</span>'}</div>
+<a class="dodatek" href="jak-sie-uczyc.html"><b>Jak się uczyć</b><span class="mute">4 zasady, 2 minuty</span></a>
+</div>
+{'<p class="maly" style="margin-top:16px"><a href="archiwum.html">Poprzednie semestry</a></p>' if len(self.P['semestry']) > 1 else ''}
+</div>'''
         self.strona('index.html', self.S['nazwa'], tresc, 'start', 'start', dane={'indeks': self.indeks()})
 
     def strona_jak(self):
