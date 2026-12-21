@@ -22,6 +22,12 @@ Kopia robocza współdzielona przez wątki projektu: `/mnt/project-files/psychol
 - Terminy kolokwiów/egzaminów: pole `terminy` przedmiotu, daty `RRRR-MM-DD`.
 - Nowy semestr: dodaj wpis w `semestry` z `"aktualny": true` i zdejmij `aktualny` ze starego. Przedmioty starego semestru znikną ze strony głównej i będą w „Poprzednie semestry”; adresy lekcji i postęp zostają.
 
+## Uwaga na konfigurację
+
+`tresci/strona.json` i `tresci/przedmioty.json` też żyją w folderze projektu. Zmieniasz je – zapisz zmianę i w repo, i w `/mnt/project-files/psychologia-panel/tresci/`, bo krok 3 nadpisuje repo zawartością folderu projektu.
+
+Zgłaszanie błędów: formularz Google (`strona.json` → `zglaszanie`: `formularz`, `pole_lekcja`, `pole_sekcja`).
+
 ## Czego nie robić
 
 - Nie edytuj `docs/` ręcznie – zawsze przez `build.py`.
