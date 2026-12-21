@@ -94,6 +94,7 @@ function instrukcjaInstalacji() {
       <li>Przewiń listę w dół i wybierz <b>„Do ekranu początkowego”</b>.</li>
       <li>Stuknij <b>„Dodaj”</b>. Ikona pojawi się na ekranie początkowym.</li>
     </ol></div><p class="maly">Jeśli strona jest otwarta w Messengerze albo na Instagramie, najpierw wybierz „Otwórz w przeglądarce”.</p>`;
+  if (ANDROID && FIREFOX) return `<p>Firefox nie ma przycisku instalacji aplikacji. Najprościej otworzyć tę stronę w <b>Chrome</b> i tam stuknąć przycisk „Aplikacja” na górze.</p><p class="maly">W Firefoksie można też wybrać z menu ⋮ „Dodaj do ekranu głównego”, ale wtedy strona może działać jak zwykła zakładka, a nie jak osobna aplikacja.</p>`;
   if (ANDROID) return `<p>Jeśli nie widać przycisku instalacji, zrób to z menu przeglądarki:</p>
     <div class="instr"><ol>
       <li>Otwórz tę stronę w <b>Chrome</b>.</li>
