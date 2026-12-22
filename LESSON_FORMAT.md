@@ -72,6 +72,8 @@ Generator w Pythonie jest w porządku (tak jak w `lekcje/src-konw/`), ale efekte
 | `pojecia` | tak | Słowniczek lekcji. Klucz = identyfikator (małe litery, bez polskich znaków, myślniki). Z tego budują się dymki w tekście i strona „Pojęcia” przedmiotu. Jedno pojęcie definiuj w jednej lekcji przedmiotu; inne lekcje mogą go używać. |
 | `czas` | nie | Szacowany czas w minutach. Domyślnie liczony z liczby słów i pytań. |
 
+Rysunek lekcji (na okładce, kaflu i przy pojęciach) nie jest częścią pliku. Dodaje go wątek strony w `SYMBOLE_LEKCJI` w `narzedzia/build.py`. Przy nowej lekcji spoza planu wystarczy podać slug i jeden pomysł na prosty znak z teorii.
+
 ## 3. Sekcje
 
 - Każda sekcja: `<section id="…" data-tytul="…">`. **Jedna sekcja = jedna myśl.** Typowo 5–9 sekcji na lekcję.
@@ -122,8 +124,8 @@ Zasada dydaktyczna: **najpierw przykład z życia, potem pojęcie.**
   </div>
 </div>
 ```
-- `id` zaczyna się od `q-`, unikalne w lekcji, **niezmienne** (zapisana ocena „Dobrze/Częściowo/Jeszcze nie”).
-- Strona dodaje: pole na odpowiedź, „Sprawdzam”, „Pomiń” z pytaniem „czy na pewno?” i samoocenę.
+- `id` zaczyna się od `q-`, unikalne w lekcji, **niezmienne** (zapisana ocena „Wiem/Prawie/Nie wiem”).
+- Strona dodaje: pole na odpowiedź, „Sprawdź”, „Pomiń” z pytaniem „czy na pewno?” i samoocenę.
 - 1–2 pytania na sekcję, na końcu sekcji. Pytaj o zrozumienie („dlaczego”, „czym się różni”, „co by przewidział X”), nie tylko o definicję. Odpowiedź pełna, ale zwięzła.
 - Opcjonalnie `data-typ="definicja|wyjasnij|porownaj|zastosuj"` (na razie tylko informacyjnie).
 

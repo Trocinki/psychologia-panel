@@ -22,9 +22,9 @@ const daneJSON = id => { const n = document.getElementById(id); if (!n) return n
 const wczytaj = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
 const zapisz = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
 const ICO = {
-  flaga: '<svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg>',
-  lista: '<svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>',
-  skup: '<svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
+  flaga: '<svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v16l-5-4-5 4z"/></svg>',
+  ok: '<svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  pytanie: '<svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.500 9a3.500 3.500 0 1 1 5 3.200c-1 .5-1.500 1.100-1.500 2.300M12 18h.01"/></svg>',
   udostepnij: '<svg class="ikona-ios" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4M6 11H5v10h14V11h-1"/></svg>'
 };
 
@@ -48,10 +48,12 @@ function zapiszLekcje(k, ost) {
   n.l[k] = P.l[k]; if (ost) n.ost = k;
   P = n; zapiszP(); utrwal();
 }
-/* zapis oceny jednego pytania (0 jeszcze nie, 1 częściowo, 2 dobrze) */
-function zapiszOcene(k, ocena) {
+/* zapis oceny jednego pytania (0 nie wiem, 1 prawie, 2 wiem)
+   przed = ocena sprzed tej próby (null, gdy nie było): poprawienie pomyłki liczy odstęp od niej, a nie od pomyłki */
+const OCENY = ['Nie wiem', 'Prawie', 'Wiem'];
+function zapiszOcene(k, ocena, przed) {
   const n = czytajP();
-  n.q[k] = [ocena, Date.now(), nowyOdstep(n.q[k], ocena)]; P.q = n.q;
+  n.q[k] = [ocena, Date.now(), nowyOdstep(przed, ocena)]; P.q = n.q;
   zapisz('pp-postep', n); utrwal();
 }
 /* prośba do przeglądarki, żeby nie usuwała postępu przy braku miejsca (Firefox pyta o zgodę okienkiem, więc go pomijamy) */
@@ -241,12 +243,32 @@ function dniDo(data) {
   const d = new Date(data + 'T00:00:00'), dzis = new Date(); dzis.setHours(0, 0, 0, 0);
   return Math.round((d - dzis) / 864e5);
 }
+/* sekcja, od której warto czytać dalej: miejsce, w którym skończono, a jeśli jest przerobione, to następna nieprzerobiona.
+   null = lekcja nierozpoczęta albo przerobiona w całości */
+function nastepnaSekcja(idy, st) {
+  const s = (st && st.s) || {}, i = Math.max(0, idy.indexOf(st && st.o));
+  if (!idy.some(x => s[x]) && !(st && st.o)) return null;
+  return idy.slice(i).concat(idy.slice(0, i)).find(x => !s[x]) || null;
+}
+/* co dalej w przedmiocie: {url, tekst}; null = jeszcze nic nie zaczęto */
+function coDalej(p) {
+  const stan = l => P.l[p.id + '/' + l.slug], ile = l => postepLekcji(p.id, l);
+  let od = p.lekcje.findIndex(l => p.id + '/' + l.slug === P.ost);
+  if (od < 0) od = p.lekcje.findIndex(l => ile(l) > 0);
+  if (od < 0) return null;
+  const l = p.lekcje.slice(od).concat(p.lekcje.slice(0, od)).find(x => ile(x) < x.sekcje.length);
+  if (!l) return { url: p.lekcje[od].url, tekst: `Wróć do: ${p.lekcje[od].krotki}`, krotko: p.lekcje[od].krotki };
+  const idy = l.sekcje.map(x => x[0]), sek = nastepnaSekcja(idy, stan(l));
+  if (!sek) return { url: l.url, tekst: `Zacznij: ${l.krotki}`, krotko: l.krotki };
+  const krotko = `${l.krotki}, sekcja ${idy.indexOf(sek) + 1}`;
+  return { url: `${l.url}#${sek}`, tekst: `Czytaj dalej: ${krotko}`, krotko };
+}
 const zaIle = n => n < 0 ? 'minęło' : n === 0 ? 'dziś' : n === 1 ? 'jutro' : `za ${n} dni`;
 const dataPL = s => { const [r, m, d] = s.split('-'); return `${+d}.${m}.${r}`; };
 
 /* ---------- powtórki: kiedy pytanie wraca ----------
-   Prosta zasada zamiast rozbudowanego algorytmu: „Jeszcze nie” wraca jutro, „Częściowo” po 2 dniach
-   (albo po połowie poprzedniego odstępu), „Dobrze” po 3 dniach, a potem po coraz dłuższej przerwie (x2,2, najwyżej 60 dni).
+   Prosta zasada zamiast rozbudowanego algorytmu: „Nie wiem” wraca jutro, „Prawie” po 2 dniach
+   (albo po połowie poprzedniego odstępu), „Wiem” po 3 dniach, a potem po coraz dłuższej przerwie (x2,2, najwyżej 60 dni).
    Przed kolokwium odstęp nie może być dłuższy niż połowa czasu, który do niego został.
    Po ostatnim terminie przedmiotu jego pytania przestają wracać. */
 const TERMINY = daneJSON('terminy-dane') || {}; // {przedmiot: [daty]} – tylko przedmioty z bieżącego semestru
@@ -277,6 +299,12 @@ function kiedyWraca(k) {
   const od = dzien(r[1]);
   return od + Math.min(odstepZapisany(r), Math.max(1, Math.ceil((t - od) / 2)));
 }
+/* za ile dni wróci pytanie po danej ocenie; null = już nie wróci */
+function wrociZa(k, ocena, przed) {
+  const t = terminPrzedmiotu(k.split('/')[0]); if (t === null) return null;
+  const zostalo = t - dzien(Date.now()), n = Math.min(nowyOdstep(przed, ocena), Math.max(1, Math.ceil(zostalo / 2)));
+  return n > zostalo ? null : n;
+}
 const stanDnia = () => { const s = wczytaj('pp-powtorka', {}); return s.d === dzisiaj() ? s : { d: dzisiaj(), n: 0, wiecej: 0 }; };
 /* istnieje(klucz): czy pytanie jest na stronie */
 function planPowtorki(istnieje) {
@@ -289,6 +317,7 @@ function planPowtorki(istnieje) {
 const pytan = n => `${n} ${n === 1 ? 'pytanie' : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14)) ? 'pytania' : 'pytań'}`;
 const minut = n => `ok. ${Math.max(1, Math.round(n * 0.75))} min`;
 const kiedySlownie = n => n <= 1 ? 'jutro' : `za ${n} dni`;
+const opisPowtorki = s => s.ile ? `${pytan(s.ile)}, ${minut(s.ile)}` : s.zrobione ? 'zrobiona na dziś' : s.zaDni ? `następna ${kiedySlownie(s.zaDni)}` : s.poTerminach ? 'przedmioty są już po terminach' : 'ruszy po pierwszych pytaniach z lekcji';
 function istniejePytanie() {
   const PYT = daneJSON('pytania-id') || {}, z = new Set(Object.entries(PYT).flatMap(([l, q]) => q.map(x => l + '#' + x)));
   return k => z.has(k);
@@ -308,18 +337,13 @@ function stronaGlowna() {
   const duzy = $('[data-wyrozniony]');
   const k = $('#kontynuuj');
   if (P.ost) {
-    const z = lekcjaZIndeksu(P.ost);
-    if (z) {
-      const st = P.l[P.ost] || {};
-      const idx = z.l.sekcje.findIndex(s => s[0] === st.o);
-      const sek = idx >= 0 ? z.l.sekcje[idx] : null;
-      const href = `${ROOT}${z.l.url}${sek ? '#' + sek[0] : ''}`;
-      const opis = `${z.l.krotki}${sek ? `, sekcja ${idx + 1}` : ''}`;
+    const z = lekcjaZIndeksu(P.ost), dalej = z && coDalej(z.p);
+    if (dalej) {
       const btn = duzy && duzy.dataset.przedmiot === z.p.id && duzy.querySelector('[data-czytaj]');
-      if (btn) { btn.href = href; btn.textContent = `Czytaj dalej: ${opis}`; }
+      if (btn) { btn.href = ROOT + dalej.url; btn.textContent = dalej.tekst; }
       else if (k) {
-        k.href = href;
-        k.innerHTML = `<span class="tekst"><span class="mute">Wróć do:</span> <b>${esc(opis)}</b></span><span class="strz" aria-hidden="true">›</span>`;
+        k.href = ROOT + dalej.url;
+        k.innerHTML = `<span class="tekst"><span class="mute">Wróć do:</span> <b>${esc(dalej.krotko)}</b></span><span class="strz" aria-hidden="true">›</span>`;
         k.classList.remove('ukryte');
       }
     }
@@ -329,7 +353,7 @@ function stronaGlowna() {
     skr.classList.toggle('ukryte', !pow.ile);
     skr.innerHTML = `<span class="tekst"><b>Powtórka na dziś</b> <span class="mute">${pytan(pow.ile)}</span></span><span class="strz" aria-hidden="true">›</span>`;
   }
-  if (karta) karta.textContent = pow.ile ? `${pytan(pow.ile)}, ${minut(pow.ile)}` : pow.zrobione ? 'zrobiona na dziś' : pow.zaDni ? `następna ${kiedySlownie(pow.zaDni)}` : pow.poTerminach ? 'przedmioty są już po terminach' : 'ruszy po pierwszych pytaniach z lekcji';
+  if (karta) karta.textContent = opisPowtorki(pow);
   $$('.terminy-lista [data-termin]').forEach(n => { if (dniDo(n.dataset.termin) < 0) n.remove(); });
   const tp = $('.terminy-panel'); if (tp && !$('.terminy-lista li', tp)) tp.remove();
   terminy();
@@ -363,13 +387,15 @@ function stronaPrzedmiotu() {
   $$('[data-lekcja]').forEach(n => {
     const l = p.lekcje.find(x => x.slug === n.dataset.lekcja);
     if (!l) return;
-    const z = postepLekcji(pid, l);
-    const i = n.querySelector('.pasek i'); if (i) i.style.width = (100 * z / l.sekcje.length) + '%';
-    const o = n.querySelector('[data-proc]');
-    if (o) o.textContent = z === 0 ? '' : z >= l.sekcje.length ? ' · przerobiona' : ` · ${z} z ${l.sekcje.length} sekcji`;
+    const st = P.l[pid + '/' + l.slug], z = postepLekcji(pid, l), ile = l.sekcje.length;
+    $$('.odc i', n).forEach((x, i) => x.classList.toggle('z', !!(st && st.s && l.sekcje[i] && st.s[l.sekcje[i][0]])));
+    n.querySelector('[data-stan]').textContent = z === 0 ? 'do przeczytania' : z >= ile ? 'przerobiona' : `${z} z ${ile} sekcji`;
   });
-  $$('.terminy [data-termin]').forEach(n => { if (dniDo(n.dataset.termin) < 0) n.remove(); });
-  const kt = $('[data-karta-terminow]'); if (kt && !$('.terminy li', kt)) kt.remove();
+  const cz = $('[data-czytaj]'), dalej = coDalej(p);
+  if (cz && dalej) { cz.href = ROOT + dalej.url; cz.textContent = dalej.tekst; }
+  const nz = $('#nz-powtorka');
+  if (nz) { const pow = planPowtorki(istniejePytanie()); nz.classList.toggle('gl', pow.ile > 0); nz.querySelector('[data-ile]').textContent = opisPowtorki(pow); }
+  $$('.term[data-termin]').forEach(n => { if (dniDo(n.dataset.termin) < 0) n.remove(); });
   terminy();
 }
 
@@ -400,7 +426,7 @@ function stronaLekcji() {
   sekcje.forEach(s => {
     const glowa = s.querySelector('.sek-glowa');
     if (glowa) {
-      const b = el(`<button type="button" class="oznacz" aria-pressed="false" title="Oznacz sekcję, żeby do niej wrócić">${ICO.flaga}<span>Oznacz</span></button>`);
+      const b = el(`<button type="button" class="oznacz" aria-pressed="false" aria-label="Oznacz sekcję" title="Oznacz sekcję, żeby do niej wrócić">${ICO.flaga}</button>`);
       b.addEventListener('click', () => {
         if (L.z[s.id]) delete L.z[s.id]; else L.z[s.id] = Date.now();
         zapiszL(); odswiez();
@@ -408,7 +434,7 @@ function stronaLekcji() {
       });
       glowa.append(b);
     }
-    const st = el(`<div class="sek-stopka"><button type="button" class="przerobiona" aria-pressed="false"></button><button type="button" class="zglos">Zgłoś błąd w tej sekcji</button></div>`);
+    const st = el(`<div class="sek-stopka"><button type="button" class="btn drugi maly-btn przerobiona" aria-pressed="false"></button><button type="button" class="zglos">Zgłoś błąd</button></div>`);
     st.querySelector('.zglos').addEventListener('click', () => zglos(s));
     st.querySelector('.przerobiona').addEventListener('click', () => przelacz(s.id));
     s.append(st);
@@ -422,7 +448,8 @@ function stronaLekcji() {
     $$('.przerobiona').forEach(b => {
       const id = b.closest('section').id, z = !!L.s[id];
       b.setAttribute('aria-pressed', z);
-      b.textContent = z ? '✓ Przerobiona (kliknij, żeby cofnąć)' : 'Oznacz jako przerobioną';
+      b.innerHTML = z ? ICO.ok + 'Przerobiona' : 'Oznacz jako przerobioną';
+      b.title = z ? 'Kliknij, żeby cofnąć' : '';
     });
     $$('.spis li[data-sek]').forEach(li => {
       const id = li.dataset.sek;
@@ -435,10 +462,16 @@ function stronaLekcji() {
     sekcje.forEach(s => {
       const b = s.querySelector('.oznacz'); if (!b) return;
       b.setAttribute('aria-pressed', !!L.z[s.id]);
-      b.querySelector('span').textContent = L.z[s.id] ? 'Oznaczona' : 'Oznacz';
     });
-    $$('[data-spis-licznik]').forEach(n => n.textContent = `${zrob}/${sekcje.length}`);
-    $$('[data-postep-tekst]').forEach(n => n.textContent = zrob === sekcje.length ? 'Lekcja przerobiona' : `Przerobione sekcje: ${zrob} z ${sekcje.length}`);
+    $$('.okl .odc i').forEach(i => i.classList.toggle('z', !!L.s[i.dataset.sek]));
+    $$('[data-spis-licznik],[data-postep-tekst]').forEach(n => n.textContent = `${zrob} z ${sekcje.length} sekcji`);
+    const dalej = $('#czytaj-dalej');
+    if (dalej) {
+      const idy = sekcje.map(s => s.id), sciaga = zrob === sekcje.length && sekcje.find(s => s.classList.contains('sciaga'));
+      const cel = sciaga || document.getElementById(nastepnaSekcja(idy, L));
+      dalej.classList.toggle('ukryte', !cel);
+      if (cel) { dalej.href = '#' + cel.id; dalej.textContent = sciaga ? 'Przejdź do ściągi' : `Czytaj dalej: ${tytulSek(cel)}`; }
+    }
   }
 
   /* sekcja przerobiona = przewinięta do końca ORAZ widoczna na ekranie wystarczająco długo
@@ -490,7 +523,6 @@ function stronaLekcji() {
       const r = akt.getBoundingClientRect(), rs = spisEl.getBoundingClientRect();
       if (r.top < rs.top + 40 || r.bottom > rs.bottom - 40) spisEl.scrollTop += r.top - rs.top - rs.height / 3;
     }
-    $$('[data-spis-nr]').forEach(n => n.textContent = `${sekcje.indexOf(teraz) + 1}/${sekcje.length}`);
     if (scrollY > 200) {
       L.o = teraz.id; L.t = Date.now();
       clearTimeout(zapisT); zapisT = setTimeout(zapiszMiejsce, 600);
@@ -501,18 +533,6 @@ function stronaLekcji() {
   document.addEventListener('visibilitychange', () => { if (document.hidden) zapiszMiejsce(); });
   addEventListener('scroll', () => { if (!czeka) { czeka = true; requestAnimationFrame(sledz); } }, { passive: true });
 
-  /* baner „wróć tam, gdzie skończono” */
-  const wz = $('#wznow');
-  if (wz && L.o && L.o !== (sekcje[0] && sekcje[0].id) && !location.hash) {
-    const s = document.getElementById(L.o);
-    if (s) {
-      wz.innerHTML = `<span>Ostatnio skończono na sekcji <b>„${esc(tytulSek(s))}”</b>.</span><a class="btn maly-btn" href="#${esc(s.id)}">Przejdź tam</a><button type="button" class="btn drugi maly-btn">Zacznij od początku</button>`;
-      wz.querySelector('button').onclick = () => wz.remove();
-      wz.querySelector('a').addEventListener('click', () => wz.remove());
-      wz.classList.remove('ukryte');
-    }
-  }
-
   /* spis treści na telefonie */
   const sm = $('#spis-mobil');
   if (sm) {
@@ -521,6 +541,7 @@ function stronaLekcji() {
     sm.addEventListener('click', () => {
       dlg.querySelectorAll('.spis').forEach(n => n.remove());
       const kop = spis.cloneNode(true);
+      kop.querySelector('.spis-narzedzia')?.remove();
       kop.querySelectorAll('a').forEach(a => a.addEventListener('click', () => dlg.close()));
       dlg.append(kop);
       if (!dlg.querySelector('.zamknij')) dlg.append(el('<div class="wiersz"><button class="btn drugi zamknij" type="button">Zamknij</button></div>'));
@@ -532,7 +553,7 @@ function stronaLekcji() {
 
   /* tryb skupienia */
   const wlSkup = on => { H.classList.toggle('skupienie', on); try { sessionStorage.setItem('pp-skupienie', on ? '1' : ''); } catch (e) {} };
-  $('#skupienie')?.addEventListener('click', () => { wlSkup(true); toast('Tryb skupienia. Wyjście: klawisz Esc albo przycisk w rogu.', null, null, 3500); });
+  $$('[data-skupienie]').forEach(b => b.addEventListener('click', () => { wlSkup(true); toast('Tryb skupienia. Wyjście: klawisz Esc albo przycisk w rogu.', null, null, 3500); }));
   $('#wyjdz-skupienie')?.addEventListener('click', () => wlSkup(false));
   addEventListener('keydown', e => { if (e.key === 'Escape' && H.classList.contains('skupienie') && !$('dialog[open]')) wlSkup(false); });
   try { if (sessionStorage.getItem('pp-skupienie')) wlSkup(true); } catch (e) {}
@@ -580,7 +601,6 @@ function stronaLekcji() {
 
   /* pytania */
   const ODP = wczytaj('pp-odpowiedzi', {});
-  const NAZWY = ['Jeszcze nie', 'Częściowo', 'Dobrze'];
   $$('.tresc .pytanie').forEach(q => przygotujPytanie(q, K + '#' + q.id, ODP, () => rysujPowtorke()));
   function rysujPowtorke() {
     const box = $('#do-powtorki'); if (!box) return;
@@ -590,7 +610,7 @@ function stronaLekcji() {
     box.querySelector('[data-wraca]')?.classList.toggle('ukryte', terminPrzedmiotu(K.split('/')[0]) === null);
     box.querySelector('ul').innerHTML = lista.map(q => {
       const r = P.q[K + '#' + q.id];
-      return `<li><a href="#${esc(q.id)}">${esc(q.querySelector('.pyt').textContent.trim())}</a> <span class="maly">(${NAZWY[r[0]]})</span></li>`;
+      return `<li><a href="#${esc(q.id)}">${esc(q.querySelector('.pyt').textContent.trim())}</a> <span class="maly">(${OCENY[r[0]]})</span></li>`;
     }).join('');
   }
   rysujPowtorke();
@@ -601,17 +621,19 @@ function stronaLekcji() {
   poZmianie = () => { wezL(); odswiez(); rysujPowtorke(); };
 }
 
-/* pytanie: pole odpowiedzi, Sprawdzam, Pomiń z potwierdzeniem, samoocena
-   ODP = zapisane odpowiedzi; null w trybie „Sprawdź się”, gdzie wpisany tekst nie jest zapisywany */
-function przygotujPytanie(q, klucz, ODP, poOcenie) {
+/* pytanie: pole odpowiedzi, Sprawdź, Pomiń z potwierdzeniem, samoocena
+   ODP = zapisane odpowiedzi; null w trybie „Sprawdź się”, gdzie wpisany tekst nie jest zapisywany
+   miejsce = element na samoocenę poza kartą; wtedy na przyciskach widać też, kiedy pytanie wróci */
+function przygotujPytanie(q, klucz, ODP, poOcenie, miejsce) {
   const odp = q.querySelector('.odpowiedz');
   if (!odp) return;
   const pyt = document.createElement('div'); pyt.className = 'pyt';
   [...q.childNodes].filter(n => n !== odp).forEach(n => pyt.append(n));
   const id = 'o-' + q.id;
   q.innerHTML = '';
-  q.append(el('<p class="lbl">Spróbuj odpowiedzieć, zanim zajrzysz</p>'), pyt);
-  const pole = el(`<div class="pole"><label for="${id}">Twoja odpowiedź (możesz ją też tylko pomyśleć)</label><textarea id="${id}"></textarea></div>`);
+  if (!miejsce) q.append(el(`<p class="etk">${ICO.pytanie}Spróbuj z pamięci</p>`));
+  q.append(pyt);
+  const pole = el(`<div class="pole"><label for="${id}">${ODP ? 'Twoja odpowiedź, jeśli chcesz ją zapisać' : 'Twoja odpowiedź (możesz ją też tylko pomyśleć)'}</label><textarea id="${id}"></textarea></div>`);
   const ster = el('<div class="ster"></div>');
   q.append(pole, ster, odp);
   const ta = pole.querySelector('textarea');
@@ -623,28 +645,37 @@ function przygotujPytanie(q, klucz, ODP, poOcenie) {
       zapisz('pp-odpowiedzi', o);
     });
   }
-  const NAZWY = ['Jeszcze nie', 'Częściowo', 'Dobrze'];
-  const wraca = () => { const d = q.dataset.powtorka === 'nie' ? null : kiedyWraca(klucz); return d === null ? '' : ` Pytanie wróci w „Powtórce na dziś” ${kiedySlownie(d - dzien(Date.now()))}.`; };
-  const stan = s => {
-    const r = P.q[klucz];
-    q.classList.toggle('pokazane', s === 'pokaz' || s === 'ocenione');
-    if (s === 'pytaj') ster.innerHTML = `<div class="wiersz"><button class="btn" type="button" data-a="pokaz">Sprawdzam</button><button class="btn drugi" type="button" data-a="pomin">Pomiń</button>${r ? `<span class="maly">Ostatnio: ${NAZWY[r[0]]}</span>` : ''}</div>`;
-    if (s === 'pomin') ster.innerHTML = `<div class="ostrzezenie"><p>Na pewno? Nawet nieudana próba sprawia, że poprawną odpowiedź lepiej się potem pamięta.</p><div class="wiersz"><button class="btn" type="button" data-a="pytaj">Spróbuję</button><button class="btn drugi" type="button" data-a="pokaz">Tak, pokaż</button></div></div>`;
-    if (s === 'pokaz') ster.innerHTML = '';
-    if (s === 'pokaz' || s === 'ocenione') {
-      const oc = s === 'ocenione' ? `<p>Zapisano: ${NAZWY[r[0]]}.${wraca()}</p><div class="wiersz" style="margin-top:4px"><button class="btn drugi maly-btn" type="button" data-a="pytaj">Spróbuj jeszcze raz</button></div>`
-        : `<p>Jak poszło?</p><div class="wiersz" style="margin-top:4px">${[2, 1, 0].map(o => `<button class="btn drugi maly-btn" type="button" data-o="${o}">${NAZWY[o]}</button>`).join('')}</div>`;
-      let box = odp.querySelector('.ocena');
-      if (!box) { box = el('<div class="ocena"></div>'); odp.append(box); }
-      box.innerHTML = oc;
-    }
-    if (s === 'pytaj') { const box = odp.querySelector('.ocena'); if (box) box.remove(); }
+  const gdzie = miejsce || odp;
+  let przed = null; // ocena sprzed tej próby
+  const ocena = wybrana => {
+    let box = gdzie.querySelector('.ocena');
+    if (!box) { box = el(`<div class="ocena"><p>Jak poszło?</p><div class="oceny" role="group" aria-label="Jak poszło?">${OCENY.map((n, o) => {
+      const za = miejsce && wrociZa(klucz, o, przed);
+      return `<button type="button" data-o="${o}" aria-pressed="false">${za ? `<b>${n}</b><span>wróci ${kiedySlownie(za)}</span>` : n}</button>`;
+    }).join('')}</div></div>`); gdzie.append(box); }
+    if (wybrana == null) return;
+    box.querySelectorAll('[data-o]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.o === wybrana));
+    const d = q.dataset.powtorka === 'nie' ? null : wrociZa(klucz, wybrana, przed);
+    box.querySelector('.po-ocenie')?.remove();
+    box.append(el(`<p class="po-ocenie" role="status">Zapisano.${d === null ? '' : ` Pytanie wróci w „Powtórce na dziś” ${kiedySlownie(d)}.`} <button type="button" class="link" data-a="pytaj">Spróbuj jeszcze raz</button></p>`));
   };
-  q.addEventListener('click', e => {
+  const stan = s => {
+    q.classList.toggle('pokazane', s === 'pokaz');
+    if (s === 'pytaj') {
+      const r = P.q[klucz];
+      ster.innerHTML = `<div class="wiersz"><button class="btn" type="button" data-a="pokaz">Sprawdź</button><button class="btn drugi" type="button" data-a="pomin">Pomiń</button>${r ? `<span class="maly">Ostatnio: ${OCENY[r[0]]}</span>` : ''}</div>`;
+      gdzie.querySelector('.ocena')?.remove();
+    }
+    if (s === 'pomin') ster.innerHTML = `<div class="ostrzezenie"><p>Na pewno? Nawet nieudana próba sprawia, że poprawną odpowiedź lepiej się potem pamięta.</p><div class="wiersz"><button class="btn" type="button" data-a="pytaj">Spróbuję</button><button class="btn drugi" type="button" data-a="pokaz">Tak, pokaż</button></div></div>`;
+    if (s === 'pokaz') { ster.innerHTML = ''; przed = P.q[klucz] || null; pole.classList.toggle('puste', !ta.value.trim()); ocena(); }
+  };
+  const klik = e => {
     const a = e.target.closest('[data-a]'), o = e.target.closest('[data-o]');
-    if (a) { stan(a.dataset.a); if (a.dataset.a === 'pokaz') odp.querySelector('.ocena button')?.focus({ preventScroll: true }); }
-    if (o) { zapiszOcene(klucz, +o.dataset.o); stan('ocenione'); poOcenie && poOcenie(+o.dataset.o); }
-  });
+    if (a) { stan(a.dataset.a); (a.dataset.a === 'pokaz' ? gdzie.querySelector('.ocena button') : a.dataset.a === 'pytaj' ? ta : ster.querySelector('button'))?.focus({ preventScroll: true }); }
+    if (o) { zapiszOcene(klucz, +o.dataset.o, przed); if (!miejsce) ocena(+o.dataset.o); poOcenie && poOcenie(+o.dataset.o); }
+  };
+  q.addEventListener('click', klik);
+  if (miejsce) miejsce.addEventListener('click', klik);
   stan('pytaj');
 }
 
@@ -746,11 +777,13 @@ function eksploratory() {
 function stronaPojec() {
   const s = $('#szukaj'); if (!s) return;
   const norm = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ł/g, 'l');
-  const poz = $$('.slownik>div');
+  const poz = $$('#slownik dl>div'), grupy = $$('#slownik .lit'), litery = $('.abc');
   s.addEventListener('input', () => {
     const q = norm(s.value.trim());
     let n = 0;
     poz.forEach(d => { const ok = !q || norm(d.textContent).includes(q); d.classList.toggle('ukryte', !ok); if (ok) n++; });
+    grupy.forEach(g => g.classList.toggle('ukryte', !g.querySelector('dl>div:not(.ukryte)')));
+    litery?.classList.toggle('ukryte', !!q);
     $('#szukaj-wynik').textContent = q ? `Znaleziono: ${n}` : '';
   });
 }
@@ -766,15 +799,14 @@ function stronaSprawdz() {
   let bezPodstawy = false;
   const maPodstawe = D.pytania.some(q => q.podstawa);
   const ust = $('#quiz-ustawienia');
-  const NAZWY = ['Jeszcze nie', 'Częściowo', 'Dobrze'];
   function lista() {
     return D.pytania.filter(q => (!wybranaLekcja || q.lekcja === wybranaLekcja) && (!tylkoPowt || ((P.q[q.klucz] || [2])[0] < 2)) && (!bezPodstawy || !q.podstawa));
   }
   function rysujUst() {
-    ust.innerHTML = `<p class="maly" style="margin-bottom:6px">Z której lekcji?</p>
-      <div class="wiersz" style="margin-top:0"><button type="button" class="chip" data-l="" aria-pressed="${!wybranaLekcja}">Wszystkie</button>${D.lekcje.map(l => `<button type="button" class="chip" data-l="${esc(l.slug)}" aria-pressed="${wybranaLekcja === l.slug}">${esc(l.krotki)}</button>`).join('')}</div>
-      <label class="przelacznik" style="margin-top:16px"><input type="checkbox" id="tylko-powt"${tylkoPowt ? ' checked' : ''}><span>Tylko pytania, które sprawiły trudność (ocenione „Częściowo” albo „Jeszcze nie”)</span></label>${maPodstawe ? `<label class="przelacznik" style="margin-top:12px"><input type="checkbox" id="bez-podstawy"${bezPodstawy ? ' checked' : ''}><span>Tylko wymagania z listy zagadnień (bez pytań z podstawy)</span></label>` : ''}
-      <div class="wiersz" style="margin-top:18px"><button type="button" class="btn" id="start-quiz">Zacznij (${pytan(lista().length)})</button></div>`;
+    ust.innerHTML = `<p class="maly">Z której lekcji?</p>
+      <div class="wiersz"><button type="button" class="chip" data-l="" aria-pressed="${!wybranaLekcja}">Wszystkie</button>${D.lekcje.map(l => `<button type="button" class="chip" data-l="${esc(l.slug)}" aria-pressed="${wybranaLekcja === l.slug}">${esc(l.krotki)}</button>`).join('')}</div>
+      <label class="przelacznik" style="margin-top:16px"><input type="checkbox" id="tylko-powt"${tylkoPowt ? ' checked' : ''}><span>Tylko pytania, które sprawiły trudność (ocenione „Prawie” albo „Nie wiem”)</span></label>${maPodstawe ? `<label class="przelacznik" style="margin-top:12px"><input type="checkbox" id="bez-podstawy"${bezPodstawy ? ' checked' : ''}><span>Tylko wymagania z listy zagadnień (bez pytań z podstawy)</span></label>` : ''}
+      <div class="wiersz" style="margin-top:18px"><button type="button" class="btn drugi" id="start-quiz">Zacznij (${pytan(lista().length)})</button></div>`;
     ust.querySelector('#start-quiz').disabled = !lista().length;
   }
   ust.addEventListener('click', e => {
@@ -786,38 +818,42 @@ function stronaSprawdz() {
     if (e.target.id === 'bez-podstawy') { bezPodstawy = e.target.checked; rysujUst(); }
   });
   rysujUst();
+  const ileP = $('#ile-powtorka'), pow = planPowtorki(istniejePytanie());
+  if (ileP) ileP.innerHTML = pow.ile ? `<b>${pow.ile}</b> ${pytan(pow.ile).replace(/^\d+ /, '')}, ${minut(pow.ile)}` : `<span class="mute">${opisPowtorki(pow)}</span>`;
   function start() {
-    ust.classList.add('ukryte');
+    const pol = $('.pol'); pol.classList.add('ukryte');
     odpytuj(box, potasuj(lista().slice()), null, (wyniki, ile) => {
-      box.innerHTML = `<div class="qz"><h2 style="margin-bottom:10px">Podsumowanie</h2>
+      box.innerHTML = `<div class="karta panel-d" style="margin-top:16px"><h2>Podsumowanie</h2>
         <p>Odpowiedziano na ${wyniki.length} z ${ile} pytań.</p>${wynikiHTML(wyniki)}
         <div class="wiersz"><button class="btn" type="button" id="znowu">Jeszcze raz</button><a class="btn drugi" href="${ROOT}${D.przedmiotUrl}">Wróć do przedmiotu</a></div></div>`;
-      box.querySelector('#znowu').onclick = () => { box.innerHTML = ''; ust.classList.remove('ukryte'); rysujUst(); };
+      box.querySelector('#znowu').onclick = () => { box.innerHTML = ''; pol.classList.remove('ukryte'); rysujUst(); };
     });
   }
 }
 const potasuj = t => { for (let j = t.length - 1; j > 0; j--) { const k = Math.floor(Math.random() * (j + 1)); [t[j], t[k]] = [t[k], t[j]]; } return t; };
-const wynikiHTML = w => `<div class="qz-wynik">${[['Dobrze', 2], ['Częściowo', 1], ['Jeszcze nie', 0]].map(([n, o]) => `<span>${n}: ${w.filter(x => x === o).length}</span>`).join('')}</div>`;
+const wynikiHTML = w => `<div class="qz-wynik">${[2, 1, 0].map(o => `<span>${OCENY[o]}: <b>${w.filter(x => x === o).length}</b></span>`).join('')}</div>`;
 /* pytania jedno po drugim: wspólne dla „Sprawdź się” i „Powtórki na dziś” */
-function odpytuj(box, kolejka, poOcenie, koniec) {
+const WYGLAD = daneJSON('wyglad') || { kolory: {}, symbole: {} };
+const kolorPrzedmiotu = klucz => 'kol-' + (WYGLAD.kolory[klucz.split('/')[0]] || 'piasek');
+function odpytuj(box, kolejka, poOcenie, naKoniec) {
   let i = 0; const wyniki = [];
+  const koniec = () => { H.classList.remove('odpytuje'); scrollTo({ top: 0, behavior: 'instant' }); naKoniec(wyniki, kolejka.length); };
   function pokaz() {
-    if (i >= kolejka.length) return koniec(wyniki, kolejka.length);
+    if (i >= kolejka.length) return koniec();
     const q = kolejka[i];
-    box.innerHTML = `<div class="qz"><p class="skad">Pytanie ${i + 1} z ${kolejka.length} · ${esc(q.krotki)}${q.podstawa ? ' <span class="plakietka-zakres">podstawa, poza wymaganiami</span>' : ''}</p>
-      <div class="pytanie" id="${esc(q.id)}" style="margin:0;padding:0;background:none">${q.pyt}<div class="odpowiedz">${q.odp}<p class="maly" style="margin-top:10px"><a href="${ROOT}${q.url}#${esc(q.id)}">To pytanie w lekcji</a></p></div></div>
-      <div class="wiersz" style="margin-top:16px"><button type="button" class="btn drugi maly-btn" id="zakoncz">Zakończ</button></div></div>`;
-    const qq = box.querySelector('.pytanie');
-    przygotujPytanie(qq, q.klucz, null, o => {
+    box.innerHTML = `<div class="sku ${kolorPrzedmiotu(q.klucz)}">
+      <div class="sku-g"><button type="button" class="wstecz" id="zakoncz">‹ Zakończ</button><div class="okl-p"><span class="odc" aria-hidden="true">${kolejka.map((x, j) => `<i${j < i ? ' class="z"' : ''}></i>`).join('')}</span><span>Pytanie ${i + 1} z ${kolejka.length}</span></div></div>
+      <div class="karta fisz" tabindex="-1"><p class="skad">${WYGLAD.symbole[q.klucz.split('#')[0]] || ''}<span>${esc(q.krotki)}</span>${q.podstawa ? '<span class="plakietka-zakres">podstawa, poza wymaganiami</span>' : ''}</p>
+        <div class="pytanie" id="${esc(q.id)}">${q.pyt}<div class="odpowiedz">${q.odp}<p class="maly" style="margin-top:12px"><a href="${ROOT}${q.url}#${esc(q.id)}">Pokaż to pytanie w lekcji</a></p></div></div></div>
+      <div class="sku-ocena"></div></div>`;
+    przygotujPytanie(box.querySelector('.pytanie'), q.klucz, null, o => {
       wyniki.push(o); poOcenie && poOcenie(o);
-      const w = qq.querySelector('.ocena .wiersz');
-      w.innerHTML = `<button class="btn maly-btn" type="button" id="nastepne">${i + 1 < kolejka.length ? 'Następne pytanie' : 'Podsumowanie'}</button>`;
-      w.querySelector('#nastepne').onclick = () => { i++; pokaz(); scrollTo({ top: 0 }); };
-      w.querySelector('#nastepne').focus();
-    });
-    qq.querySelector('.lbl').remove();
-    box.querySelector('#zakoncz').onclick = () => koniec(wyniki, kolejka.length);
+      i++; pokaz();
+      if (i < kolejka.length) { scrollTo({ top: 0, behavior: 'instant' }); box.querySelector('.fisz').focus({ preventScroll: true }); }
+    }, box.querySelector('.sku-ocena'));
+    box.querySelector('#zakoncz').onclick = koniec;
   }
+  H.classList.add('odpytuje'); scrollTo({ top: 0, behavior: 'instant' });
   pokaz();
 }
 
@@ -846,26 +882,26 @@ function stronaPowtorki() {
     Object.keys(P.q).filter(k => jest(k) && terminPrzedmiotu(k.split('/')[0]) !== null).forEach(k => { const x = l[lekcja(k)] = l[lekcja(k)] || { n: 0, d: 0, q: pytania[k] }; x.n++; if (P.q[k][0] === 2) x.d++; });
     const w = Object.values(l).filter(x => x.n >= 3 && x.d < x.n).sort((a, b) => a.d / a.n - b.d / b.n).slice(0, 5);
     tematy.classList.toggle('ukryte', !w.length);
-    tematy.querySelector('ul').innerHTML = w.map(x => `<li><a href="${ROOT}${x.q.url}">${esc(x.q.krotki)}</a><span class="mute">dobrze: ${x.d} z ${x.n}</span><span class="pasek" aria-hidden="true"><i style="width:${100 * x.d / x.n}%"></i></span></li>`).join('');
+    tematy.querySelector('ul').innerHTML = w.map(x => `<li><a href="${ROOT}${x.q.url}">${esc(x.q.krotki)}</a><span class="mute">„wiem”: ${x.d} z ${x.n}</span><span class="pasek" aria-hidden="true"><i style="width:${100 * x.d / x.n}%"></i></span></li>`).join('');
   }
   function start() {
     const s = planPowtorki(jest); if (!s.ile) return ekran();
-    wToku = true; tematy.classList.add('ukryte'); $('#powtorka-opis').classList.add('ukryte');
+    wToku = true;
     odpytuj(box, wybierz(s.czekaja, s.ile).map(k => pytania[k]), () => { const d = stanDnia(); d.n++; zapisz('pp-powtorka', d); }, w => {
       /* niewykorzystany dodatek nie zostaje jako zaległość */
       const d = stanDnia(); d.wiecej = Math.min(d.wiecej, Math.max(0, d.n - PORCJA)); zapisz('pp-powtorka', d);
-      wToku = false; $('#powtorka-opis').classList.remove('ukryte'); ekran(w);
+      wToku = false; ekran(w);
     });
   }
   function ekran(wyniki) {
     const s = planPowtorki(jest);
     let t;
-    if (s.ile) t = `<h2>${wyniki && wyniki.length ? 'Zostało jeszcze' : 'Dziś'}: ${pytan(s.ile)}</h2><p class="mute">To ${minut(s.ile)}. Możesz przerwać w dowolnej chwili, oceny zapisują się od razu.</p><button type="button" class="btn" data-start>${wyniki && wyniki.length ? 'Dokończ' : 'Zacznij'}</button>`;
+    if (s.ile) t = `<h2>${wyniki && wyniki.length ? 'Zostało jeszcze' : 'Na dziś'}</h2><p class="licz"><b>${s.ile}</b> ${pytan(s.ile).replace(/^\d+ /, '')}, ${minut(s.ile)}</p><p>Możesz przerwać w dowolnej chwili, oceny zapisują się od razu.</p><button type="button" class="btn" data-start>${wyniki && wyniki.length ? 'Dokończ' : 'Zacznij'}</button>`;
     else if (s.zrobione) t = `<h2>Na dziś wystarczy</h2>${wyniki && wyniki.length ? wynikiHTML(wyniki) : ''}<p class="mute">${s.zaDni ? `Następna porcja ${kiedySlownie(s.zaDni)}.` : ''}</p>${s.czekaja.length ? '<button type="button" class="btn drugi" data-wiecej>Chcę jeszcze 5 pytań</button>' : ''}`;
     else if (s.znane) t = `<h2>Dziś nic do powtórki</h2><p class="mute">Następne pytania wrócą ${kiedySlownie(s.zaDni)}.</p>`;
     else if (s.poTerminach) t = '<h2>Nic do powtórki</h2><p class="mute">Przedmioty, z których były pytania, są już po terminach.</p>';
     else t = `<h2>Tu pojawią się pytania z lekcji</h2><p class="mute">Odpowiedz w dowolnej lekcji na pytanie i oceń, jak poszło. Od następnego dnia zacznie wracać tutaj.</p><a class="btn" href="${ROOT}index.html">Przejdź do przedmiotów</a>`;
-    box.innerHTML = `<div class="karta powtorka-stan">${t}</div>`;
+    box.innerHTML = `<div class="karta panel-d powtorka-stan">${t}</div>`;
     const b = box.querySelector('[data-start]'); if (b) b.onclick = start;
     const w = box.querySelector('[data-wiecej]'); if (w) w.onclick = () => { const d = stanDnia(); d.wiecej = d.n - PORCJA + 5; zapisz('pp-powtorka', d); start(); };
     rysujTematy();
@@ -884,11 +920,11 @@ function stronaOznaczone() {
       p.lekcje.forEach(l => {
         const st = P.l[p.id + '/' + l.slug];
         if (!st || !st.z) return;
-        l.sekcje.forEach(([sid, st2], idx) => { if (st.z[sid]) poz.push(`<li><a class="poz" href="${ROOT}${l.url}#${esc(sid)}"><b><span class="nr">${esc(l.krotki)} · sekcja ${idx + 1}</span>${esc(st2)}</b><span class="dalej">›</span></a><div class="wiersz" style="margin:4px 0 0 8px"><button type="button" class="zglos" data-usun="${esc(p.id + '/' + l.slug)}|${esc(sid)}">Usuń oznaczenie</button></div></li>`); });
+        l.sekcje.forEach(([sid, st2], idx) => { if (st.z[sid]) poz.push(`<li>${WYGLAD.symbole[p.id + '/' + l.slug] || ''}<a href="${ROOT}${l.url}#${esc(sid)}"><span>${esc(l.krotki)} · sekcja ${idx + 1}</span><b>${esc(st2)}</b></a><button type="button" class="zglos" data-usun="${esc(p.id + '/' + l.slug)}|${esc(sid)}">Usuń oznaczenie</button></li>`); });
       });
-      if (poz.length) html += `<div class="grupa"><h2>${esc(p.nazwa)}</h2><ul class="lekcje">${poz.join('')}</ul></div>`;
+      if (poz.length) html += `<div class="grupa ${kolorPrzedmiotu(p.id)}"><h2>${esc(p.nazwa)}</h2><ul class="oznaczone">${poz.join('')}</ul></div>`;
     });
-    box.innerHTML = html || '<div class="karta"><p>Nic jeszcze nie oznaczono.</p><p class="mute">W lekcji kliknij „Oznacz” przy tytule sekcji, do której chcesz wrócić, na przykład bo jest trudna albo ważna na kolokwium. Wszystkie oznaczone sekcje zbierają się tutaj.</p></div>';
+    box.innerHTML = html || '<div class="karta"><p>Nic jeszcze nie oznaczono.</p><p class="mute">W lekcji kliknij zakładkę przy tytule sekcji, do której chcesz wrócić, na przykład bo jest trudna albo ważna na kolokwium. Wszystkie oznaczone sekcje zbierają się tutaj.</p></div>';
   };
   box.addEventListener('click', e => {
     const b = e.target.closest('[data-usun]'); if (!b) return;
@@ -917,6 +953,20 @@ function stronaUstawien() {
   rysuj(); poZmianie = rysuj;
   if (IOS) $$('[data-tylko-ios]').forEach(n => n.classList.remove('ukryte'));
 
+  /* menu działów: podświetla ten, który jest na ekranie */
+  const men = $$('.ust-menu a'), cele = men.map(a => document.getElementById(a.hash.slice(1)));
+  if (men.length) {
+    let czeka = false;
+    const zaznacz = () => {
+      czeka = false;
+      let t = 0; cele.forEach((c, i) => { if (c.getBoundingClientRect().top < innerHeight * 0.35) t = i; });
+      if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) t = men.length - 1;
+      men.forEach((a, i) => a.classList.toggle('teraz', i === t));
+    };
+    addEventListener('scroll', () => { if (!czeka) { czeka = true; requestAnimationFrame(zaznacz); } }, { passive: true });
+    zaznacz();
+  }
+
   /* przenoszenie postępu */
   const qrBox = $('#qr-box'), plikInfo = $('#plik-info');
   $('#pokaz-qr')?.addEventListener('click', async () => {
@@ -926,7 +976,7 @@ function stronaUstawien() {
     let url = adres + await spakuj(kompakt());
     if (url.length > 1200) url = adres + zakodujZwarte();
     if (url.length > 2300 || typeof qrcode !== 'function') {
-      qrBox.innerHTML = '<p class="info">Postępu jest już za dużo, żeby zmieścił się w kodzie QR. Użyj przenoszenia plikiem obok.</p>';
+      qrBox.innerHTML = '<p class="info">Postępu jest już za dużo, żeby zmieścił się w kodzie QR. Użyj przenoszenia plikiem.</p>';
     } else {
       const q = qrcode(0, 'L'); q.addData(url); q.make();
       const n = q.getModuleCount(); let d = '';

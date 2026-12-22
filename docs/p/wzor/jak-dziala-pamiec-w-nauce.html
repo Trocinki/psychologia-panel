@@ -13,8 +13,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Psychologia">
 <link rel="preload" href="../../zasoby/fonty/atkinson-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../../zasoby/fonty.css?v=9cf2639a">
-<link rel="stylesheet" href="../../zasoby/app.css?v=9cf2639a">
+<link rel="stylesheet" href="../../zasoby/fonty.css?v=404b3106">
+<link rel="stylesheet" href="../../zasoby/app.css?v=404b3106">
 <script>(function(){var h=document.documentElement,s={};try{s=JSON.parse(localStorage.getItem('pp-ustawienia'))||{}}catch(e){}
 h.setAttribute('data-motyw',s.motyw||'morela');h.setAttribute('data-rozmiar',s.rozmiar||'m');
 var t=s.tryb||'auto';if(t==='ciemny'||(t==='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches))h.setAttribute('data-ciemny','');
@@ -23,26 +23,22 @@ window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();win
 try{if(!localStorage.getItem('pp-wprowadzenie')&&location.hash.indexOf('#przenies=')!==0&&!/bot|crawl|spider|lighthouse/i.test(navigator.userAgent)){location.replace('../../jak-sie-uczyc.html?dalej='+encodeURIComponent(location.pathname+location.search+location.hash))}}catch(e){}
 })();</script>
 </head>
-<body data-strona="lekcja">
+<body data-strona="lekcja" class="kol-piasek">
 <a class="przeskocz" href="#tresc">Przejdź do treści</a>
 <header class="gora"><a class="logo" href="../../index.html">Psychologia<span>panel</span></a><button type="button" class="instaluj-gora ukryte" data-instaluj-otworz><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span>Zainstaluj aplikację</span></button><nav class="nav" aria-label="Główna nawigacja"><a href="../../index.html" aria-current="page"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h4v14H4zM10 5h4v14h-4zM16.2 6.2l3.4-.9 3.2 13.2-3.4.9z"/></svg>Przedmioty</a><a href="../../jak-sie-uczyc.html"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.1v.1h5v-.1c0-.8.4-1.6 1.1-2.1A6 6 0 0 0 12 3z"/></svg>Jak się uczyć</a><a href="../../ustawienia.html"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Ustawienia</a></nav></header>
 <main id="tresc">
 <div class="postep-lekcji" aria-hidden="true"><i></i></div>
+<div class="strona lekcja">
+<header class="okl lekcji"><a class="wstecz" href="index.html">‹ <span class="pelna">Przykładowa lekcja</span><span class="krotka">Wzór</span></a>
+<div class="okl-t"><div><p class="okl-nr">Przykładowa lekcja</p><h1>Dlaczego te lekcje wyglądają tak, a nie inaczej</h1><div class="metryka"><span>ok. 10 min</span><span>3 pytania</span><span>zaktualizowano 21 grudnia</span></div></div><svg class="sym" viewBox="0 0 64 48" aria-hidden="true"><path d="M6 4v38h54"/><path d="M8 8c4 14 7 18 12 21V8c6 12 11 15 18 17V8c7 6 13 8 22 9"/></svg></div>
+<div class="okl-d"><div class="okl-p"><span class="odc" aria-hidden="true"><i data-sek="dwie-osoby"></i><i data-sek="testowanie"></i><i data-sek="rozlozenie"></i><i data-sek="obraz-i-slowo"></i><i data-sek="porownanie"></i><i data-sek="sciaga"></i></span><span data-postep-tekst>6 sekcji</span></div><a class="btn ciemny ukryte" id="czytaj-dalej" href="#"></a></div></header>
+<div class="narzedzia"><button type="button" class="chip" id="spis-mobil"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>Spis treści</button><button type="button" class="chip" data-skupienie><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Skupienie</button><a class="chip" href="pojecia.html"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11"/></svg>Pojęcia</a></div>
 <div class="lek">
-<nav class="spis" aria-label="Spis treści lekcji"><p class="maly">Jak działa nauka · <span data-spis-nr>1/6</span></p><ol><li data-sek="dwie-osoby"><button type="button" class="st" aria-pressed="false" title="Zaznacz albo odznacz jako przerobioną"><span class="sr">Przerobiona: Dwie osoby, ten sam rozdział</span></button><a href="#dwie-osoby"><span>Dwie osoby, ten sam rozdział</span></a></li><li data-sek="testowanie"><button type="button" class="st" aria-pressed="false" title="Zaznacz albo odznacz jako przerobioną"><span class="sr">Przerobiona: Przypominanie uczy bardziej niż czytanie</span></button><a href="#testowanie"><span>Przypominanie uczy bardziej niż czytanie</span></a></li><li data-sek="rozlozenie"><button type="button" class="st" aria-pressed="false" title="Zaznacz albo odznacz jako przerobioną"><span class="sr">Przerobiona: Powtórki rozłożone w czasie</span></button><a href="#rozlozenie"><span>Powtórki rozłożone w czasie</span></a></li><li data-sek="obraz-i-slowo"><button type="button" class="st" aria-pressed="false" title="Zaznacz albo odznacz jako przerobioną"><span class="sr">Przerobiona: Obraz i słowo razem</span></button><a href="#obraz-i-slowo"><span>Obraz i słowo razem</span></a></li><li data-sek="porownanie"><button type="button" class="st" aria-pressed="false" title="Zaznacz albo odznacz jako przerobioną"><span class="sr">Przerobiona: Które techniki działają</span></button><a href="#porownanie"><span>Które techniki działają</span></a></li><li data-sek="sciaga"><button type="button" class="st" aria-pressed="false" title="Zaznacz albo odznacz jako przerobioną"><span class="sr">Przerobiona: Ściąga</span></button><a href="#sciaga"><span>Ściąga</span></a></li></ol></nav>
+<nav class="spis" aria-label="Spis treści lekcji"><p class="maly" data-spis-licznik>0 z 6 sekcji</p><ol><li data-sek="dwie-osoby"><button type="button" class="st" aria-pressed="false" title="Zaznacz albo odznacz jako przerobioną"><span class="lp" aria-hidden="true">1</span><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg><span class="sr">Przerobiona: Dwie osoby, ten sam rozdział</span></button><a href="#dwie-osoby"><span>Dwie osoby, ten sam rozdział</span></a></li><li data-sek="testowanie"><button type="button" class="st" aria-pressed="false" title="Zaznacz albo odznacz jako przerobioną"><span class="lp" aria-hidden="true">2</span><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg><span class="sr">Przerobiona: Przypominanie uczy bardziej niż czytanie</span></button><a href="#testowanie"><span>Przypominanie uczy bardziej niż czytanie</span></a></li><li data-sek="rozlozenie"><button type="button" class="st" aria-pressed="false" title="Zaznacz albo odznacz jako przerobioną"><span class="lp" aria-hidden="true">3</span><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg><span class="sr">Przerobiona: Powtórki rozłożone w czasie</span></button><a href="#rozlozenie"><span>Powtórki rozłożone w czasie</span></a></li><li data-sek="obraz-i-slowo"><button type="button" class="st" aria-pressed="false" title="Zaznacz albo odznacz jako przerobioną"><span class="lp" aria-hidden="true">4</span><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg><span class="sr">Przerobiona: Obraz i słowo razem</span></button><a href="#obraz-i-slowo"><span>Obraz i słowo razem</span></a></li><li data-sek="porownanie"><button type="button" class="st" aria-pressed="false" title="Zaznacz albo odznacz jako przerobioną"><span class="lp" aria-hidden="true">5</span><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg><span class="sr">Przerobiona: Które techniki działają</span></button><a href="#porownanie"><span>Które techniki działają</span></a></li><li data-sek="sciaga"><button type="button" class="st" aria-pressed="false" title="Zaznacz albo odznacz jako przerobioną"><span class="lp" aria-hidden="true">6</span><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg><span class="sr">Przerobiona: Ściąga</span></button><a href="#sciaga"><span>Ściąga</span></a></li></ol><div class="spis-narzedzia"><button type="button" class="chip" data-skupienie><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Skupienie</button><a class="chip" href="pojecia.html"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11"/></svg>Pojęcia</a></div></nav>
 <article class="tresc">
-<header>
-<a class="wstecz" href="index.html">‹ Przykładowa lekcja</a>
-<p class="nadtytul">Przykładowa lekcja</p>
-<h1>Dlaczego te lekcje wyglądają tak, a nie inaczej</h1>
-<div class="metryka"><span>ok. 10 min</span><span>6 sekcji</span><span>3 pytania</span><span>zaktualizowano 21 grudnia 2026</span><span data-postep-tekst></span></div>
-<div class="narzedzia"><button type="button" class="chip" id="skupienie"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Tryb skupienia</button><a class="chip" href="pojecia.html">Pojęcia przedmiotu</a></div>
-<div class="spis-mobil"><button type="button" class="chip" id="spis-mobil"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>Spis treści · <span data-spis-licznik>0/6</span></button></div>
-</header>
-<div class="wznow ukryte" id="wznow"></div>
 <section id="dwie-osoby" data-tytul="Dwie osoby, ten sam rozdział">
 <div class="sek-glowa"><h2><span class="nr">Sekcja 1 z 6</span>Dwie osoby, ten sam rozdział</h2></div>
-  <aside class="ramka" data-typ="przyklad">
+  <aside class="ramka" data-typ="przyklad"><p class="etk"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.500"/><path d="M5 20c.6-4 3.400-6 7-6s6.400 2 7 6"/></svg>Przykład</p>
     <p>Dwie osoby mają na jutro ten sam rozdział. Pierwsza czyta go trzy razy i zakreśla najważniejsze zdania. Za trzecim razem wszystko wydaje się jasne. Druga czyta raz, potem zamyka książkę i próbuje wypisać z pamięci, co zapamiętała. Wychodzi jej połowa, więc sprawdza braki i próbuje jeszcze raz.</p>
   </aside>
   <p>Wieczorem pierwsza osoba czuje się pewniej. Tydzień później lepiej pamięta druga. To nie jest wyjątek, tylko jeden z najlepiej zbadanych wyników psychologii uczenia się.</p>
@@ -53,10 +49,10 @@ try{if(!localStorage.getItem('pp-wprowadzenie')&&location.hash.indexOf('#przenie
 <div class="sek-glowa"><h2><span class="nr">Sekcja 2 z 6</span>Przypominanie uczy bardziej niż czytanie</h2></div>
   <p>W 2006 roku Henry Roediger i Jeffrey Karpicke poprosili studentów o przeczytanie krótkich tekstów naukowych. Jedna grupa czytała tekst kilka razy. Druga czytała raz, a potem wypisywała z pamięci wszystko, co zapamiętała, bez zaglądania do tekstu.</p>
   <p>Po pięciu minutach lepiej wypadała grupa, która czytała wielokrotnie. Po tygodniu wynik się odwrócił: więcej pamiętały osoby, które ćwiczyły przypominanie. Ten wynik nazywa się <span class="pojecie" data-p="efekt-testowania">efektem testowania</span>.</p>
-  <aside class="ramka" data-typ="poludzku">
+  <aside class="ramka" data-typ="poludzku"><p class="etk"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v10h-8l-4 4v-4H5z"/></svg>Po ludzku</p>
     <p>Pamięć wzmacnia się wtedy, gdy się z niej korzysta. Czytanie wkłada informację do głowy, ale dopiero wyciąganie jej z powrotem uczy mózg, jak do niej trafić.</p>
   </aside>
-  <aside class="ramka" data-typ="pulapka">
+  <aside class="ramka" data-typ="pulapka"><p class="etk"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l9 16H3zM12 10v4M12 17h.01"/></svg>Uwaga, pułapka</p>
     <p>Ponowne czytanie daje <span class="pojecie" data-p="iluzja-plynnosci">iluzję płynności</span>: tekst wydaje się znajomy, więc wydaje się, że jest opanowany. Na kolokwium nie ma jednak tekstu przed oczami, jest tylko pytanie.</p>
   </aside>
   <div class="pytanie" id="q-dlaczego-pomin">
@@ -123,7 +119,7 @@ try{if(!localStorage.getItem('pp-wprowadzenie')&&location.hash.indexOf('#przenie
     <div class="eksp-info" data-klucz="obraz" data-etykieta="obraz"><h3>Kanał obrazowy</h3><p>Układ na schemacie, kształt, położenie. Łatwo „zobaczyć” go z pamięci, nawet gdy słowa uciekają.</p></div>
     <div class="eksp-info" data-klucz="pamiec" data-etykieta="ślad w pamięci"><h3>Ślad w pamięci</h3><p>Gdy prowadzą do niego dwie drogi, jedna może zadziałać, kiedy druga zawiedzie. Dlatego schematy w lekcjach stoją obok tekstu, a nie zamiast niego.</p></div>
   </div>
-  <aside class="ramka" data-typ="margines" data-zrodlo="spoza">
+  <aside class="ramka" data-typ="margines" data-zrodlo="spoza"><p class="etk"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19l1-4L16 5l3 3L9 18zM14 7l3 3"/></svg>Na marginesie</p>
     <p>Popularna idea „stylów uczenia się” (wzrokowcy, słuchowcy) to coś innego i nie ma dobrego potwierdzenia w badaniach. Podwójne kodowanie dotyczy wszystkich: słowo plus obraz pomaga każdemu.</p>
   </aside>
 </section>
@@ -140,7 +136,7 @@ try{if(!localStorage.getItem('pp-wprowadzenie')&&location.hash.indexOf('#przenie
       <tr><th>Zakreślanie</th><td class="ukryj">niska</td><td class="ukryj">samo zaznaczanie nie wymaga przetworzenia treści</td></tr>
     </tbody>
   </table>
-  <aside class="ramka" data-typ="pamietaj">
+  <aside class="ramka" data-typ="pamietaj"><p class="etk"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.600 10.800c.7.5 1.100 1.300 1.100 2.100v.1h5v-.1c0-.8.4-1.600 1.100-2.100A6 6 0 0 0 12 3z"/></svg>Do zapamiętania</p>
     <p>Techniki, które wydają się trudniejsze, często działają lepiej. Robert Bjork nazwał to <span class="pojecie" data-p="pozadane-trudnosci">pożądanymi trudnościami</span>.</p>
   </aside>
   <div class="interakcja" id="i-zgadnij">
@@ -186,12 +182,13 @@ try{if(!localStorage.getItem('pp-wprowadzenie')&&location.hash.indexOf('#przenie
 })();
 </script>
 <div class="koniec">
-<div class="karta ukryte" id="do-powtorki"><h2>Te pytania sprawiły trudność</h2><p class="mute" data-wraca>Wrócą same w <a href="../../powtorka.html">Powtórce na dziś</a>, nie trzeba o nich pamiętać.</p><ul></ul></div>
+<div class="karta barwna ukryte" id="do-powtorki"><h2>Te pytania sprawiły trudność</h2><p class="mute" data-wraca>Wrócą same w <a href="../../powtorka.html">Powtórce na dziś</a>, nie trzeba o nich pamiętać.</p><ul></ul></div>
 <div class="karta"><h2>Sprawdź się</h2><p>Wszystkie pytania z tej lekcji w losowej kolejności, bez tekstu dookoła. Dla chętnych.</p><a class="btn drugi" href="sprawdz.html?lekcja=jak-dziala-pamiec-w-nauce">Tryb pytań</a></div>
 <div class="karta"><h2>Źródła</h2><ul><li>Roediger, H. L., Karpicke, J. D. (2006). Test-enhanced learning. Psychological Science, 17(3) <span class="maly">(spoza zajęć)</span></li><li>Cepeda, N. J. i in. (2006). Distributed practice in verbal recall tasks. Psychological Bulletin, 132(3) <span class="maly">(spoza zajęć)</span></li><li>Dunlosky, J. i in. (2013). Improving students’ learning with effective learning techniques. Psychological Science in the Public Interest, 14(1) <span class="maly">(spoza zajęć)</span></li><li>Paivio, A. (1971). Imagery and verbal processes <span class="maly">(spoza zajęć)</span></li></ul><p class="maly" style="margin-top:10px">Opracowanie studenckie, pisane własnymi słowami na podstawie powyższych źródeł. Fragmenty spoza zajęć są oznaczone.</p></div>
 <div class="karta"><h2>Historia zmian</h2><ul class="zmiany"><li><span class="mute">21.12.2026</span><span>Pierwsza wersja. Lekcja jest też wzorem wszystkich elementów strony.</span></li></ul></div>
 </div>
 </article>
+</div>
 </div>
 <button type="button" class="wyjdz-skupienie" id="wyjdz-skupienie" title="Wyjdź z trybu skupienia (Esc)"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>Wyjdź z trybu skupienia</button>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><marker id="grot" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--tekst)"/></marker></defs></svg>
@@ -200,6 +197,6 @@ try{if(!localStorage.getItem('pp-wprowadzenie')&&location.hash.indexOf('#przenie
 <nav class="zakladki" aria-label="Nawigacja"><a href="../../index.html" aria-current="page"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h4v14H4zM10 5h4v14h-4zM16.2 6.2l3.4-.9 3.2 13.2-3.4.9z"/></svg>Przedmioty</a><a href="../../jak-sie-uczyc.html"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.1v.1h5v-.1c0-.8.4-1.6 1.1-2.1A6 6 0 0 0 12 3z"/></svg>Jak się uczyć</a><a href="../../ustawienia.html"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Ustawienia</a></nav>
 <script type="application/json" id="terminy-dane">{"osobowosc-konw": ["2027-01-13"], "pri-konw": ["2027-01-20"], "pri-w": [], "diagnoza": ["2027-01-28", "2027-02-01"], "seksuologia": [], "pomiar": []}</script>
 <script type="application/json" id="lekcja-dane">{"klucz": "wzor/jak-dziala-pamiec-w-nauce", "tytul": "Dlaczego te lekcje wyglądają tak, a nie inaczej", "przedmiot": "Przykładowa lekcja", "krotki": "Jak działa nauka", "pojecia": {"efekt-testowania": {"termin": "Efekt testowania", "definicja": "Przypominanie sobie informacji (np. odpowiadanie na pytania bez zaglądania) utrwala ją lepiej niż ponowne czytanie tego samego materiału."}, "efekt-rozlozenia": {"termin": "Efekt rozłożenia w czasie", "definicja": "Ta sama liczba powtórek daje trwalszą pamięć, gdy powtórki są rozłożone na kilka dni, niż gdy odbywają się jedna po drugiej."}, "podwojne-kodowanie": {"termin": "Podwójne kodowanie", "definicja": "Teoria Allana Paivio: informacja zapisana jednocześnie słowami i obrazem ma dwie drogi przypomnienia, więc łatwiej ją odtworzyć."}, "iluzja-plynnosci": {"termin": "Iluzja płynności", "definicja": "Złudzenie, że coś się umie, bo tekst przy ponownym czytaniu wydaje się znajomy i łatwy. Znajomość to nie to samo co umiejętność przypomnienia."}, "pozadane-trudnosci": {"termin": "Pożądane trudności", "definicja": "Pojęcie Roberta Bjorka: warunki nauki, które utrudniają ją w danej chwili (np. testowanie, przerwy), ale poprawiają pamięć długotrwałą."}}, "pojeciaUrl": "p/wzor/pojecia.html", "zglaszanie": {"formularz": "https://docs.google.com/forms/d/e/1FAIpQLSeiwQKXp5uySeJVcN6WGEVAMxdC4cFggzj2_GKjgXC-LcmZQg/viewform", "pole_lekcja": "entry.1171123013", "pole_sekcja": "entry.1147515187"}}</script>
-<script src="../../zasoby/app.js?v=9cf2639a" defer></script>
+<script src="../../zasoby/app.js?v=404b3106" defer></script>
 </body>
 </html>

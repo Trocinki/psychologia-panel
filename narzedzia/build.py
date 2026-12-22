@@ -19,7 +19,6 @@ E = lambda s: html.escape(str(s), quote=True)
 
 ZRODLA_TYPY = {'wyklad': 'wykład', 'zajecia': 'zajęcia', 'podrecznik': 'podręcznik', 'lektura': 'lektura', 'spoza': 'spoza zajęć'}
 WIDMA = {'w-przygotowaniu': 'w przygotowaniu', 'brak-materialow': 'brakuje materiałów'}
-RAMKI = {'przyklad', 'poludzku', 'pamietaj', 'kolokwium', 'pulapka', 'polacz', 'margines'}
 MIESIACE = ['stycznia', 'lutego', 'marca', 'kwietnia', 'maja', 'czerwca', 'lipca', 'sierpnia', 'września', 'października', 'listopada', 'grudnia']
 
 # ikonki przedmiotów (viewBox 0 0 64 48, kreska w kolorze przedmiotu)
@@ -32,6 +31,65 @@ IKONY_PRZEDMIOTOW = {
     'puls': '<path d="M2 26 H18 L24 12 L32 40 L38 20 L42 26 H62"/>',
     'kropka': '<circle cx="32" cy="24" r="12"/>',
 }
+
+# symbole lekcji (viewBox 0 0 64 48): każdy pokazuje główny schemat lekcji. Bez symbolu lekcja dostaje ikonkę przedmiotu.
+SYMBOLE_LEKCJI = {
+    'osobowosc-konw/freud': '<path d="M2 18h9M53 18h9"/><path d="M16 18h32M22 18l8-14 7 4 7 10M16 18l-4 10 9 10 12 7 11-6 8-12-4-9"/><path d="M30 4l3 14-5 12 5 15"/>',
+    'osobowosc-konw/jung': '<circle cx="32" cy="24" r="20"/><circle cx="32" cy="24" r="12"/><circle cx="32" cy="24" r="4"/>',
+    'osobowosc-konw/erikson': '<path d="M4 44v-6h7v-5h7v-5h7v-5h7v-5h7v-5h7v-5h7V8h7"/>',
+    'osobowosc-konw/cattell': '<path d="M6 44V30M14 44V18M22 44V26M30 44V8M38 44V22M46 44V34M54 44V14"/>',
+    'osobowosc-konw/murray': '<rect x="8" y="5" width="48" height="38" rx="3"/><circle cx="26" cy="19" r="4"/><circle cx="41" cy="22" r="4"/><path d="M18 36c1-7 4-10 8-10s6 3 7 8M33 37c1-6 4-9 8-9s6 3 7 8"/>',
+    'osobowosc-konw/eysenck': '<circle cx="32" cy="24" r="18"/><path d="M32 2v44M10 24h44"/>',
+    'osobowosc-konw/dollard-miller': '<circle cx="10" cy="24" r="6"/><circle cx="32" cy="24" r="6"/><circle cx="54" cy="24" r="6"/><path d="M17 24h8M39 24h8"/>',
+    'osobowosc-konw/bandura': '<path d="M32 10L13 38h38z"/><circle cx="32" cy="9" r="5"/><circle cx="12" cy="39" r="5"/><circle cx="52" cy="39" r="5"/>',
+    'osobowosc-konw/skinner': '<path d="M6 42h52M6 42l10-8h6l6-8h7l6-8h6l9-10"/><path d="M19 34l3 4M31 26l3 4M44 18l3 4"/>',
+    # słaba i silna reakcja na to samo
+    'pri-konw/temperament-u-dzieci': '<path d="M4 12q4.700-5 9.300 0t9.300 0 9.300 0 9.300 0 9.300 0 9.300 0"/><path d="M4 33C8 14 12 14 16 33S24 52 28 33 36 14 40 33 48 52 52 33 58 17 60 24"/>',
+    # regulacja stymulacji: wskaźnik ze skalą
+    'pri-konw/temperament-u-doroslych': '<path d="M8 40a24 24 0 0 1 48 0"/><path d="M32 40L43 24M14 25l4 3M32 16v5M50 25l-4 3"/><circle cx="32" cy="40" r="3"/>',
+    # rozkład wyników z zaznaczonym środkiem
+    'pri-konw/inteligencja': '<path d="M4 40C18 40 22 8 32 8S46 40 60 40"/><path d="M4 44h56M32 14v26M22 32v8M42 32v8"/>',
+    'pri-konw/inteligencja-emocjonalna-i-spoleczna': '<path d="M10 6h24a6 6 0 0 1 6 6v8a6 6 0 0 1-6 6H20l-8 7v-7h-2a6 6 0 0 1-6-6v-8a6 6 0 0 1 6-6z"/><path d="M46 16h8a6 6 0 0 1 6 6v8a6 6 0 0 1-6 6h-2v7l-8-7H34a6 6 0 0 1-5-3"/>',
+    # pięć i sześć czynników
+    'pri-konw/osobowosc': '<path d="M32 2l19.100 11v22L32 46 12.900 35V13z"/><path d="M32 13l10.500 7.600-4 12.300h-13l-4-12.300z"/>',
+    # wymagania i zasoby na wadze
+    'pri-konw/stres': '<path d="M32 8v34M22 42h20M12 18l40-8"/><path d="M4 32a8 6 0 0 0 16 0zM12 18L5 32M12 18l7 14M44 24a8 6 0 0 0 16 0zM52 10l-7 14M52 10l7 14"/>',
+    'wzor/jak-dziala-pamiec-w-nauce': '<path d="M6 4v38h54"/><path d="M8 8c4 14 7 18 12 21V8c6 12 11 15 18 17V8c7 6 13 8 22 9"/>',
+}
+
+def ik(d, klasa='ik'): return f'<svg class="{klasa}" viewBox="0 0 24 24" aria-hidden="true">{d}</svg>'
+IK = {
+    'powtorka': '<path d="M19 12a7 7 0 1 1-2.200-5.100M19 4v4h-4"/>',
+    'pytanie': '<path d="M8.500 9a3.500 3.500 0 1 1 5 3.200c-1 .5-1.500 1.100-1.500 2.300M12 18h.01"/>',
+    'ksiazka': '<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11"/>',
+    'kalendarz': '<path d="M4 7h16v13H4zM4 11h16M8 4v5M16 4v5"/>',
+    'flaga': '<path d="M7 4h10v16l-5-4-5 4z"/>',
+    'skupienie': '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+    'spis': '<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>',
+    'ok': '<path d="M5 12.500l4.500 4.500L19 7.500"/>',
+    'lupa': '<circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/>',
+    'telefon': '<path d="M7 3h10v18H7zM11 18h2"/>',
+    'plik': '<path d="M6 3h8l4 4v14H6zM14 3v4h4"/>',
+    'tabela': '<path d="M4 5h16v14H4zM4 10h16M10 5v14"/>',
+    'widmo': '<path d="M5 5h14v14H5z" stroke-dasharray="3 3.200"/>',
+    'etykieta': '<path d="M4 4h8l8 8-8 8-8-8zM8 8h.01"/>',
+    'osoba': '<circle cx="12" cy="8" r="3.500"/><path d="M5 20c.6-4 3.400-6 7-6s6.400 2 7 6"/>',
+    'dymek': '<path d="M5 5h14v10h-8l-4 4v-4H5z"/>',
+    'zarowka': '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.600 10.800c.7.5 1.100 1.300 1.100 2.100v.1h5v-.1c0-.8.4-1.600 1.100-2.100A6 6 0 0 0 12 3z"/>',
+    'lista': '<path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h3"/>',
+    'uwaga': '<path d="M12 4l9 16H3zM12 10v4M12 17h.01"/>',
+    'ogniwo': '<path d="M10 14a4 4 0 0 0 5.700 0l3-3a4 4 0 0 0-5.700-5.700l-1 1M14 10a4 4 0 0 0-5.700 0l-3 3a4 4 0 0 0 5.700 5.700l1-1"/>',
+    'olowek': '<path d="M5 19l1-4L16 5l3 3L9 18zM14 7l3 3"/>',
+}
+RAMKI_ETYKIETY = {'przyklad': ('Przykład', 'osoba'), 'poludzku': ('Po ludzku', 'dymek'), 'pamietaj': ('Do zapamiętania', 'zarowka'), 'kolokwium': ('Na kolokwium', 'lista'),
+                  'pulapka': ('Uwaga, pułapka', 'uwaga'), 'polacz': ('Połącz z…', 'ogniwo'), 'margines': ('Na marginesie', 'olowek')}
+
+def etykiety_ramek(t):
+    """Wstawia na początku każdej ramki jej typ z ikonką."""
+    def zamien(m):
+        nazwa, ikona = RAMKI_ETYKIETY[m.group(2)]
+        return f'{m.group(1)}<p class="etk">{ik(IK[ikona])}{nazwa}</p>'
+    return re.sub(r'(<aside\b(?=[^>]*\bclass="[^"]*\bramka\b)[^>]*\bdata-typ="(' + '|'.join(RAMKI_ETYKIETY) + r')"[^>]*>)', zamien, t)
 
 def data_pl(s, rok=True):
     d = datetime.date.fromisoformat(s)
@@ -99,7 +157,7 @@ class Analiza(HTMLParser):
         if 'pojecie' in klasy:
             if not a.get('data-p'): self.problemy.append('span.pojecie bez data-p')
             else: self.uzycia.append(a['data-p'])
-        if tag == 'aside' and 'ramka' in klasy and a.get('data-typ') not in RAMKI:
+        if tag == 'aside' and 'ramka' in klasy and a.get('data-typ') not in RAMKI_ETYKIETY:
             self.problemy.append(f'ramka z nieznanym data-typ={a.get("data-typ")!r}')
         if a.get('data-zakres') and a['data-zakres'] != 'podstawa':
             self.problemy.append(f'nieznane data-zakres={a["data-zakres"]!r} (dozwolone: podstawa)')
@@ -198,7 +256,7 @@ def przetworz_tresc(lek, widma=()):
         plak = '<span class="plakietka-zakres">podstawa, poza wymaganiami</span>' if sek.get('podstawa') else ''
         return f'<section{atr}>\n<div class="sek-glowa"><h2><span class="nr">{nr}</span>{E(sek["tytul"])}{plak}</h2></div>'
     # tylko sekcje najwyższego poziomu mają id z listy, więc wystarczy zwykłe podstawienie
-    t = re.sub(r'<section(\s[^>]*)?>', lambda m: zamien(m) if m.group(1) else m.group(0), lek['tresc'])
+    t = re.sub(r'<section(\s[^>]*)?>', lambda m: zamien(m) if m.group(1) else m.group(0), etykiety_ramek(lek['tresc']))
     # plakietka na mniejszych blokach z data-zakres="podstawa"
     t = re.sub(r'(<(p|li|aside|figure)\b[^>]*\bdata-zakres="podstawa"[^>]*>)', r'\1<span class="plakietka-zakres">podstawa, poza wymaganiami</span> ', t)
     if widma: t = re.sub(r'href="(' + '|'.join(map(re.escape, widma)) + r')\.html(#[^"]*)?"', 'href="index.html" title="Ta lekcja jeszcze powstaje"', t)
@@ -303,12 +361,12 @@ class Budowa:
         return {f'{p["id"]}/{l["slug"]}': [q['id'] for q in l['pytania'] if wszystkie or not q['tylko_w_lekcji']] for p in self.przedmioty for l in p['lekcje']}
 
     def pytania_dane(self, przedmioty):
-        czysc = lambda x: re.sub(r'<span class="pojecie"[^>]*>(.*?)</span>', r'\1', x, flags=re.S)
+        czysc = lambda x: etykiety_ramek(re.sub(r'<span class="pojecie"[^>]*>(.*?)</span>', r'\1', x, flags=re.S))
         return [{'klucz': f'{p["id"]}/{l["slug"]}#{q["id"]}', 'id': q['id'], 'lekcja': l['slug'], 'krotki': l['meta'].get('krotki', ''),
                  'url': f'p/{p["id"]}/{l["slug"]}.html', 'pyt': czysc(q['pyt']), 'odp': czysc(q['odp']), 'podstawa': q.get('podstawa', False)}
                 for p in przedmioty for l in p['lekcje'] for q in l['pytania'] if not q['tylko_w_lekcji']]
 
-    def strona(self, sciezka, tytul, tresc, typ, nav=None, opis='', dane=None, skrypty=(), body_atr='', przed_main=''):
+    def strona(self, sciezka, tytul, tresc, typ, nav=None, opis='', dane=None, skrypty=(), body_atr='', przed_main='', kolor=''):
         glebokosc = sciezka.count('/')
         root = '../' * glebokosc
         nazwa = self.S['nazwa']
@@ -337,7 +395,7 @@ class Budowa:
 <link rel="stylesheet" href="{root}zasoby/app.css?v={self.wersja}">
 <script>{GLOWA_SKRYPT % przekieruj}</script>
 </head>
-<body data-strona="{typ}"{body_atr}>
+<body data-strona="{typ}"{f' class="kol-{E(kolor)}"' if kolor else ''}{body_atr}>
 <a class="przeskocz" href="#tresc">Przejdź do treści</a>
 <header class="gora"><a class="logo" href="{root}index.html">{self.S["logo_html"]}</a><button type="button" class="instaluj-gora ukryte" data-instaluj-otworz><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span>Zainstaluj aplikację</span></button><nav class="nav" aria-label="Główna nawigacja">{nav_html}</nav></header>
 {przed_main}<main id="tresc">
@@ -372,6 +430,27 @@ class Budowa:
     def ikona_przedmiotu(self, p, klasa='ik-p'):
         d = IKONY_PRZEDMIOTOW.get(p.get('ikona', ''), IKONY_PRZEDMIOTOW['kropka'])
         return f'<svg class="{klasa}" viewBox="0 0 64 48" aria-hidden="true">{d}</svg>'
+
+    def symbol(self, p, slug=''):
+        """Symbol lekcji albo (bez slug) ikonka przedmiotu."""
+        d = SYMBOLE_LEKCJI.get(f'{p["id"]}/{slug}') or IKONY_PRZEDMIOTOW.get(p.get('ikona', ''), IKONY_PRZEDMIOTOW['kropka'])
+        return f'<svg class="sym" viewBox="0 0 64 48" aria-hidden="true">{d}</svg>'
+
+    def wyglad(self, przedmioty):
+        """Kolory przedmiotów i symbole lekcji dla stron, które składa skrypt."""
+        return {'kolory': {p['id']: p.get('kolor', 'piasek') for p in przedmioty if p['lekcje']},
+                'symbole': {f'{p["id"]}/{l["slug"]}': self.symbol(p, l['slug']) for p in przedmioty for l in p['lekcje']}}
+
+    @staticmethod
+    def okladka(tytul, lead='', cofnij=None, symbol='', nad='', pod='', dol='', klasa='mala'):
+        """Góra podstrony w kolorze przedmiotu; klasa „neutralna” dla stron bez przedmiotu. cofnij = (adres, nazwa, krótka nazwa)."""
+        wst = f'<a class="wstecz" href="{cofnij[0]}">‹ <span class="pelna">{E(cofnij[1])}</span><span class="krotka">{E(cofnij[-1])}</span></a>' if cofnij else ''
+        return f'''<header class="okl {klasa}">{wst}
+<div class="okl-t"><div>{f'<p class="okl-nr">{nad}</p>' if nad else ''}<h1>{E(tytul)}</h1>{f'<p class="lead">{lead}</p>' if lead else ''}{pod}</div>{symbol}</div>
+{f'<div class="okl-d">{dol}</div>' if dol else ''}</header>'''
+
+    @staticmethod
+    def cofnij_do(p): return ('index.html', p['nazwa'], p.get('krotka', p['nazwa']))
 
     def nastepny_termin(self, p):
         return next((t for t in sorted(p.get('terminy', []), key=lambda t: t['data']) if t['data'] >= self.dzis), None)
@@ -447,76 +526,84 @@ class Budowa:
         self.strona('index.html', self.S['nazwa'], tresc, 'start', 'start', dane={'indeks': self.indeks(), 'pytania-id': self.pytania_id(), 'terminy-dane': self.terminy_dane()})
 
     def strona_jak(self):
+        rys = lambda d: f'<svg viewBox="0 0 200 110" class="rys-zasady" aria-hidden="true">{d}</svg>'
+        Z1 = rys('<rect x="22" y="16" width="156" height="34" rx="9" class="a"/><path d="M36 33h88" class="l"/><rect x="22" y="60" width="156" height="34" rx="9" class="b"/><path d="M36 77h20M66 77h34M110 77h18" class="p"/>')
+        Z2 = rys('<rect x="16" y="18" width="78" height="74" rx="9" class="a"/><path d="M30 74l16-32 12 8 18 24z" class="l"/><path d="M24 58h62" class="p"/><path d="M112 30h70M112 46h58M112 62h70M112 78h44" class="l"/>')
+        Z3 = rys('<path d="M18 92h166M18 92V14" class="l"/><path d="M20 20C30 52 42 62 58 68V22C74 44 90 52 112 56V22C132 34 156 38 182 40" class="g"/><circle cx="58" cy="22" r="5" class="k"/><circle cx="112" cy="22" r="5" class="k"/>')
+        Z4 = rys('<path d="M20 20h104a9 9 0 0 1 9 9v30a9 9 0 0 1-9 9H60L44 84V68H20a9 9 0 0 1-9-9V29a9 9 0 0 1 9-9z" class="a"/><path d="M28 38h84M28 51h56" class="l"/><circle cx="164" cy="62" r="11" class="l"/><path d="M144 98c2-13 9-19 20-19s18 6 20 19" class="l"/>')
         zasady = [
-            ('Najpierw spróbuj, potem sprawdź', 'Pytania w lekcjach mają zasłonięte odpowiedzi. Wysiłek przypominania, nawet nieudany, utrwala wiedzę mocniej niż ponowne czytanie tego samego tekstu. Dlatego „Pomiń” pyta, czy na pewno.'),
-            ('Patrz na schemat razem z tekstem', 'Rysunek i słowa to dwie drogi do tej samej informacji. Schematy w lekcjach niosą treść, nie są ozdobą: wiele z nich można klikać.'),
-            ('Wracaj po przerwie', 'Krótka powtórka następnego dnia, a potem po kilku dniach, daje więcej niż jedno długie czytanie wieczorem przed kolokwium. „Powtórka na dziś” pilnuje tego za Ciebie, a do szybkiego przypomnienia jest ściąga na końcu każdej lekcji.'),
-            ('Tłumacz własnymi słowami', 'Jeśli czegoś nie da się wyjaśnić bez zaglądania do tekstu, to jeszcze nie jest opanowane. Dlatego część pytań prosi o wyjaśnienie, a nie o definicję.'),
+            (Z1, 'Najpierw spróbuj, potem sprawdź', 'Pytania w lekcjach mają zasłonięte odpowiedzi. Wysiłek przypominania, nawet nieudany, utrwala wiedzę mocniej niż ponowne czytanie tego samego tekstu. Dlatego „Pomiń” pyta, czy na pewno.'),
+            (Z2, 'Patrz na schemat razem z tekstem', 'Rysunek i słowa to dwie drogi do tej samej informacji. Schematy w lekcjach niosą treść, nie są ozdobą: wiele z nich można klikać.'),
+            (Z3, 'Wracaj po przerwie', 'Krótka powtórka następnego dnia, a potem po kilku dniach, daje więcej niż jedno długie czytanie wieczorem przed kolokwium. „Powtórka na dziś” pilnuje tego za Ciebie, a do szybkiego przypomnienia jest ściąga na końcu każdej lekcji.'),
+            (Z4, 'Tłumacz własnymi słowami', 'Jeśli czegoś nie da się wyjaśnić bez zaglądania do tekstu, to jeszcze nie jest opanowane. Dlatego część pytań prosi o wyjaśnienie, a nie o definicję.'),
         ]
         jak = [
-            ('Przerobione sekcje', 'Sekcja zalicza się sama, gdy spędzisz na niej trochę czasu i dojdziesz do końca. Szybkie przewinięcie nie wystarczy. Kółkiem w spisie treści możesz ją zaznaczyć albo odznaczyć ręcznie. Postęp widać w spisie treści i na liście przedmiotów.'),
-            ('Oznacz', 'Przycisk przy tytule sekcji. Oznaczone sekcje zbierają się w „Moje oznaczone”, na przykład trudne fragmenty do powtórki.'),
-            ('Podkreślone pojęcia', 'Najedź albo stuknij, żeby zobaczyć definicję. Wszystkie pojęcia przedmiotu są na osobnej stronie z wyszukiwarką.'),
-            ('Tabele z zasłoniętymi polami', 'Najpierw odpowiedz w myślach, potem kliknij pole. „Odsłoń wszystko” pokazuje całą tabelę.'),
-            ('Powtórka na dziś', 'Najwyżej 10 pytań dziennie z lekcji, które już znasz. Strona sama wybiera, co i kiedy wraca. Przerwa niczego nie psuje, bo porcja zawsze jest tak samo mała.'),
-            ('Sprawdź się', 'Wszystkie pytania z przedmiotu naraz, kiedy masz ochotę. Nieobowiązkowe.'),
-            ('Tryb skupienia', 'Chowa menu i spis treści, zostaje sam tekst. Wyjście klawiszem Esc albo przyciskiem w rogu.'),
-            ('Wygaszone pozycje', 'To zagadnienia z wymagań, których jeszcze tu nie ma: lekcja powstaje albo brakuje do niej materiałów. Nie liczą się do postępu, ale trzeba ich poszukać gdzie indziej.'),
-            ('Etykiety źródeł', '„z wykładu”, „z zajęć”, „z podręcznika”, „spoza zajęć” mówią, skąd jest dany fragment. Treści spoza zajęć pomagają zrozumieć, ale nie muszą być na kolokwium.'),
+            ('ok', 'Przerobione sekcje', 'Sekcja zalicza się sama, gdy spędzisz na niej trochę czasu i dojdziesz do końca. Szybkie przewinięcie nie wystarczy. Kółkiem z numerem w spisie treści możesz ją zaznaczyć albo odznaczyć ręcznie. Postęp widać w spisie treści i na liście przedmiotów.'),
+            ('flaga', 'Oznacz', 'Okrągły przycisk z zakładką przy tytule sekcji. Oznaczone sekcje zbierają się w „Moje oznaczone”, na przykład trudne fragmenty do powtórki.'),
+            ('ksiazka', 'Podkreślone pojęcia', 'Najedź albo stuknij, żeby zobaczyć definicję. Wszystkie pojęcia przedmiotu są na osobnej stronie z wyszukiwarką.'),
+            ('tabela', 'Tabele z zasłoniętymi polami', 'Najpierw odpowiedz w myślach, potem kliknij pole. „Odsłoń wszystko” pokazuje całą tabelę.'),
+            ('powtorka', 'Powtórka na dziś', 'Najwyżej 10 pytań dziennie z lekcji, które już znasz. Strona sama wybiera, co i kiedy wraca. Przerwa niczego nie psuje, bo porcja zawsze jest tak samo mała.'),
+            ('pytanie', 'Sprawdź się', 'Wszystkie pytania z przedmiotu naraz, kiedy masz ochotę. Nieobowiązkowe.'),
+            ('skupienie', 'Tryb skupienia', 'Chowa menu i spis treści, zostaje sam tekst. Wyjście klawiszem Esc albo przyciskiem w rogu.'),
+            ('widmo', 'Wygaszone pozycje', 'To zagadnienia z wymagań, których jeszcze tu nie ma: lekcja powstaje albo brakuje do niej materiałów. Nie liczą się do postępu, ale trzeba ich poszukać gdzie indziej.'),
+            ('etykieta', 'Etykiety źródeł', '„z wykładu”, „z zajęć”, „z podręcznika”, „spoza zajęć” mówią, skąd jest dany fragment. Treści spoza zajęć pomagają zrozumieć, ale nie muszą być na kolokwium.'),
         ]
         wzor = next((p for p in self.przedmioty if p['id'] == 'wzor' and p['lekcje']), None)
-        tresc = f'''<div class="strona waska">
-<div class="info ukryte" id="pierwszy-raz" style="margin:0 0 18px"><p>Ta strona pokazuje się raz, przy pierwszym wejściu do przedmiotu. Później znajdziesz ją w menu pod „Jak się uczyć”.</p></div>
-<div class="naglowek-strony"><h1>Jak uczyć się z tych lekcji</h1><p class="mute">Lekcje są zbudowane wokół kilku sprawdzonych zasad uczenia się. Warto je znać, bo wtedy wiadomo, po co są pytania, schematy i ściągi.</p></div>
-<ul class="zasady">{"".join(f'<li class="karta"><h2>{E(a)}</h2><p>{E(b)}</p></li>' for a, b in zasady)}</ul>
+        tresc = f'''<div class="strona">
+<div class="info ukryte" id="pierwszy-raz"><p>Ta strona pokazuje się raz, przy pierwszym wejściu do przedmiotu. Później znajdziesz ją w menu pod „Jak się uczyć”.</p></div>
+{self.okladka('Jak uczyć się z tych lekcji', 'Cztery zasady, na których zbudowane są lekcje. Warto je znać, bo wtedy wiadomo, po co są pytania, schematy i ściągi.', klasa='mala neutralna')}
+<ol class="zasady">{"".join(f'<li class="karta">{z}<div><h2>{E(a)}</h2><p>{E(b)}</p></div></li>' for z, a, b in zasady)}</ol>
 <h2 class="sh">Co jest w lekcjach</h2>
-<div class="karta"><dl class="slownik" style="gap:0">{"".join(f'<div style="box-shadow:none;padding:8px 0;border-radius:0"><dt>{E(a)}</dt><dd>{E(b)}</dd></div>' for a, b in jak)}</dl></div>
-{f'<p style="margin-top:18px">Jak to wygląda w praktyce, pokazuje <a href="p/wzor/{wzor["lekcje"][0]["slug"]}.html">przykładowa lekcja</a> o tych zasadach.</p>' if wzor else ''}
+<dl class="karta co-jest">{"".join(f'<div>{ik(IK[i])}<dt>{E(a)}</dt><dd>{E(b)}</dd></div>' for i, a, b in jak)}</dl>
 <div class="wazne" style="margin-top:30px"><h2>Twój postęp jest tylko w tej przeglądarce</h2>
 <p>Strona nie ma kont ani logowania i nic nie wysyła na serwer. Przerobione sekcje, oznaczenia i oceny pytań zapisują się wyłącznie w przeglądarce, w której się uczysz.</p>
 <ul><li>Na telefonie i na komputerze postęp jest osobny, dopóki go nie przeniesiesz.</li><li>Wyczyszczenie danych przeglądarki albo tryb prywatny (incognito) kasuje postęp.</li></ul>
 <a class="btn drugi" href="ustawienia.html#przenies-postep">Przenieś postęp na inne urządzenie</a></div>
-<div class="wiersz" style="margin-top:22px"><a class="btn" id="zaczynam" href="index.html">Rozumiem, zaczynam</a></div>
+<div class="wiersz" style="margin-top:22px"><a class="btn" id="zaczynam" href="index.html">Rozumiem, zaczynam</a>{f'<a class="btn drugi" href="p/wzor/{wzor["lekcje"][0]["slug"]}.html">Zobacz przykładową lekcję</a>' if wzor else ''}</div>
 </div>'''
         self.strona('jak-sie-uczyc.html', 'Jak się uczyć', tresc, 'jak', 'jak')
 
     def strona_ustawien(self):
-        MOT = [('morela', 'Morela', 'Ciepły, domyślny', "'Figtree'", ['#fbf6ef', '#f0a17c', '#e8875e']),
-               ('sliwka', 'Śliwka', 'Miękki, pudrowy', "'Lexend'", ['#fffaf6', '#fbebe3', '#8e4a6b']),
-               ('kakao', 'Kakao', 'Stonowany, kawowy', "'Manrope'", ['#f4eee6', '#3d2b22', '#dc9c3f']),
-               ('szalwia', 'Szałwia', 'Spokojna zieleń', "'Manrope'", ['#f5f4ee', '#97b088', '#56704f']),
-               ('zatoka', 'Zatoka', 'Piasek i morze', "'Lexend'", ['#f7f2ea', '#2f6d77', '#e3a77d']),
-               ('swiateczny', 'Świąteczny', 'Na grudzień', "'Figtree'", ['#1f5a3c', '#b3262e', '#d4a64a'])]
-        mot = ''.join(f'<button type="button" class="motyw" data-motyw-wybor="{k}" aria-pressed="false"><em>{"".join(f"<i style=\"background:{c}\"></i>" for c in kol)}</em><b style="font-family:{f},sans-serif">{n}</b><span>{o}</span></button>' for k, n, o, f, kol in MOT)
-        tresc = f'''<div class="strona waska">
-<div class="karta ukryte" id="import-qr" style="margin-bottom:20px"></div>
-<div class="naglowek-strony"><h1>Ustawienia</h1><p class="mute">Zapisują się na tym urządzeniu, bez zakładania konta.</p></div>
-<h2 class="sh">Motyw</h2><div class="motywy">{mot}</div>
-<h2 class="sh">Tryb</h2><div class="seg" role="group" aria-label="Tryb"><button type="button" data-tryb="jasny">Jasny</button><button type="button" data-tryb="ciemny">Ciemny</button><button type="button" data-tryb="auto">Jak w systemie</button></div>
-<h2 class="sh">Wielkość tekstu</h2><div class="seg" role="group" aria-label="Wielkość tekstu"><button type="button" data-rozmiar-wybor="s">Mniejszy</button><button type="button" data-rozmiar-wybor="m">Normalny</button><button type="button" data-rozmiar-wybor="l">Większy</button></div>
-<p style="margin-top:14px;max-width:60ch">Tak wygląda zwykły tekst lekcji w wybranym rozmiarze. Freud opisywał osobowość jako układ trzech struktur: id, ego i superego.</p>
-<h2 class="sh">Terminy</h2>
-<label class="przelacznik"><input type="checkbox" id="odliczanie"><span>Pokazuj odliczanie dni do kolokwiów i egzaminów<br><span class="maly">Domyślnie wyłączone. Daty są zawsze widoczne, a licznik dni dla części osób bywa stresujący.</span></span></label>
-<h2 class="sh" id="aplikacja">Aplikacja na telefon i komputer</h2>
-<div class="karta"><div data-instalacja></div></div>
-<h2 class="sh" id="przenies-postep">Przenieś postęp na inne urządzenie</h2>
-<div class="wazne" style="margin-bottom:14px"><p><b>Postęp i ustawienia są zapisane tylko w tej przeglądarce.</b> Na telefonie i na komputerze są osobno, a wyczyszczenie danych przeglądarki je kasuje. Żeby mieć je na drugim urządzeniu albo zrobić kopię, użyj jednego z dwóch sposobów poniżej. Nic nie trafia na żaden serwer.</p><p class="ukryte" data-tylko-ios>Safari na iPhonie i iPadzie potrafi usunąć zapisany postęp, jeśli przez tydzień nie otwierasz strony. Aplikacji dodanej do ekranu początkowego to nie dotyczy, ale ma ona osobny postęp, więc najlepiej uczyć się od razu w niej albo przenieść postęp plikiem.</p></div>
+        # nazwa, opis, krój, tło, pasek górny, przycisk
+        MOT = [('morela', 'Morela', 'Ciepły, domyślny', "'Figtree'", '#fbf6ef', '#fff', '#f0a17c'),
+               ('sliwka', 'Śliwka', 'Miękki, pudrowy', "'Lexend'", '#fffaf6', '#fbebe3', '#8e4a6b'),
+               ('kakao', 'Kakao', 'Stonowany, kawowy', "'Manrope'", '#f4eee6', '#fffdf9', '#3d2b22'),
+               ('szalwia', 'Szałwia', 'Spokojna zieleń', "'Manrope'", '#f5f4ee', '#fff', '#56704f'),
+               ('zatoka', 'Zatoka', 'Piasek i morze', "'Lexend'", '#f7f2ea', '#fff', '#2f6d77'),
+               ('swiateczny', 'Świąteczny', 'Na grudzień', "'Figtree'", '#fbf7f0', '#1f5a3c', '#b3262e')]
+        mot = ''.join(f'<button type="button" class="motyw" data-motyw-wybor="{k}" aria-pressed="false"><span class="mini" style="background:{tlo}" aria-hidden="true"><i style="background:{gora}"></i><i style="background:#fbd6c1"></i><i style="background:#e4ead9"></i><i style="background:#dde8ec"></i><i style="background:{prz}"></i></span><b style="font-family:{f},sans-serif">{n}</b><span class="maly">{o}</span></button>' for k, n, o, f, tlo, gora, prz in MOT)
+        tresc = f'''<div class="strona">
+<div class="karta ukryte" id="import-qr"></div>
+{self.okladka('Ustawienia', 'Zapisują się na tym urządzeniu, bez zakładania konta.', klasa='mala neutralna')}
+<div class="ust">
+<nav class="ust-menu" aria-label="Działy ustawień"><a href="#wyglad">Wygląd</a><a href="#terminy">Terminy</a><a href="#aplikacja">Aplikacja</a><a href="#przenies-postep">Twój postęp</a></nav>
+<div class="ust-t">
+<section class="karta" id="wyglad"><h2>Motyw</h2><div class="motywy">{mot}</div></section>
+<section class="karta"><h2>Czytanie</h2>
+<div class="ust-w"><span>Tryb</span><div class="seg" role="group" aria-label="Tryb"><button type="button" data-tryb="jasny">Jasny</button><button type="button" data-tryb="ciemny">Ciemny</button><button type="button" data-tryb="auto">Jak w systemie</button></div></div>
+<div class="ust-w"><span>Wielkość tekstu</span><div class="seg" role="group" aria-label="Wielkość tekstu"><button type="button" data-rozmiar-wybor="s">Mniejszy</button><button type="button" data-rozmiar-wybor="m">Normalny</button><button type="button" data-rozmiar-wybor="l">Większy</button></div></div>
+<p class="probka">Tak wygląda zwykły tekst lekcji w wybranym rozmiarze. Freud opisywał osobowość jako układ trzech struktur: id, ego i superego.</p></section>
+<section class="karta" id="terminy"><h2>Terminy</h2>
+<label class="przelacznik"><input type="checkbox" id="odliczanie"><span>Pokazuj odliczanie dni do kolokwiów i egzaminów<br><span class="maly">Domyślnie wyłączone. Daty są zawsze widoczne, a licznik dni dla części osób bywa stresujący.</span></span></label></section>
+<section class="karta" id="aplikacja"><h2>Aplikacja na telefon i komputer</h2><div data-instalacja></div></section>
+<section class="karta" id="przenies-postep"><h2>Twój postęp</h2>
+<p><b>Postęp i ustawienia są zapisane tylko w tej przeglądarce.</b> Na telefonie i na komputerze są osobno, a wyczyszczenie danych przeglądarki je kasuje. Żeby mieć je na drugim urządzeniu albo zrobić kopię, wybierz jeden z dwóch sposobów. Nic nie trafia na żaden serwer.</p>
+<p class="ukryte" data-tylko-ios>Safari na iPhonie i iPadzie potrafi usunąć zapisany postęp, jeśli przez tydzień nie otwierasz strony. Aplikacji dodanej do ekranu początkowego to nie dotyczy, ale ma ona osobny postęp, więc najlepiej uczyć się od razu w niej albo przenieść postęp plikiem.</p>
 <div class="przenies">
-<div class="karta"><h3>Kodem QR</h3><p class="maly" style="margin:0">Najprościej, z komputera na telefon</p>
+<details><summary>{ik(IK['telefon'])}<span><b>Kodem QR</b>najprościej, z komputera na telefon</span></summary><div>
 <ol><li>Na komputerze kliknij „Pokaż kod”.</li><li>Na telefonie otwórz aparat i skieruj go na kod.</li><li>Stuknij link, który pojawi się na ekranie telefonu.</li><li>Strona zapyta, czy wczytać postęp. Potwierdź.</li></ol>
 <div id="qr-box" class="ukryte"></div>
-<button type="button" class="btn" id="pokaz-qr">Pokaż kod</button></div>
-<div class="karta"><h3>Plikiem</h3><p class="maly" style="margin:0">Działa między dowolnymi urządzeniami</p>
+<button type="button" class="btn" id="pokaz-qr">Pokaż kod</button></div></details>
+<details><summary>{ik(IK['plik'])}<span><b>Plikiem</b>między dowolnymi urządzeniami</span></summary><div>
 <ol><li>Kliknij „Eksportuj postęp”. Pobierze się mały plik <b>psychologia-panel-postep.json</b>.</li><li>Przenieś go na drugie urządzenie, na przykład wyślij sobie mailem albo wrzuć na Dysk Google.</li><li>Na drugim urządzeniu wejdź w Ustawienia i kliknij „Importuj z pliku”.</li><li>Wybierz ten plik i potwierdź.</li></ol>
 <div class="wiersz"><button type="button" class="btn" id="eksport">Eksportuj postęp</button><button type="button" class="btn drugi" id="import">Importuj z pliku</button></div>
 <input type="file" id="import-plik" accept=".json,application/json" hidden>
-<div id="plik-info"></div></div>
+<div id="plik-info"></div></div></details>
 </div>
-<p class="maly" style="margin-top:14px">Przy przenoszeniu postęp z obu urządzeń się łączy: nic nie znika.</p>
-<h2 class="sh">Wyczyść postęp</h2>
-<p class="mute" style="max-width:62ch">Usuwa przerobione sekcje, oznaczenia, oceny pytań i wpisane odpowiedzi z tej przeglądarki.</p>
-<button type="button" class="btn drugi" id="wyczysc">Wyczyść postęp…</button>
-</div>'''
+<p class="maly">Przy przenoszeniu postęp z obu urządzeń się łączy: nic nie znika.</p>
+<div class="ust-w ust-czysc"><span>Wyczyść postęp<br><span class="maly">Usuwa przerobione sekcje, oznaczenia, oceny pytań i wpisane odpowiedzi z tej przeglądarki.</span></span><button type="button" class="btn drugi maly-btn" id="wyczysc">Wyczyść…</button></div>
+</section>
+</div></div></div>'''
         self.strona('ustawienia.html', 'Ustawienia', tresc, 'ustawienia', 'ustawienia', skrypty=['qrcode.js'],
                     dane={'indeks': self.indeks(), 'pytania-id': self.pytania_id(wszystkie=True)})
 
@@ -524,98 +611,123 @@ class Budowa:
         archiwum = p.get('semestr') != self.aktualny
         lek = []
         for i, x in enumerate(p['plan']):
-            l = x['lekcja']
+            l, sym = x['lekcja'], self.symbol(p, x['slug'])
             if l is None:
-                opis = f'<span class="opis">{E(x["opis"])}</span>' if x['opis'] else ''
-                lek.append(f'''<li><div class="poz widmo"><b><span class="nr">Lekcja {i + 1}</span>{E(x["tytul"])}</b><span class="widmo-stan">{WIDMA.get(x["stan"], "")}</span>{opis}</div></li>''')
+                opis = f'<span>{E(x["opis"])}</span>' if x['opis'] else ''
+                lek.append(f'''<li><div class="kf widmo">{sym}<div><b>{E(x["tytul"])}</b><span>{WIDMA.get(x["stan"], "")}</span>{opis}</div></div></li>''')
                 continue
-            m = l['meta']
-            lek.append(f'''<li><a class="poz" href="{l["slug"]}.html" data-lekcja="{l["slug"]}"><b><span class="nr">Lekcja {i + 1} · ok. {l["czas"]} min</span>{E(m["tytul"])}</b><span class="dalej" aria-hidden="true">›</span><span class="opis">{E(m.get("opis", ""))}<br><span class="maly">Zaktualizowano {data_pl(m["zaktualizowano"])}<span data-proc></span></span></span><span class="pasek"><i></i></span></a></li>''')
-        brakuje = len(p['plan']) - len(p['lekcje'])
+            lek.append(f'''<li><a class="kf" href="{l["slug"]}.html" data-lekcja="{l["slug"]}">{sym}<div><span>Lekcja {i + 1} · ok. {l["czas"]} min</span><b>{E(x["tytul"])}</b><span data-stan>{len(l["sekcje"])} {pl_liczba(len(l["sekcje"]), "sekcja", "sekcje", "sekcji")}</span></div><span class="odc" aria-hidden="true">{"<i></i>" * len(l["sekcje"])}</span></a></li>''')
         npyt = len(self.pytania_dane([p]))
-        term = self.terminy_html([p], z_nazwa=False)
+        npoj = len(p['pojecia'])
+        term = ''.join(f'<span class="term" data-termin="{t["data"]}">{ik(IK["kalendarz"])}<span><b>{E(t["co"])}</b> {data_pl(t["data"], False)}<span class="za ukryte"></span></span></span>' for t in sorted(p.get('terminy', []), key=lambda t: t['data']))
+        czytaj = f'<a class="btn ciemny" data-czytaj href="{p["lekcje"][0]["slug"]}.html">Zacznij: {E(p["lekcje"][0]["meta"].get("krotki") or p["lekcje"][0]["meta"]["tytul"])}</a>' if p['lekcje'] else ''
+        n, w = len(p['lekcje']), len(p['plan'])
+        ile = '' if not w else f'{n} {pl_liczba(n, "gotowa", "gotowe", "gotowych")} z {w}' if 0 < n < w else 'jeszcze powstają' if not n else str(n)
+        narz = ''.join([
+            f'<a class="nz" href="../../powtorka.html" id="nz-powtorka">{ik(IK["powtorka"])}<div><b>Powtórka na dziś</b><span data-ile>pytania, które warto odświeżyć</span></div></a>' if npyt and not archiwum else '',
+            f'<a class="nz" href="sprawdz.html">{ik(IK["pytanie"])}<div><b>Sprawdź się</b><span>{npyt} {pl_liczba(npyt, "pytanie", "pytania", "pytań")} z lekcji</span></div></a>' if npyt else '',
+            f'<a class="nz" href="pojecia.html">{ik(IK["ksiazka"])}<div><b>Pojęcia</b><span>{npoj} {pl_liczba(npoj, "definicja", "definicje", "definicji")}</span></div></a>' if npoj else ''])
         tresc = f'''<div class="strona">
-<a class="wstecz" href="../../index.html">‹ Przedmioty</a>
-{f'<div class="archiwum-info">Archiwum: {E(self.semestry[p["semestr"]]["nazwa"])}. Materiały mogą być nieaktualne.</div>' if archiwum else ''}
-<div class="naglowek-strony"><h1>{E(p["nazwa"])}</h1>{f'<p class="mute">{E(p["opis"])}</p>' if p.get("opis") else ''}</div>
-<div class="start"><div>
-{f'<p class="mute plan-info">{f"Gotowe: {self.ile_lekcji(p)}. Wygaszone pozycje to reszta zakresu, której jeszcze tu nie ma." if p["lekcje"] else "Lekcje jeszcze powstają. Poniżej jest cały zakres."}</p>' if brakuje else ''}
-<ul class="lekcje">{"".join(lek) or '<li><div class="poz nieaktywny"><b>Lekcje w przygotowaniu</b></div></li>'}</ul>
-</div><div class="boczne">
-{f'<div class="karta" data-karta-terminow><h2>Terminy</h2>{term}</div>' if term else ''}
-{f'<div class="karta"><h2>Pojęcia</h2><p>Wszystkie definicje z lekcji tego przedmiotu, z wyszukiwarką.</p><a class="btn drugi" href="pojecia.html">Pojęcia ({len(p["pojecia"])})</a></div>' if p['pojecia'] else ''}
-{f'<div class="karta"><h2>Sprawdź się</h2><p>Wszystkie pytania naraz, w losowej kolejności. Nieobowiązkowe.</p><a class="btn drugi" href="sprawdz.html">Pytania ({npyt})</a></div>' if npyt else ''}
-</div></div></div>'''
-        self.strona(f'p/{p["id"]}/index.html', p['nazwa'], tresc, 'przedmiot', 'start', opis=p.get('opis', ''), dane={'indeks': self.indeks()}, body_atr=f' data-przedmiot="{p["id"]}"')
+{self.okladka(p["nazwa"], E(p.get("opis", "")), ('../../index.html', 'Przedmioty'), self.symbol(p), dol=term + czytaj, klasa='przedmiotu')}
+{f'<div class="info">Archiwum: {E(self.semestry[p["semestr"]]["nazwa"])}. Materiały mogą być nieaktualne.</div>' if archiwum else ''}
+{f'<div class="narzedzia-p">{narz}</div>' if narz else ''}
+<h2 class="sh">Lekcje <small>{ile}</small></h2>
+<ul class="kafle-lekcji">{"".join(lek) or '<li><div class="kf widmo"><div><b>Lekcje w przygotowaniu</b></div></div></li>'}</ul>
+</div>'''
+        self.strona(f'p/{p["id"]}/index.html', p['nazwa'], tresc, 'przedmiot', 'start', opis=p.get('opis', ''), kolor=p.get('kolor', 'piasek'),
+                    dane={'indeks': self.indeks(), 'pytania-id': self.pytania_id(), 'terminy-dane': self.terminy_dane()}, body_atr=f' data-przedmiot="{p["id"]}"')
 
     def strona_pojec(self, p):
-        poj = sorted(p['pojecia'].items(), key=lambda kv: kv[1]['termin'].lower())
-        pozycje = ''.join(f'<div id="p-{E(k)}"><dt>{E(v["termin"])}</dt><dd>{E(v["definicja"])}</dd><dd class="skad">Lekcja: <a href="{v["lekcja"]}.html">{E(v["krotki"])}</a></dd></div>' for k, v in poj)
-        tresc = f'''<div class="strona waska">
-<a class="wstecz" href="index.html">‹ {E(p["nazwa"])}</a>
-<div class="naglowek-strony"><h1>Pojęcia</h1><p class="mute">{E(p["nazwa"])} · {len(poj)} {pl_liczba(len(poj), "pojęcie", "pojęcia", "pojęć")}</p></div>
-<input class="szukaj" id="szukaj" type="search" placeholder="Szukaj pojęcia" aria-label="Szukaj pojęcia"><span class="maly" id="szukaj-wynik" style="margin-left:10px"></span>
-<dl class="slownik">{pozycje or '<p class="mute">Pojęcia pojawią się razem z lekcjami.</p>'}</dl>
-</div>'''
-        self.strona(f'p/{p["id"]}/pojecia.html', f'Pojęcia: {p["nazwa"]}', tresc, 'pojecia', 'start')
+        ALF = 'aąbcćdeęfghijklłmnńoóprsśtuvwxyzźż'
+        alfabet = lambda t: [ALF.find(z) + 1 if z in ALF else 0 for z in t.lower()]
+        grupy = {}
+        litera = lambda t: next((z for z in t.upper() if z.isalpha()), '#')
+        for k, v in sorted(p['pojecia'].items(), key=lambda kv: (alfabet(litera(kv[1]['termin'])), alfabet(kv[1]['termin']))):
+            z = litera(v['termin'])
+            grupy.setdefault(z, []).append((k, v))
+        lp = lambda i, z: f'lit-{i}'
+        npoj = len(p['pojecia'])
+        abc = ''.join(f'<a href="#{lp(i, z)}">{z}</a>' for i, z in enumerate(grupy))
+        bloki = ''.join(f'<section class="lit" id="{lp(i, z)}"><h2>{z}</h2><dl>' + ''.join(
+            f'<div id="p-{E(k)}"><dt>{E(v["termin"])}</dt><dd>{E(v["definicja"])}<a class="skad" href="{v["lekcja"]}.html">{self.symbol(p, v["lekcja"])}{E(v["krotki"])}</a></dd></div>' for k, v in poz) + '</dl></section>' for i, (z, poz) in enumerate(grupy.items()))
+        lead = f'<span class="pelna">{E(p["nazwa"])}, </span>{npoj} {pl_liczba(npoj, "definicja", "definicje", "definicji")}'
+        tresc = f'''<div class="strona">
+{self.okladka('Pojęcia', lead, self.cofnij_do(p), self.symbol(p))}
+''' + (f'''<div class="szuk">{ik(IK['lupa'])}<input id="szukaj" type="search" placeholder="Szukaj pojęcia" aria-label="Szukaj pojęcia"><span class="maly" id="szukaj-wynik" role="status"></span></div>
+<nav class="abc" aria-label="Litery">{abc}</nav>
+<div id="slownik">{bloki}</div>''' if npoj else '<div class="karta"><p class="mute">Pojęcia pojawią się razem z lekcjami.</p></div>') + '</div>'
+        self.strona(f'p/{p["id"]}/pojecia.html', f'Pojęcia: {p["nazwa"]}', tresc, 'pojecia', 'start', kolor=p.get('kolor', 'piasek'))
 
     def strona_sprawdz(self, p):
         dane = {'pytania': self.pytania_dane([p]), 'lekcje': [{'slug': l['slug'], 'krotki': l['meta'].get('krotki', '')} for l in p['lekcje'] if any(not q['tylko_w_lekcji'] for q in l['pytania'])], 'przedmiotUrl': f'p/{p["id"]}/index.html'}
-        tresc = f'''<div class="strona waska">
-<a class="wstecz" href="index.html">‹ {E(p["nazwa"])}</a>
-<div class="naglowek-strony"><h1>Sprawdź się</h1><p class="mute">Same pytania z lekcji, w losowej kolejności. Odpowiedz w myślach albo na piśmie, potem sprawdź i oceń, jak poszło. Oceny zapisują się tak samo jak w lekcjach.</p></div>
-<div class="karta" id="quiz-ustawienia"></div>
+        tresc = f'''<div class="strona">
+{self.okladka('Sprawdź się', 'Same pytania, bez tekstu lekcji. Nieobowiązkowe.', self.cofnij_do(p), self.symbol(p))}
+<div class="pol">
+<section class="karta panel-d">{ik(IK['powtorka'], 'ik d')}<h2>Powtórka na dziś</h2><p>Pytania, które warto dziś odświeżyć, z różnych przedmiotów. Trudne wracają szybciej, dobrze znane rzadziej.</p><p class="licz" id="ile-powtorka"></p><a class="btn" href="../../powtorka.html">Przejdź do powtórki</a></section>
+<section class="karta panel-d">{ik(IK['pytanie'], 'ik d')}<h2>Własny zestaw</h2><p>Pytania z tego przedmiotu w losowej kolejności. Oceny zapisują się tak samo jak w lekcjach.</p><div id="quiz-ustawienia"></div></section>
+</div>
 <div id="quiz"></div>
 </div>'''
-        self.strona(f'p/{p["id"]}/sprawdz.html', f'Sprawdź się: {p["nazwa"]}', tresc, 'sprawdz', 'start', dane={'pytania-dane': dane, 'terminy-dane': self.terminy_dane()})
+        self.strona(f'p/{p["id"]}/sprawdz.html', f'Sprawdź się: {p["nazwa"]}', tresc, 'sprawdz', 'start', kolor=p.get('kolor', 'piasek'),
+                    dane={'pytania-dane': dane, 'pytania-id': self.pytania_id(), 'terminy-dane': self.terminy_dane(), 'wyglad': self.wyglad([p])})
 
     def strona_powtorki(self):
         aktywne = self.terminy_dane()
-        tresc = '''<div class="strona waska">
-<a class="wstecz" href="index.html">‹ Przedmioty</a>
-<div class="naglowek-strony"><h1>Powtórka na dziś</h1><p class="mute" id="powtorka-opis">Wracają tu pytania, na które była już odpowiedź w lekcji: trudne szybciej, dobrze znane rzadziej, a przed kolokwium częściej. Pytania z różnych lekcji są wymieszane.</p></div>
+        tresc = f'''<div class="strona">
+{self.okladka('Powtórka na dziś', 'Wracają tu pytania, na które była już odpowiedź w lekcji: trudne szybciej, dobrze znane rzadziej, a przed kolokwium częściej. Pytania z różnych lekcji są wymieszane.', ('index.html', 'Przedmioty'))}
+<div class="pol">
 <div id="powtorka"></div>
 <section class="karta ukryte" id="powtorka-tematy"><h2>Najsłabsze tematy</h2><p class="maly">Według ostatniej oceny każdego pytania. Kliknij, żeby wrócić do lekcji.</p><ul></ul></section>
-<p class="maly" style="margin-top:22px">Najwyżej 10 pytań dziennie. Po przerwie nic się nie nawarstwia: następnego dnia też czeka najwyżej jedna porcja. Po ostatnim terminie przedmiotu jego pytania przestają wracać.</p>
+</div>
+<p class="maly powtorka-uwagi">Najwyżej 10 pytań dziennie. Po przerwie nic się nie nawarstwia: następnego dnia też czeka najwyżej jedna porcja. Po ostatnim terminie przedmiotu jego pytania przestają wracać.</p>
 </div>'''
+        akt = [p for p in self.przedmioty if p['id'] in aktywne]
         self.strona('powtorka.html', 'Powtórka na dziś', tresc, 'powtorka', 'start',
-                    dane={'pytania-dane': self.pytania_dane([p for p in self.przedmioty if p['id'] in aktywne]), 'terminy-dane': aktywne})
+                    dane={'pytania-dane': self.pytania_dane(akt), 'terminy-dane': aktywne, 'wyglad': self.wyglad(akt)})
 
     def strona_lekcji(self, p, l):
         m = l['meta']
         n = len(l['sekcje'])
-        spis = ''.join(f'<li class="widmo"><a href="#{E(s["id"])}"><span>{E(s["tytul"])}<small>{WIDMA.get(s["widmo"], "")}</small></span></a></li>' if s['widmo'] is not None else f'<li data-sek="{E(s["id"])}"{" class=\"podstawa\"" if s.get("podstawa") else ""}><button type="button" class="st" aria-pressed="false" title="Zaznacz albo odznacz jako przerobioną"><span class="sr">Przerobiona: {E(s["tytul"])}</span></button><a href="#{E(s["id"])}"><span>{E(s["tytul"])}{"<small>podstawa, poza wymaganiami</small>" if s.get("podstawa") else ""}</span></a></li>' for s in l['spis'])
+        def poz_spisu(s, nr):
+            if s['widmo'] is not None:
+                return f'<li class="widmo"><a href="#{E(s["id"])}"><span>{E(s["tytul"])}<small>{WIDMA.get(s["widmo"], "")}</small></span></a></li>'
+            podst = s.get('podstawa')
+            return (f'<li data-sek="{E(s["id"])}"><button type="button" class="st" aria-pressed="false" title="Zaznacz albo odznacz jako przerobioną"><span class="lp" aria-hidden="true">{nr}</span>{ik(IK["ok"])}<span class="sr">Przerobiona: {E(s["tytul"])}</span></button>'
+                    f'<a href="#{E(s["id"])}"><span>{E(s["tytul"])}{"<small>podstawa, poza wymaganiami</small>" if podst else ""}</span></a></li>')
+        numery = {s['id']: i + 1 for i, s in enumerate(l['sekcje'])}
+        spis = ''.join(poz_spisu(s, numery.get(s['id'])) for s in l['spis'])
         zr = ''.join(f'<li>{E(z.get("opis", ""))} <span class="maly">({ZRODLA_TYPY.get(z.get("typ"), z.get("typ"))})</span></li>' for z in m.get('zrodla', []))
         zm = ''.join(f'<li><span class="mute">{data_krotka(z["data"])}.{z["data"][:4]}</span><span>{E(z["opis"])}</span></li>' for z in m.get('zmiany', []))
         npyt = len(l['pytania'])
+        nr = next((i + 1 for i, x in enumerate(p['plan']) if x['slug'] == l['slug']), None)
+        nad = ' · '.join(x for x in [f'Lekcja {nr} z {len(p["plan"])}' if nr and len(p['plan']) > 1 else '', E(m.get('nadtytul', ''))] if x)
+        meta = (f'<div class="metryka"><span>ok. {l["czas"]} min</span>{f"<span>{npyt} {pl_liczba(npyt, 'pytanie', 'pytania', 'pytań')}</span>" if npyt else ""}<span>zaktualizowano {data_pl(m["zaktualizowano"], False)}</span></div>')
+        odc = ''.join(f'<i data-sek="{E(s["id"])}"></i>' for s in l['sekcje'])
+        dol = f'<div class="okl-p"><span class="odc" aria-hidden="true">{odc}</span><span data-postep-tekst>{n} {pl_liczba(n, "sekcja", "sekcje", "sekcji")}</span></div><a class="btn ciemny ukryte" id="czytaj-dalej" href="#"></a>'
+        narz = lambda kl, spisb: f'''<div class="{kl}">{f'<button type="button" class="chip" id="spis-mobil">{ik(IK["spis"])}Spis treści</button>' if spisb else ''}<button type="button" class="chip" data-skupienie>{ik(IK["skupienie"])}Skupienie</button>{f'<a class="chip" href="pojecia.html">{ik(IK["ksiazka"])}Pojęcia</a>' if p["pojecia"] else ''}</div>'''
         tresc = f'''<div class="postep-lekcji" aria-hidden="true"><i></i></div>
+<div class="strona lekcja">
+{self.okladka(m["tytul"], cofnij=self.cofnij_do(p), symbol=self.symbol(p, l["slug"]), nad=nad, pod=meta, dol=dol, klasa="lekcji")}
+{narz("narzedzia", True)}
 <div class="lek">
-<nav class="spis" aria-label="Spis treści lekcji"><p class="maly">{E(m.get("krotki", ""))} · <span data-spis-nr>1/{n}</span></p><ol>{spis}</ol></nav>
+<nav class="spis" aria-label="Spis treści lekcji"><p class="maly" data-spis-licznik>0 z {n} sekcji</p><ol>{spis}</ol>{narz("spis-narzedzia", False)}</nav>
 <article class="tresc">
-<header>
-<a class="wstecz" href="index.html">‹ {E(p["nazwa"])}</a>
-{f'<p class="nadtytul">{E(m["nadtytul"])}</p>' if m.get('nadtytul') else ''}
-<h1>{E(m["tytul"])}</h1>
-<div class="metryka"><span>ok. {l["czas"]} min</span><span>{n} {pl_liczba(n, "sekcja", "sekcje", "sekcji")}</span>{f'<span>{npyt} {pl_liczba(npyt, "pytanie", "pytania", "pytań")}</span>' if npyt else ''}<span>zaktualizowano {data_pl(m["zaktualizowano"])}</span><span data-postep-tekst></span></div>
-<div class="narzedzia"><button type="button" class="chip" id="skupienie">{'<svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>'}Tryb skupienia</button><a class="chip" href="pojecia.html">Pojęcia przedmiotu</a></div>
-<div class="spis-mobil"><button type="button" class="chip" id="spis-mobil"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>Spis treści · <span data-spis-licznik>0/{n}</span></button></div>
-</header>
-<div class="wznow ukryte" id="wznow"></div>
 {przetworz_tresc(l, [x["slug"] for x in p["plan"] if x["lekcja"] is None])}
 <div class="koniec">
-<div class="karta ukryte" id="do-powtorki"><h2>Te pytania sprawiły trudność</h2><p class="mute" data-wraca>Wrócą same w <a href="../../powtorka.html">Powtórce na dziś</a>, nie trzeba o nich pamiętać.</p><ul></ul></div>
+<div class="karta barwna ukryte" id="do-powtorki"><h2>Te pytania sprawiły trudność</h2><p class="mute" data-wraca>Wrócą same w <a href="../../powtorka.html">Powtórce na dziś</a>, nie trzeba o nich pamiętać.</p><ul></ul></div>
 {f'<div class="karta"><h2>Sprawdź się</h2><p>Wszystkie pytania z tej lekcji w losowej kolejności, bez tekstu dookoła. Dla chętnych.</p><a class="btn drugi" href="sprawdz.html?lekcja={l["slug"]}">Tryb pytań</a></div>' if npyt else ''}
 <div class="karta"><h2>Źródła</h2><ul>{zr}</ul><p class="maly" style="margin-top:10px">Opracowanie studenckie, pisane własnymi słowami na podstawie powyższych źródeł. Fragmenty spoza zajęć są oznaczone.</p></div>
 <div class="karta"><h2>Historia zmian</h2><ul class="zmiany">{zm}</ul></div>
 </div>
 </article>
 </div>
+</div>
 <button type="button" class="wyjdz-skupienie" id="wyjdz-skupienie" title="Wyjdź z trybu skupienia (Esc)"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>Wyjdź z trybu skupienia</button>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><marker id="grot" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--tekst)"/></marker></defs></svg>'''
         dane = {'terminy-dane': self.terminy_dane(), 'lekcja-dane': {'klucz': f'{p["id"]}/{l["slug"]}', 'tytul': m['tytul'], 'przedmiot': p['nazwa'], 'krotki': m.get('krotki', ''),
                                 'pojecia': {k: {'termin': v['termin'], 'definicja': v['definicja']} for k, v in p['pojecia'].items() if k in l['uzycia']},
                                 'pojeciaUrl': f'p/{p["id"]}/pojecia.html', 'zglaszanie': self.S.get('zglaszanie', {})}}
-        self.strona(f'p/{p["id"]}/{l["slug"]}.html', m['tytul'], tresc, 'lekcja', 'start', opis=m.get('opis', ''), dane=dane)
+        self.strona(f'p/{p["id"]}/{l["slug"]}.html', m['tytul'], tresc, 'lekcja', 'start', opis=m.get('opis', ''), dane=dane, kolor=p.get('kolor', 'piasek'))
 
     def wszystkie_zmiany(self):
         z = []
@@ -630,13 +742,13 @@ class Budowa:
     def strona_nowosci(self):
         z = self.wszystkie_zmiany()
         lista = ''.join(f'<li><span class="mute">{data_pl(x["data"])}</span><span><a href="{x["url"]}">{E(x["tytul"])}</a> <span class="maly">({E(x["przedmiot"])})</span><br>{E(x["opis"])}</span></li>' for x in z)
-        tresc = f'''<div class="strona waska"><div class="naglowek-strony"><h1>Co nowego</h1><p class="mute">Nowe lekcje i poprawki, od najnowszych.</p></div>
+        tresc = f'''<div class="strona">{self.okladka('Co nowego', 'Nowe lekcje i poprawki, od najnowszych.', ('index.html', 'Przedmioty'), klasa='mala neutralna')}
 <div class="karta">{f'<ul class="nowosci zmiany">{lista}</ul>' if z else '<p class="mute">Na razie nic. Pierwsze lekcje są w przygotowaniu.</p>'}</div></div>'''
         self.strona('nowosci.html', 'Co nowego', tresc, 'nowosci', None)
 
     def strona_oznaczone(self):
-        tresc = '''<div class="strona waska"><div class="naglowek-strony"><h1>Moje oznaczone</h1><p class="mute">Sekcje oznaczone przyciskiem „Oznacz” we wszystkich lekcjach.</p></div><div id="oznaczone"></div></div>'''
-        self.strona('oznaczone.html', 'Moje oznaczone', tresc, 'oznaczone', None, dane={'indeks': self.indeks()})
+        tresc = f'''<div class="strona">{self.okladka('Moje oznaczone', 'Sekcje oznaczone zakładką we wszystkich lekcjach.', ('index.html', 'Przedmioty'), klasa='mala neutralna')}<div id="oznaczone"></div></div>'''
+        self.strona('oznaczone.html', 'Moje oznaczone', tresc, 'oznaczone', None, dane={'indeks': self.indeks(), 'wyglad': self.wyglad(self.przedmioty)})
 
     def strona_archiwum(self):
         bloki = []
@@ -644,12 +756,12 @@ class Budowa:
             if s.get('aktualny'): continue
             ps = [p for p in self.przedmioty if p.get('semestr') == s['id'] and not p.get('ukryty')]
             bloki.append(f'<div class="grupa"><h2>{E(s["nazwa"])}</h2><ul class="lista">' + ''.join(f'<li><a class="poz" href="p/{p["id"]}/index.html"><b>{E(p["nazwa"])}</b><span class="dalej">›</span><span class="opis">{len(p["lekcje"])} {pl_liczba(len(p["lekcje"]), "lekcja", "lekcje", "lekcji")}</span></a></li>' for p in ps) + '</ul></div>')
-        tresc = f'''<div class="strona waska"><div class="naglowek-strony"><h1>Poprzednie semestry</h1><p class="mute">Lekcje z zakończonych semestrów. Nie ma ich na stronie głównej, ale postęp i oznaczenia zostają.</p></div>
+        tresc = f'''<div class="strona">{self.okladka('Poprzednie semestry', 'Lekcje z zakończonych semestrów. Nie ma ich na stronie głównej, ale postęp i oznaczenia zostają.', ('index.html', 'Przedmioty'), klasa='mala neutralna')}
 {"".join(bloki) or '<div class="karta"><p class="mute">Na razie jest tylko bieżący semestr.</p></div>'}</div>'''
         self.strona('archiwum.html', 'Poprzednie semestry', tresc, 'archiwum', None)
 
     def strona_404(self):
-        tresc = '<div class="strona waska"><div class="naglowek-strony"><h1>Nie ma takiej strony</h1><p class="mute">Możliwe, że lekcja zmieniła adres albo jeszcze jej nie ma.</p></div><a class="btn" href="/psychologia-panel/index.html">Przejdź do przedmiotów</a></div>'
+        tresc = f'''<div class="strona">{self.okladka('Nie ma takiej strony', 'Możliwe, że lekcja zmieniła adres albo jeszcze jej nie ma.', klasa='mala neutralna')}<div class="wiersz"><a class="btn" href="/psychologia-panel/index.html">Przejdź do przedmiotów</a></div></div>'''
         self.strona('404.html', 'Nie ma takiej strony', tresc, 'brak', None)
         sc = os.path.join(WYJ, '404.html')
         t = open(sc, encoding='utf-8').read().replace('<head>\n', '<head>\n<base href="/psychologia-panel/">\n', 1)
