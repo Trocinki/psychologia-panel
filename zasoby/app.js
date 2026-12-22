@@ -713,20 +713,49 @@ function pojecia(D) {
   addEventListener('resize', zamknij);
 }
 
+/* Na telefonie tabela z trzema i więcej kolumnami zmienia się w karty (CSS: .tabela.karty): wiersz to karta,
+   a każde pole ma nad sobą nazwę kolumny. Tu zapisujemy te nazwy w data-kol. */
+function podpiszKolumny(t) {
+  const [glowa, ...wiersze] = [...t.rows];
+  if (!glowa || glowa.cells.length < 3 || [...glowa.cells].some(c => c.tagName !== 'TH')) return false;
+  const kol = [...glowa.cells].map(c => c.textContent.trim()), zajete = [];
+  glowa.classList.add('glowa');
+  wiersze.forEach((w, r) => {
+    let k = 0;
+    [...w.cells].forEach(c => {
+      while (zajete[r]?.[k]) k++;
+      const nazwy = kol.slice(k, k + c.colSpan).filter(Boolean);
+      if (nazwy.length) c.dataset.kol = nazwy.join(' / ');
+      for (let i = 0; i < c.rowSpan; i++) for (let j = 0; j < c.colSpan; j++) (zajete[r + i] ??= [])[k + j] = true;
+      k += c.colSpan;
+    });
+  });
+  /* pole wspólne dla kilku wierszy (rowspan): na kartach każdy wiersz pokazuje je u siebie */
+  $$('td[rowspan]:not(.ukryj)', t).forEach(c => {
+    for (let i = 1, w = c.parentElement.nextElementSibling; i < c.rowSpan && w; i++, w = w.nextElementSibling) {
+      const kopia = c.cloneNode(true);
+      kopia.removeAttribute('rowspan'); kopia.classList.add('powt'); w.append(kopia);
+    }
+  });
+  return true;
+}
+
 /* tabele porównawcze z zasłoniętymi komórkami */
 function tabele() {
   $$('.tresc table').forEach(t => {
     if (t.parentElement.classList.contains('tabela')) return;
     const w = document.createElement('div'); w.className = 'tabela';
     t.before(w); w.append(t);
+    w.classList.toggle('karty', podpiszKolumny(t));
     if (t.dataset.tytul && !t.querySelector('caption')) t.prepend(el(`<caption>${esc(t.dataset.tytul)}</caption>`));
     const ukr = $$('td.ukryj', t);
     /* tabelę szerszą niż ekran da się przewinąć klawiaturą */
     if (!ukr.length) { w.tabIndex = 0; w.setAttribute('role', 'region'); w.setAttribute('aria-label', t.querySelector('caption')?.textContent || 'Tabela'); }
     if (!ukr.length) return;
     /* etykieta tylko na zasłoniętym polu: na odsłoniętym czytnik ekranu ma przeczytać treść */
-    function opisz(c) { if (c.classList.contains('odkryta')) c.removeAttribute('aria-label'); else c.setAttribute('aria-label', 'Pole zasłonięte. Odsłoń'); }
+    function opisz(c) { if (c.classList.contains('odkryta')) c.removeAttribute('aria-label'); else c.setAttribute('aria-label', (c.dataset.kol ? c.dataset.kol + ': pole' : 'Pole') + ' zasłonięte. Odsłoń'); }
     ukr.forEach(c => {
+      const kom = document.createElement('span'); kom.className = 'kom'; kom.append(...c.childNodes); c.append(kom);
       c.tabIndex = 0; c.setAttribute('role', 'button'); opisz(c);
       const prz = () => { c.classList.toggle('odkryta'); opisz(c); licz(); };
       c.addEventListener('click', prz);
