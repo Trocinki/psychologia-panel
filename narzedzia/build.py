@@ -181,8 +181,9 @@ def wczytaj_lekcje(sciezka, pid):
     }, problemy
 
 
-def przetworz_tresc(lek):
-    """Dodaje nagłówki sekcji (z data-tytul) i numerację."""
+def przetworz_tresc(lek, widma=()):
+    """Dodaje nagłówki sekcji (z data-tytul) i numerację.
+    widma = adresy lekcji z planu, których jeszcze nie ma: linki do nich prowadzą na stronę przedmiotu, gdzie widać widmo."""
     n = len(lek['sekcje'])
     licznik = [0]
     def zamien(m):
@@ -200,6 +201,7 @@ def przetworz_tresc(lek):
     t = re.sub(r'<section(\s[^>]*)?>', lambda m: zamien(m) if m.group(1) else m.group(0), lek['tresc'])
     # plakietka na mniejszych blokach z data-zakres="podstawa"
     t = re.sub(r'(<(p|li|aside|figure)\b[^>]*\bdata-zakres="podstawa"[^>]*>)', r'\1<span class="plakietka-zakres">podstawa, poza wymaganiami</span> ', t)
+    if widma: t = re.sub(r'href="(' + '|'.join(map(re.escape, widma)) + r')\.html(#[^"]*)?"', 'href="index.html" title="Ta lekcja jeszcze powstaje"', t)
     return t
 
 # ---------------------------------------------------------------- szablon strony
@@ -599,7 +601,7 @@ class Budowa:
 <div class="spis-mobil"><button type="button" class="chip" id="spis-mobil"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>Spis treści · <span data-spis-licznik>0/{n}</span></button></div>
 </header>
 <div class="wznow ukryte" id="wznow"></div>
-{przetworz_tresc(l)}
+{przetworz_tresc(l, [x["slug"] for x in p["plan"] if x["lekcja"] is None])}
 <div class="koniec">
 <div class="karta ukryte" id="do-powtorki"><h2>Te pytania sprawiły trudność</h2><p class="mute" data-wraca>Wrócą same w <a href="../../powtorka.html">Powtórce na dziś</a>, nie trzeba o nich pamiętać.</p><ul></ul></div>
 {f'<div class="karta"><h2>Sprawdź się</h2><p>Wszystkie pytania z tej lekcji w losowej kolejności, bez tekstu dookoła. Dla chętnych.</p><a class="btn drugi" href="sprawdz.html?lekcja={l["slug"]}">Tryb pytań</a></div>' if npyt else ''}
