@@ -325,10 +325,14 @@ html[data-motyw=swiateczny] .postep-lekcji i{background:repeating-linear-gradien
   .lek{grid-template-columns:minmax(0,1fr);margin-top:22px;padding:0 4px}
   .spis{display:none}
   /* na telefonie spis wraca razem z górnym paskiem, przy przewijaniu w górę */
-  .narzedzia{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;position:sticky;top:-70px;z-index:14;transition:top .28s cubic-bezier(.2,.7,.2,1);width:fit-content}
+  /* schowany pasek ma być w całości nad ekranem, z zapasem na większy tekst systemowy */
+  .narzedzia{display:flex;gap:8px;margin-top:12px;position:sticky;top:-240px;z-index:14;transition:top .28s cubic-bezier(.2,.7,.2,1);width:fit-content}
   html:not(.gora-schowana) .narzedzia{top:72px}
+  html:not(.gora-schowana):has(.narzedzia){--nad:128px}
+  .narzedzia .chip{white-space:nowrap}
 }
-@media (max-width:400px){.narzedzia{gap:6px}.narzedzia .chip{padding:0 11px;gap:6px}}
+@media (max-width:400px){.narzedzia{gap:6px;width:auto}.narzedzia .chip{flex:1 1 auto;min-width:0;justify-content:center;padding:0 6px;gap:6px;font-size:14.5px}}
+@media (max-width:349px){.narzedzia .ik{display:none}}
 dialog{border:0;border-radius:var(--r);background:var(--karta);color:var(--tekst);box-shadow:var(--cienH);padding:22px 22px 18px;width:min(560px,calc(100% - 24px));max-height:calc(100vh - 40px)}
 dialog::backdrop{background:rgb(20 14 10/.45)}
 dialog h2{font-size:21px;margin-bottom:12px}
