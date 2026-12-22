@@ -561,6 +561,40 @@ html.skupienie .wyjdz-skupienie .ik{width:18px;height:18px}
   .lit dl>div{grid-template-columns:minmax(0,1fr);gap:4px;padding:14px 0}
 }
 
+/* animacje za osiągnięcia: tu stan końcowy, ruch dokłada app.js */
+.nagroda{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;border-radius:0;padding:0;background:var(--k2);box-shadow:none;overflow:hidden auto;--rozsyp:color-mix(in srgb,var(--ki) 55%,var(--karta))}
+dialog.nagroda[open]{animation:none}
+.nagroda-s{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:28px 20px calc(28px + env(safe-area-inset-bottom));outline:0}
+.nagroda-obraz{position:relative;display:grid;place-items:center;margin-bottom:30px}
+.tarcza{display:grid;place-items:center;width:min(62vw,40vh,300px);aspect-ratio:1;border-radius:50%;background:var(--k1);box-shadow:0 14px 40px color-mix(in srgb,var(--ki) 16%,transparent)}
+.nagroda .tarcza .sym{width:64%;stroke-width:1.9;margin:0}
+.cala .nagroda-obraz{grid-template-columns:repeat(var(--ile),auto);gap:min(3.5vw,18px)}
+.cala .tarcza{width:min(25vw,14vh,128px)}
+.nagroda.cala .tarcza .sym{width:62%;stroke-width:2.8}
+.zrodlo{position:absolute;left:50%;top:50%;width:0;height:0;pointer-events:none}
+.drobina{position:absolute;display:block;pointer-events:none;will-change:transform}
+.drobina.kreska{width:18px;height:5px;margin:-2px -9px;border-radius:3px;background:currentColor}
+.drobina.kolko{width:13px;height:13px;margin:-6px;border-radius:50%;border:3px solid currentColor}
+.drobina.kropka{width:9px;height:9px;margin:-4px;border-radius:50%;background:currentColor}
+.drobina.snieg{width:22px;height:22px;margin:-11px;max-width:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.nagroda h2{font-size:clamp(28px,7vw,42px);margin:0 0 8px}
+.nagroda-n{font-size:18px;line-height:1.4;max-width:30em;margin:0;text-wrap:balance}
+.nagroda .odc{flex:none;width:min(320px,76vw);margin:22px 0 10px}
+.nagroda .odc i{height:10px;transform-origin:left}
+.nagroda-o{margin:0;font-size:16px;color:color-mix(in srgb,var(--tekst) 84%,var(--k2))}
+.nagroda .wiersz{justify-content:center;margin-top:28px;gap:12px}
+.gotowe{align-items:center!important;text-align:center;overflow:hidden}
+.strona:has(.gotowe) .okl .lead{display:none}
+.gotowe-r{position:relative;width:176px}
+.gotowe-r svg:not(.drobina){display:block;width:100%;overflow:visible}
+.gotowe-r circle{transform-box:fill-box;transform-origin:center}
+.gotowe .o2{fill:var(--ki)}.gotowe .o1{fill:color-mix(in srgb,var(--ki) 48%,var(--k1))}.gotowe .o0{fill:var(--karta);stroke:var(--ki);stroke-width:2.5}
+.gotowe .ptaszek{fill:none;stroke:var(--ki);stroke-width:8;stroke-linecap:round;stroke-linejoin:round}
+.gotowe .drobina{--rozsyp:var(--k2)}
+.gotowe .qz-wynik,.gotowe .wiersz{justify-content:center}
+.gotowe .lepiej{font-weight:700}
+@media (max-width:420px){.nagroda .wiersz .btn{flex:1 1 100%}}
+
 /* szukaj we wszystkich lekcjach */
 .szukanie{max-width:820px}
 .szukanie h1{font-size:34px;margin-top:10px}

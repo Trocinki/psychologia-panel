@@ -317,6 +317,8 @@ function planPowtorki(istnieje) {
   return { znane: wszystkie.length, poTerminach: !wszystkie.length && ocenione.some(k => k.split('/')[0] in TERMINY), czekaja, ile: Math.min(zostalo, czekaja.length), zrobione: st.n, zaDni: czekaja.length > zostalo ? 1 : nast === null ? null : nast - dzis };
 }
 const pytan = n => `${n} ${n === 1 ? 'pytanie' : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14)) ? 'pytania' : 'pytań'}`;
+const odmien = (n, a, b, c) => `${n} ${n === 1 ? a : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14)) ? b : c}`;
+const ileSekcji = n => odmien(n, 'sekcja', 'sekcje', 'sekcji');
 const minut = n => `ok. ${Math.max(1, Math.round(n * 0.75))} min`;
 const kiedySlownie = n => n <= 1 ? 'jutro' : `za ${n} dni`;
 const opisPowtorki = s => s.ile ? `${pytan(s.ile)}, ${minut(s.ile)}` : s.zrobione ? 'zrobiona na dziś' : s.zaDni ? `następna ${kiedySlownie(s.zaDni)}` : s.poTerminach ? 'przedmioty są już po terminach' : 'ruszy po pierwszych pytaniach z lekcji';
@@ -412,6 +414,77 @@ function stronaJak() {
   if (!wczytaj('pp-wprowadzenie', null)) $('#pierwszy-raz')?.classList.remove('ukryte');
 }
 
+/* ---------- animacje za osiągnięcia ----------
+   Celowo rzadkie: raz za ukończenie lekcji i raz za ukończenie przedmiotu (pp-nagrody), a w powtórce raz dziennie.
+   Stan końcowy jest w CSS, animacje tylko do niego prowadzą, więc przy ograniczonym ruchu widać od razu gotowy ekran. */
+const RUCH = () => !matchMedia('(prefers-reduced-motion:reduce)').matches;
+const LAGODNIE = 'cubic-bezier(.2,.7,.2,1)', SPREZYNA = 'cubic-bezier(.3,1.7,.5,1)';
+const animuj = (n, klatki, ms, po = 0, krzywa = LAGODNIE) => n.animate(klatki, { duration: ms, delay: po, easing: krzywa, fill: 'backwards' });
+/* symbol rysuje się kreską, część po części; zwraca czas zakończenia */
+function rysujKreska(svg, po, ms) {
+  $$('path', svg).forEach(p => { const cz = p.getAttribute('d').split(/(?=M)/); if (cz.length > 1) { p.before(...cz.map(d => { const k = p.cloneNode(); k.setAttribute('d', d); return k; })); p.remove(); } });
+  const cz = $$('path,circle,rect,line,ellipse,polygon', svg), dl = cz.map(c => Math.max(6, c.getTotalLength())), suma = dl.reduce((a, b) => a + b, 0);
+  let t = po;
+  cz.forEach((c, i) => {
+    const d = dl[i], czas = Math.max(140, ms * d / suma);
+    c.animate([{ strokeDasharray: `${d} ${d + 9}`, strokeDashoffset: d, opacity: 0 }, { opacity: 1, offset: 0.04 }, { strokeDasharray: `${d} ${d + 9}`, strokeDashoffset: 0 }], { duration: czas, delay: t, easing: 'cubic-bezier(.45,.05,.35,1)', fill: 'backwards' });
+    t += czas * 0.82;
+  });
+  return t + ms * 0.05;
+}
+/* drobne kreski i kółka rozsypują się od symbolu; w motywie świątecznym także śnieżynki */
+function rozsyp(gdzie, ile, po, zasieg) {
+  const zima = H.dataset.motyw === 'swiateczny', k = zima ? ['#b3262e', '#d4a64a', '#4f9a63', 'var(--karta)'] : ['var(--ki)', 'var(--akcent)', 'var(--rozsyp)', 'var(--karta)'];
+  for (let i = 0; i < ile; i++) {
+    const n = el(zima && i % 3 === 0 ? '<svg class="drobina snieg" viewBox="0 0 24 24"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7"/></svg>' : `<i class="drobina ${['kreska', 'kolko', 'kropka'][i % 3]}"></i>`);
+    n.style.color = k[i % k.length];
+    gdzie.append(n);
+    const kat = 2 * Math.PI * (i + Math.random() * 0.8) / ile, r = zasieg * (0.55 + 0.45 * Math.random()), x = Math.cos(kat) * r * 1.15, y = Math.sin(kat) * r * 0.85, o = (Math.random() - 0.5) * 540;
+    n.animate([{ transform: 'translate(0,0) scale(.2)', opacity: 0 }, { opacity: 1, offset: 0.08 },
+      { transform: `translate(${x}px,${y}px) rotate(${o * 0.7}deg) scale(1)`, opacity: 1, offset: 0.55, easing: 'cubic-bezier(.4,0,.8,.6)' },
+      { transform: `translate(${x * 1.08}px,${y + 70 + 60 * Math.random()}px) rotate(${o}deg) scale(.8)`, opacity: 0 }],
+      { duration: 1300 + 700 * Math.random(), delay: po + 90 * Math.random(), easing: 'cubic-bezier(.1,.75,.3,1)', fill: 'both' }).finished.then(() => n.remove(), () => {});
+  }
+}
+/* pełny ekran w kolorze przedmiotu. symbole: jeden (lekcja) albo wszystkie (przedmiot) */
+function nagroda({ symbole, tytul, nazwa, opis, odcinki, przyciski }) {
+  const wiele = symbole.length > 1;
+  const dlg = el(`<dialog class="nagroda${wiele ? ' cala' : ''}" aria-labelledby="nagroda-t"><div class="nagroda-s" tabindex="-1">
+    <div class="nagroda-obraz" aria-hidden="true" style="--ile:${symbole.length > 6 || symbole.length < 4 ? 3 : Math.ceil(symbole.length / 2)}">${symbole.map(s => `<span class="tarcza">${s}</span>`).join('')}<span class="zrodlo"></span></div>
+    <h2 id="nagroda-t">${esc(tytul)}</h2><p class="nagroda-n">${esc(nazwa)}</p>
+    <span class="odc" aria-hidden="true">${'<i class="z"></i>'.repeat(odcinki)}</span><p class="nagroda-o">${esc(opis)}</p>
+    <div class="wiersz">${przyciski}</div></div></dialog>`);
+  document.body.append(dlg);
+  dlg.addEventListener('close', () => dlg.remove());
+  dlg.showModal();
+  dlg.querySelector('.nagroda-s').focus({ preventScroll: true });
+  if (RUCH()) {
+    const sz = Math.min(innerWidth, innerHeight), zr = $('.zrodlo', dlg);
+    dlg.animate([{ clipPath: 'circle(0% at 50% 42%)' }, { clipPath: 'circle(120% at 50% 42%)' }], { duration: 620, easing: 'cubic-bezier(.5,0,.2,1)' });
+    const tarcze = $$('.tarcza', dlg); let t = 420;
+    tarcze.forEach((n, i) => {
+      const pocz = t; t = rysujKreska(n.firstElementChild, pocz, wiele ? 620 : 1500);
+      animuj(n, [{ backgroundColor: 'transparent', boxShadow: '0 0 0 transparent' }, {}], 420, t - 60);
+      if (!wiele) animuj(n, [{ transform: 'scale(1)' }, { transform: 'scale(1.09)', offset: 0.35 }, { transform: 'scale(1)' }], 520, t - 40);
+      if (wiele) t = pocz + 230;
+    });
+    if (wiele) { t += 520; tarcze.forEach((n, i) => animuj(n, [{ transform: 'translateY(0)' }, { transform: 'translateY(-12px) scale(1.06)', offset: 0.4 }, { transform: 'none' }], 520, t + i * 60)); }
+    rozsyp(zr, wiele ? 44 : 26, t, sz * (wiele ? 0.62 : 0.46));
+    if (wiele) rozsyp(zr, 30, t + 480, sz * 0.8);
+    const wejdz = (s, po) => { const n = $(s, dlg); if (n) animuj(n, [{ opacity: 0, transform: 'translateY(14px)' }, {}], 460, t + po); };
+    wejdz('h2', 120); wejdz('.nagroda-n', 220); wejdz('.nagroda-o', 420); wejdz('.wiersz', 560);
+    $$('.odc i', dlg).forEach((n, i) => animuj(n, [{ transform: 'scaleX(0)', opacity: 0 }, {}], 300, t + 300 + i * Math.min(60, 600 / odcinki)));
+    /* stuknięcie w trakcie: od razu widać całość. Przyciski działają dopiero, gdy je widać */
+    let gotowe = false;
+    const koniec = () => { gotowe = true; };
+    setTimeout(koniec, t + 700);
+    const pomin = e => { if (gotowe) return; e.preventDefault(); e.stopPropagation(); dlg.getAnimations({ subtree: true }).forEach(a => a.finish()); koniec(); };
+    dlg.addEventListener('click', pomin, true);
+    dlg.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') pomin(e); }, true);
+  }
+  dlg.addEventListener('click', e => { if (e.target.closest('[data-zamknij]')) dlg.close(); });
+}
+
 /* ---------- lekcja ---------- */
 function stronaLekcji() {
   const D = daneJSON('lekcja-dane');
@@ -476,6 +549,36 @@ function stronaLekcji() {
     }
   }
 
+  /* nagroda za ukończenie lekcji albo całego przedmiotu: każda tylko raz, bez powtórek przy odznaczaniu i zaznaczaniu */
+  const PID = K.split('/')[0], cala = () => sekcje.length > 0 && sekcje.every(s => L.s[s.id]);
+  const zrobiona = l => { const s = l.slug === K.split('/')[1] ? L.s : (P.l[PID + '/' + l.slug] || {}).s || {}; return l.sekcje.every(x => s[x]); };
+  const calyPrzedmiot = () => D.komplet && D.calosc.length > 1 && D.calosc.every(zrobiona);
+  const zapamietaj = () => { const n = wczytaj('pp-nagrody', {}); if (cala() && !n[K]) n[K] = Date.now(); if (calyPrzedmiot() && !n[PID]) n[PID] = Date.now(); if (Object.keys(n).length) zapisz('pp-nagrody', n); };
+  function pokazNagrode(przedmiot) {
+    const ja = D.calosc.find(l => l.slug === K.split('/')[1]), i = D.calosc.indexOf(ja);
+    if (przedmiot) return nagroda({ symbole: D.calosc.map(l => l.symbol), tytul: 'Cały przedmiot przerobiony', nazwa: D.przedmiot, odcinki: D.calosc.length,
+      opis: `${odmien(D.calosc.length, 'lekcja', 'lekcje', 'lekcji')}, ${ileSekcji(D.calosc.reduce((a, l) => a + l.sekcje.length, 0))}`,
+      przyciski: `<a class="btn" href="index.html">Wróć do przedmiotu</a><button type="button" class="btn drugi" data-zamknij>Zostań w lekcji</button>` });
+    const dalej = D.calosc.slice(i + 1).concat(D.calosc.slice(0, i)).find(l => !zrobiona(l));
+    const oc = $$('.tresc .pytanie').map(q => P.q[K + '#' + q.id]).filter(Boolean), wiem = oc.filter(r => r[0] === 2).length;
+    nagroda({ symbole: [ja.symbol], tytul: 'Lekcja ukończona', nazwa: D.tytul, odcinki: sekcje.length,
+      opis: ileSekcji(sekcje.length) + (wiem ? `, „wiem” przy ${wiem} z ${$$('.tresc .pytanie').length} pytań` : ''),
+      przyciski: (dalej ? `<a class="btn" href="${esc(dalej.slug)}.html">Następna: ${esc(dalej.krotki)}</a>` : '<a class="btn" href="index.html">Wróć do przedmiotu</a>') + '<button type="button" class="btn drugi" data-zamknij>Zostań w lekcji</button>' });
+  }
+  let czekaNagroda = false;
+  function sprawdzNagrode() {
+    if (!cala() || czekaNagroda || wczytaj('pp-nagrody', {})[K]) return;
+    czekaNagroda = true;
+    const probuj = () => {
+      if (!cala()) { czekaNagroda = false; return; }
+      /* nie w trakcie pisania odpowiedzi, przy otwartym oknie ani w tle */
+      if (document.hidden || $('dialog[open]') || document.activeElement?.matches('textarea,input')) return setTimeout(probuj, 700);
+      const przedmiot = calyPrzedmiot() && !wczytaj('pp-nagrody', {})[PID];
+      zapamietaj(); czekaNagroda = false; pokazNagrode(przedmiot);
+    };
+    setTimeout(probuj, 600);
+  }
+
   /* sekcja przerobiona = przewinięta do końca ORAZ widoczna na ekranie wystarczająco długo
      (ok. 1/4 czasu czytania, min. 4 s, maks. 45 s). Ręczne odznaczenie wyłącza automat dla tej sekcji. */
   const czas = {}, prog = {}, widoczne = new Set(), koniecWidoczny = new Set();
@@ -488,11 +591,11 @@ function stronaLekcji() {
     koniecWidoczny.forEach(id => {
       if (!L.s[id] && !L.n[id] && czas[id] >= prog[id]) { L.s[id] = Date.now(); zm = true; }
     });
-    if (zm) { zapiszL(); odswiez(); }
+    if (zm) { zapiszL(); odswiez(); sprawdzNagrode(); }
   }
   function przelacz(id) {
     if (L.s[id]) { delete L.s[id]; L.n[id] = 1; } else { L.s[id] = Date.now(); delete L.n[id]; }
-    zapiszL(); odswiez();
+    zapiszL(); odswiez(); sprawdzNagrode();
   }
   document.addEventListener('click', e => {
     const b = e.target.closest('.spis .st'); if (!b) return;
@@ -620,6 +723,8 @@ function stronaLekcji() {
   pojecia(D);
   tabele(); eksploratory();
   odswiez(); sledz(); podswietlSzukane();
+  zapamietaj(); // lekcje ukończone wcześniej albo na innym urządzeniu nie dają animacji po czasie
+  { const pod = new URLSearchParams(location.search).get('podglad'); if (pod === 'lekcja' || pod === 'przedmiot') pokazNagrode(pod === 'przedmiot'); } // podgląd niczego nie zapisuje
   poZmianie = () => { wezL(); odswiez(); rysujPowtorke(); };
 }
 
@@ -975,14 +1080,35 @@ function stronaPowtorki() {
   function start() {
     const s = planPowtorki(jest); if (!s.ile) return ekran();
     wToku = true;
-    odpytuj(box, wybierz(s.czekaja, s.ile).map(k => pytania[k]), () => { const d = stanDnia(); d.n++; zapisz('pp-powtorka', d); }, w => {
+    const kolejka = wybierz(s.czekaja, s.ile), przed = kolejka.map(k => P.q[k][0]);
+    odpytuj(box, kolejka.map(k => pytania[k]), () => { const d = stanDnia(); d.n++; zapisz('pp-powtorka', d); }, w => {
       /* niewykorzystany dodatek nie zostaje jako zaległość */
       const d = stanDnia(); d.wiecej = Math.min(d.wiecej, Math.max(0, d.n - PORCJA)); zapisz('pp-powtorka', d);
-      wToku = false; ekran(w);
+      wToku = false; ekran(w, w.filter((o, i) => o > przed[i]).length);
     });
   }
-  function ekran(wyniki) {
+  /* koniec dziennej porcji: każda kropka to jedno pytanie. Raz dziennie, bez powtórki po dodatkowych pytaniach */
+  function gotoweNaDzis(wyniki, lepiej, s) {
+    const n = wyniki.length, r = 58, kropki = wyniki.map((o, i) => { const a = 2 * Math.PI * i / n - Math.PI / 2; return `<circle class="o${o}" cx="${(80 + r * Math.cos(a)).toFixed(1)}" cy="${(80 + r * Math.sin(a)).toFixed(1)}" r="9"/>`; }).join('');
+    box.innerHTML = `<div class="karta panel-d powtorka-stan gotowe"><div class="gotowe-r"><svg viewBox="0 0 160 160" aria-hidden="true">${kropki}<path class="ptaszek" d="M58 82l15 15 29-32"/></svg><span class="zrodlo"></span></div>
+      <h2>Na dziś gotowe</h2>${wynikiHTML(wyniki)}${lepiej ? `<p class="lepiej">${pytan(lepiej)} lepiej niż ostatnio</p>` : ''}
+      <p class="mute">${s.zaDni ? `Następna porcja ${kiedySlownie(s.zaDni)}.` : ''}</p>
+      <div class="wiersz"><a class="btn" href="${ROOT}index.html">Przejdź do przedmiotów</a>${s.czekaja.length ? '<button type="button" class="btn drugi" data-wiecej>Chcę jeszcze 5 pytań</button>' : ''}</div></div>`;
+    if (!RUCH()) return;
+    const k = $$('.gotowe circle', box), krok = Math.min(130, 900 / n);
+    k.forEach((c, i) => animuj(c, [{ transform: 'scale(0)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], 380, 200 + i * krok, SPREZYNA));
+    const t = 200 + n * krok + 160;
+    $('.ptaszek', box).animate([{ strokeDashoffset: 70, strokeDasharray: 70, opacity: 0 }, { opacity: 1, offset: 0.05 }, { strokeDashoffset: 0, strokeDasharray: 70 }], { duration: 460, delay: t, easing: LAGODNIE, fill: 'backwards' });
+    animuj($('.gotowe-r svg', box), [{ transform: 'scale(1)' }, { transform: 'scale(1.07)', offset: 0.4 }, { transform: 'scale(1)' }], 460, t + 300);
+    rozsyp($('.gotowe .zrodlo', box), 14, t + 320, 130);
+    $$('.gotowe>:not(.gotowe-r)', box).forEach((x, i) => animuj(x, [{ opacity: 0, transform: 'translateY(10px)' }, {}], 420, t + 260 + i * 80));
+  }
+  function ekran(wyniki, lepiej) {
     const s = planPowtorki(jest);
+    if (wyniki && wyniki.length && !s.ile && s.zrobione && !stanDnia().g) {
+      zapisz('pp-powtorka', Object.assign(stanDnia(), { g: 1 }));
+      gotoweNaDzis(wyniki, lepiej, s); podepnij(); return rysujTematy();
+    }
     let t;
     if (s.ile) t = `<h2>${wyniki && wyniki.length ? 'Zostało jeszcze' : 'Na dziś'}</h2><p class="licz"><b>${s.ile}</b> ${pytan(s.ile).replace(/^\d+ /, '')}, ${minut(s.ile)}</p><p>Możesz przerwać w dowolnej chwili, oceny zapisują się od razu.</p><button type="button" class="btn" data-start>${wyniki && wyniki.length ? 'Dokończ' : 'Zacznij'}</button>`;
     else if (s.zrobione) t = `<h2>Na dziś wystarczy</h2>${wyniki && wyniki.length ? wynikiHTML(wyniki) : ''}<p class="mute">${s.zaDni ? `Następna porcja ${kiedySlownie(s.zaDni)}.` : ''}</p>${s.czekaja.length ? '<button type="button" class="btn drugi" data-wiecej>Chcę jeszcze 5 pytań</button>' : ''}`;
@@ -990,12 +1116,15 @@ function stronaPowtorki() {
     else if (s.poTerminach) t = '<h2>Nic do powtórki</h2><p class="mute">Przedmioty, z których były pytania, są już po terminach.</p>';
     else t = `<h2>Tu pojawią się pytania z lekcji</h2><p class="mute">Odpowiedz w dowolnej lekcji na pytanie i oceń, jak poszło. Od następnego dnia zacznie wracać tutaj.</p><a class="btn" href="${ROOT}index.html">Przejdź do przedmiotów</a>`;
     box.innerHTML = `<div class="karta panel-d powtorka-stan">${t}</div>`;
+    podepnij(); rysujTematy();
+  }
+  function podepnij() {
     const b = box.querySelector('[data-start]'); if (b) b.onclick = start;
     const w = box.querySelector('[data-wiecej]'); if (w) w.onclick = () => { const d = stanDnia(); d.wiecej = d.n - PORCJA + 5; zapisz('pp-powtorka', d); start(); };
-    rysujTematy();
   }
   poZmianie = () => { if (!wToku) ekran(); };
   ekran();
+  if (new URLSearchParams(location.search).get('podglad') === '1') { gotoweNaDzis([2, 2, 1, 2, 0, 2, 1, 2, 2, 2], 3, { zaDni: 1, czekaja: [] }); podepnij(); } // podgląd niczego nie zapisuje
 }
 
 /* ---------- moje oznaczone ---------- */
@@ -1111,7 +1240,7 @@ function stronaUstawien() {
     const dlg = el(`<dialog aria-label="Wyczyść postęp"><h2>Wyczyścić postęp?</h2><p>Znikną przerobione sekcje, oznaczenia, oceny pytań i wpisane odpowiedzi na tym urządzeniu. Ustawienia wyglądu zostaną. Tego nie da się cofnąć, chyba że wcześniej wyeksportowano plik.</p><div class="wiersz"><button class="btn" type="button" data-t>Tak, wyczyść</button><button class="btn drugi" type="button" data-n>Anuluj</button></div></dialog>`);
     document.body.append(dlg);
     dlg.querySelector('[data-n]').onclick = () => dlg.close();
-    dlg.querySelector('[data-t]').onclick = () => { P = { v: 1, l: {}, q: {} }; zapiszP(); zapisz('pp-odpowiedzi', {}); zapisz('pp-powtorka', {}); dlg.close(); toast('Postęp wyczyszczony.'); };
+    dlg.querySelector('[data-t]').onclick = () => { P = { v: 1, l: {}, q: {} }; zapiszP(); zapisz('pp-odpowiedzi', {}); zapisz('pp-powtorka', {}); zapisz('pp-nagrody', {}); dlg.close(); toast('Postęp wyczyszczony.'); };
     dlg.addEventListener('close', () => dlg.remove());
     dlg.showModal();
   });

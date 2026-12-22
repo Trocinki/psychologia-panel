@@ -780,7 +780,10 @@ class Budowa:
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><marker id="grot" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--tekst)"/></marker></defs></svg>'''
         dane = {'terminy-dane': self.terminy_dane(), 'lekcja-dane': {'klucz': f'{p["id"]}/{l["slug"]}', 'tytul': m['tytul'], 'przedmiot': p['nazwa'], 'krotki': m.get('krotki', ''),
                                 'pojecia': {k: {'termin': v['termin'], 'definicja': v['definicja']} for k, v in p['pojecia'].items() if k in l['uzycia']},
-                                'pojeciaUrl': f'p/{p["id"]}/pojecia.html', 'zglaszanie': self.S.get('zglaszanie', {})}}
+                                'pojeciaUrl': f'p/{p["id"]}/pojecia.html', 'zglaszanie': self.S.get('zglaszanie', {}),
+                                # do animacji po ukończeniu lekcji i przedmiotu
+                                'komplet': len(p['lekcje']) == len(p['plan']),
+                                'calosc': [{'slug': x['slug'], 'krotki': x['meta'].get('krotki', ''), 'sekcje': [s['id'] for s in x['sekcje']], 'symbol': self.symbol(p, x['slug'])} for x in p['lekcje']]}}
         self.strona(f'p/{p["id"]}/{l["slug"]}.html', m['tytul'], tresc, 'lekcja', 'start', opis=m.get('opis', ''), dane=dane, kolor=p.get('kolor', 'piasek'))
 
     def wszystkie_zmiany(self):
