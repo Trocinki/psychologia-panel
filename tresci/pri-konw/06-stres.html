@@ -1,0 +1,745 @@
+<script type="application/json" id="meta">
+{
+  "tytul": "Stres i style radzenia sobie",
+  "krotki": "Stres",
+  "nadtytul": "Osobowość i stres, część 2 z 2",
+  "opis": "Transakcyjna teoria stresu Lazarusa i Folkman, ocena pierwotna i wtórna, dwie funkcje radzenia sobie, osiem strategii oraz style Endlera i Parkera mierzone kwestionariuszem CISS.",
+  "zaktualizowano": "2026-12-22",
+  "zmiany": [
+    {"data": "2026-12-22", "opis": "Pierwsza wersja."}
+  ],
+  "zrodla": [
+    {"typ": "zajecia", "opis": "Materiały z zajęć o transakcyjnym modelu stresu i radzeniu sobie według Lazarusa i Folkman, 2026"},
+    {"typ": "zajecia", "opis": "Materiały z zajęć „Stres w ujęciu temperamentu” (style radzenia sobie, WCQ i CISS), materiały prowadzącej o stresie, klucz do kwestionariusza CISS i lista zagadnień na kolokwium"},
+    {"typ": "podrecznik", "opis": "Strelau, J. (2002). Psychologia różnic indywidualnych. Scholar, s. 296–301"},
+    {"typ": "spoza", "opis": "Folkman, S., Lazarus, R. S., Dunkel-Schetter, C., DeLongis, A., Gruen, R. J. (1986). Dynamics of a stressful encounter. Journal of Personality and Social Psychology, 50(5), 992–1003 oraz opis skal kwestionariusza Ways of Coping (na czym polega każda z ośmiu strategii)"},
+    {"typ": "spoza", "opis": "Folkman, S., Lazarus, R. S., Gruen, R. J., DeLongis, A. (1986). Appraisal, coping, health status, and psychological symptoms. Journal of Personality and Social Psychology, 50(3), 571–579 (które strategie dotyczą problemu, a które emocji)"}
+  ],
+  "pojecia": {
+    "stres-transakcyjny": {"termin": "Stres psychologiczny (Lazarus i Folkman)", "definicja": "Szczególna relacja między osobą a otoczeniem, którą osoba ocenia jako obciążającą lub przekraczającą jej zasoby i zagrażającą jej dobrostanowi."},
+    "transakcja": {"termin": "Transakcja (Lazarus i Folkman)", "definicja": "Spotkanie osoby z otoczeniem, w którym obie strony wpływają na siebie i razem tworzą nowe znaczenie, na przykład zagrożenie. Nie da się go opisać, patrząc tylko na sytuację albo tylko na człowieka."},
+    "ocena-poznawcza": {"termin": "Ocena poznawcza", "definicja": "Proces, w którym człowiek określa, jakie znaczenie ma dla niego sytuacja i co może z nią zrobić. Składa się z oceny pierwotnej i wtórnej."},
+    "ocena-pierwotna": {"termin": "Ocena pierwotna", "definicja": "Ocena znaczenia sytuacji dla własnego dobrostanu: czy to dla mnie istotne, czy mogę coś zyskać albo stracić. Wynik: sytuacja nieistotna, sprzyjająco-pozytywna albo stresująca."},
+    "ocena-wtorna": {"termin": "Ocena wtórna", "definicja": "Ocena własnych możliwości: co mogę zrobić, czy to zadziała i czy mam potrzebne zasoby. Zachodzi równolegle z oceną pierwotną."},
+    "ponowna-ocena": {"termin": "Ponowna ocena (reappraisal)", "definicja": "Zmiana oceny sytuacji po nowych informacjach albo po pierwszych skutkach radzenia sobie."},
+    "radzenie-sobie": {"termin": "Radzenie sobie ze stresem (coping)", "definicja": "Stale zmieniające się wysiłki poznawcze i behawioralne, które mają opanować wymagania zewnętrzne i wewnętrzne, oceniane jako obciążające lub przekraczające możliwości osoby. Liczy się wysiłek, a nie to, czy się udał."},
+    "radzenie-na-problemie": {"termin": "Radzenie sobie skoncentrowane na problemie", "definicja": "Funkcja radzenia sobie polegająca na zmianie stresującej sytuacji lub szukaniu jej rozwiązania."},
+    "radzenie-na-emocjach": {"termin": "Radzenie sobie skoncentrowane na emocjach", "definicja": "Funkcja radzenia sobie polegająca na regulowaniu emocji, które wywołuje stresująca sytuacja, bez usuwania jej źródła."},
+    "strategia-radzenia": {"termin": "Strategia radzenia sobie", "definicja": "Określone działania, które ktoś podejmuje w konkretnej sytuacji stresowej."},
+    "styl-radzenia": {"termin": "Styl radzenia sobie", "definicja": "Względnie stała tendencja do stosowania typowych dla danej osoby sposobów radzenia sobie w różnych sytuacjach stresowych. Ma status cechy."},
+    "wcq": {"termin": "WCQ (Kwestionariusz Sposobów Radzenia Sobie)", "definicja": "Narzędzie Folkman, Lazarusa i współpracowników. 66 stwierdzeń ocenianych od 0 do 3 w odniesieniu do jednej konkretnej sytuacji. Mierzy osiem strategii."},
+    "styl-zadaniowy": {"termin": "Styl skoncentrowany na zadaniu (SSZ)", "definicja": "Styl w koncepcji Endlera i Parkera: w stresie osoba planuje i próbuje rozwiązać problem, zmieniając sytuację albo sposób myślenia o niej."},
+    "styl-emocjonalny": {"termin": "Styl skoncentrowany na emocjach (SSE)", "definicja": "Styl w koncepcji Endlera i Parkera: w stresie osoba skupia się na sobie i swoich przeżyciach, takich jak złość, poczucie winy i napięcie, ma też skłonność do myślenia życzeniowego i fantazjowania."},
+    "styl-unikowy": {"termin": "Styl skoncentrowany na unikaniu (SSU)", "definicja": "Styl w koncepcji Endlera i Parkera: w stresie osoba wystrzega się myślenia o sytuacji i przeżywania jej. Ma dwie formy: czynności zastępcze i poszukiwanie kontaktów towarzyskich."},
+    "czynnosci-zastepcze": {"termin": "Angażowanie się w czynności zastępcze (ACZ)", "definicja": "Forma stylu unikowego: zajmowanie się czymś innym, na przykład oglądaniem seriali, jedzeniem albo spaniem."},
+    "kontakty-towarzyskie": {"termin": "Poszukiwanie kontaktów towarzyskich (PKT)", "definicja": "Forma stylu unikowego: szukanie towarzystwa po to, żeby nie myśleć o trudnej sytuacji."},
+    "ciss": {"termin": "CISS (Kwestionariusz Radzenia Sobie w Sytuacjach Stresowych)", "definicja": "Narzędzie Endlera i Parkera. 48 stwierdzeń, po 16 na każdy styl. Osoba zaznacza na pięciostopniowej skali, jak często tak się zachowuje w sytuacjach stresowych."}
+  }
+}
+</script>
+
+<section id="start" data-tytul="To samo kolokwium, dwie osoby">
+  <aside class="ramka" data-typ="przyklad">
+    <p>Wieczór przed kolokwium. Nina i Szymon mają ten sam termin i te same zagadnienia. Nina powtórzyła materiał trzy razy i ogląda serial. Szymon opuścił połowę zajęć, a jeśli nie zaliczy, straci stypendium. Nie może usiedzieć w miejscu.</p>
+  </aside>
+  <p>Wydarzenie jest jedno, a stres przeżywa tylko Szymon. Gdyby stres tkwił w samym kolokwium, mieliby go oboje. Richard Lazarus i Susan Folkman odpowiadają tak: stres pojawia się wtedy, gdy <strong>człowiek ocenia</strong>, że sytuacja mu zagraża, a jego możliwości mogą nie wystarczyć.</p>
+  <p>Potem trzeba coś z tym zrobić. Jedni robią plan, drudzy w kółko rozpamiętują, a jeszcze inni zaczynają sprzątać mieszkanie. Jeśli ktoś reaguje tak za każdym razem, mówimy o jego <strong>stylu radzenia sobie</strong>. Style opisali Norman Endler i James Parker.</p>
+  <aside class="ramka" data-typ="kolokwium">
+    <p>Z listy zagadnień prowadzącej ta lekcja obejmuje:</p>
+    <ul>
+      <li>transakcyjną teorię stresu Lazarusa i Folkman: <a href="#czym-jest-stres">definicję stresu</a>, <a href="#model">cały model</a>, <a href="#ocena-pierwotna">ocenę pierwotną</a>, <a href="#ocena-wtorna">ocenę wtórną i ponowną</a>;</li>
+      <li>style radzenia sobie w koncepcji Lazarusa i Folkman: <a href="#radzenie-sobie">dwie funkcje radzenia sobie</a>, <a href="#strategie">osiem strategii</a>, <a href="#styl-a-strategia">styl a strategia</a>;</li>
+      <li>style radzenia sobie w koncepcji Endlera i Parkera: <a href="#endler-i-parker">trzy style i CISS</a> oraz <a href="#porownanie">porównanie obu koncepcji</a>.</li>
+    </ul>
+    <p>Na zajęciach padł przykład pytania: „jakim stylem radzenia sobie osoba się charakteryzuje?”. Ćwiczenie z takimi opisami jest <a href="#endler-i-parker">przy stylach Endlera i Parkera</a>.</p>
+  </aside>
+</section>
+
+<section id="czym-jest-stres" data-tytul="Stres jako relacja">
+  <p data-zakres="podstawa">Przed Lazarusem i Folkman stres rozumiano na dwa sposoby. Jako <strong>bodziec</strong>, czyli zdarzenie: katastrofę, utratę pracy, kłótnię. Albo jako <strong>reakcję organizmu</strong>, na przykład przyspieszone bicie serca.</p>
+  <p>Lazarus i Folkman widzieli w tym trzy kłopoty:</p>
+  <ul>
+    <li><strong>Błędne koło.</strong> Zdarzenie nazywamy stresorem, bo wywołało reakcję stresową, a reakcję nazywamy stresową, bo wywołał ją stresor.</li>
+    <li><strong>Sama reakcja mało mówi.</strong> Podczas biegania serce też bije szybko, a człowiek nie musi być zestresowany.</li>
+    <li><strong>Ludzie się różnią.</strong> Na to samo zdarzenie jedna osoba reaguje silnie, a druga wcale.</li>
+  </ul>
+  <p>Dlatego zaproponowali inną definicję. <span class="pojecie" data-p="stres-transakcyjny">Stres psychologiczny</span> to „szczególna <strong>relacja</strong> między osobą a otoczeniem, którą osoba <strong>ocenia</strong> jako obciążającą lub przekraczającą jej <strong>zasoby</strong> i zagrażającą jej <strong>dobrostanowi</strong>” (Lazarus i Folkman, 1984).</p>
+  <p>Zasoby to wszystko, z czego człowiek może skorzystać, żeby sobie poradzić: czas, wiedza, zdrowie, pieniądze, inni ludzie. Najważniejsze słowo to „ocenia”. Sytuacja nie musi być obiektywnie bardzo trudna. Liczy się to, jak widzi ją ta konkretna osoba.</p>
+  <h3>Dlaczego „transakcyjna”</h3>
+  <p>Autorzy odróżniają transakcję od zwykłej interakcji.</p>
+  <ul>
+    <li>W <strong>interakcji</strong> osoba i otoczenie wpływają na siebie, ale nadal są dwiema osobnymi rzeczami. Każdą można opisać oddzielnie.</li>
+    <li>W <strong><span class="pojecie" data-p="transakcja">transakcji</span></strong> z ich spotkania powstaje coś nowego: znaczenie, na przykład zagrożenie. Nie ma go w samym kolokwium ani w samym Szymonie.</li>
+  </ul>
+  <aside class="ramka" data-typ="poludzku">
+    <p>Pomaga zwykłe skojarzenie z zakupami. Po transakcji i kupujący, i sprzedawca mają co innego niż wcześniej. Tak samo tutaj: otoczenie działa na człowieka, a człowiek na otoczenie, i obie strony się zmieniają.</p>
+  </aside>
+  <h3>Stres jest procesem</h3>
+  <p>Lazarus i Folkman porównują stres raczej do filmu niż do zdjęcia. Oceniamy sytuację, reagujemy, nasza reakcja coś zmienia i oceniamy już nową sytuację. Dobrze widać to w kłótni: każda odpowiedź jednej osoby jest dla drugiej nową informacją. To, co przed chwilą było skutkiem, staje się przyczyną.</p>
+  <div class="pytanie" id="q-definicja-stresu" data-typ="definicja">
+    <p>Podaj definicję stresu według Lazarusa i Folkman i wyjaśnij, które słowo jest w niej najważniejsze.</p>
+    <div class="odpowiedz">
+      <p>Stres psychologiczny to szczególna relacja między osobą a otoczeniem, którą osoba ocenia jako obciążającą lub przekraczającą jej zasoby i zagrażającą jej dobrostanowi.</p>
+      <p>Najważniejsze jest słowo „ocenia”. O tym, czy sytuacja jest stresująca, decyduje subiektywna ocena poznawcza, dlatego to samo zdarzenie może być dla jednej osoby stresem, a dla innej nie.</p>
+    </div>
+  </div>
+  <div class="pytanie" id="q-transakcja" data-typ="wyjasnij">
+    <p>Dlaczego teoria stresu Lazarusa i Folkman nazywa się transakcyjna?</p>
+    <div class="odpowiedz">
+      <p>Bo stres nie leży ani w sytuacji, ani w człowieku. Powstaje w ich spotkaniu: osoba i otoczenie wpływają na siebie nawzajem i razem tworzą nowe znaczenie, na przykład zagrożenie.</p>
+      <p>W zwykłej interakcji obie strony też na siebie działają, ale pozostają osobnymi rzeczami, które można opisać oddzielnie. Transakcja jest też procesem: reakcja zmienia sytuację, a zmieniona sytuacja jest oceniana na nowo.</p>
+    </div>
+  </div>
+</section>
+
+<section id="model" data-tytul="Cały model na jednym schemacie">
+  <p>Relację między osobą a otoczeniem kształtują dwa procesy: <strong><span class="pojecie" data-p="ocena-poznawcza">ocena poznawcza</span></strong> i <strong>radzenie sobie</strong>. Kliknij elementy po kolei, od góry. Kolejne części lekcji omawiają je dokładniej.</p>
+  <div class="eksplorator">
+    <figure class="schemat">
+      <svg viewBox="0 0 440 460" role="img" aria-label="Schemat transakcyjnego modelu stresu. Od góry: osoba i otoczenie, pod nimi ocena poznawcza, czyli obok siebie ocena pierwotna i ocena wtórna połączone strzałkami w obie strony, niżej radzenie sobie, potem skutki i ponowna ocena. Od ponownej oceny strzałka wraca do oceny poznawczej.">
+        <rect class="s-tlo" x="0" y="0" width="440" height="460" rx="10"/>
+        <line class="s-strzalka" x1="208" y1="58" x2="208" y2="80"/>
+        <rect class="s-linia-cienka" fill="none" x="8" y="84" width="400" height="108" rx="12"/>
+        <text class="s-tekst-mute" x="208" y="106" font-size="16" text-anchor="middle">ocena poznawcza</text>
+        <line class="s-strzalka" x1="188" y1="142" x2="226" y2="142"/>
+        <line class="s-strzalka" x1="228" y1="158" x2="190" y2="158"/>
+        <line class="s-strzalka" x1="208" y1="192" x2="208" y2="214"/>
+        <line class="s-strzalka" x1="208" y1="286" x2="208" y2="308"/>
+        <line class="s-strzalka" x1="208" y1="362" x2="208" y2="384"/>
+        <path class="s-strzalka" fill="none" d="M402 414 H426 V138 H412"/>
+        <g data-pokaz="m1"><rect class="s-pole" x="14" y="10" width="388" height="48" rx="10"/><text class="s-tekst" x="208" y="40" font-size="18" text-anchor="middle">osoba i otoczenie</text></g>
+        <g data-pokaz="m2"><rect class="s-pole2" x="16" y="118" width="170" height="64" rx="10"/><text class="s-tekst" x="101" y="145" font-size="18" text-anchor="middle">ocena</text><text class="s-tekst" x="101" y="168" font-size="18" font-weight="700" text-anchor="middle">pierwotna</text></g>
+        <g data-pokaz="m3"><rect class="s-pole2" x="230" y="118" width="170" height="64" rx="10"/><text class="s-tekst" x="315" y="145" font-size="18" text-anchor="middle">ocena</text><text class="s-tekst" x="315" y="168" font-size="18" font-weight="700" text-anchor="middle">wtórna</text></g>
+        <g data-pokaz="m4"><rect class="s-pole" x="14" y="218" width="388" height="68" rx="10"/><text class="s-tekst" x="208" y="246" font-size="18" text-anchor="middle">radzenie sobie</text><text class="s-tekst-mute" x="208" y="271" font-size="16" text-anchor="middle">na problemie albo na emocjach</text></g>
+        <g data-pokaz="m5"><rect class="s-pole" x="14" y="312" width="388" height="50" rx="10"/><text class="s-tekst" x="208" y="343" font-size="18" text-anchor="middle">skutki</text></g>
+        <g data-pokaz="m6"><rect class="s-pole" x="14" y="388" width="388" height="52" rx="10"/><text class="s-tekst" x="208" y="420" font-size="18" text-anchor="middle">ponowna ocena</text></g>
+      </svg>
+      <figcaption>Transakcyjny model stresu Lazarusa i Folkman.</figcaption>
+    </figure>
+    <div class="eksp-info" data-klucz="start"><p>Wybierz element modelu.</p></div>
+    <div class="eksp-info" data-klucz="m1" data-etykieta="osoba i otoczenie"><h3>Osoba i otoczenie</h3><p>Człowiek spotyka się z jakąś sytuacją. Wnosi do niej swoje cele, potrzeby i zasoby.</p><p><strong>Szymon:</strong> jutro kolokwium, za mną połowa materiału.</p></div>
+    <div class="eksp-info" data-klucz="m2" data-etykieta="ocena pierwotna"><h3>Ocena pierwotna</h3><p>Pytanie: <strong>czy to dla mnie istotne?</strong> Mogę coś zyskać albo stracić?</p><p><strong>Szymon:</strong> mogę stracić stypendium.</p></div>
+    <div class="eksp-info" data-klucz="m3" data-etykieta="ocena wtórna"><h3>Ocena wtórna</h3><p>Pytanie: <strong>co mogę z tym zrobić?</strong> Czy to zadziała i czy mam na to zasoby?</p><p><strong>Szymon:</strong> została jedna noc, sam nie zdążę.</p></div>
+    <div class="eksp-info" data-klucz="m4" data-etykieta="radzenie sobie"><h3>Radzenie sobie</h3><p>Wysiłki, które mają zmienić sytuację (na problemie) albo uspokoić emocje (na emocjach). Często jedno i drugie.</p><p><strong>Szymon:</strong> prosi Ninę o notatki, a potem idzie się przejść, żeby opadło z niego napięcie.</p></div>
+    <div class="eksp-info" data-klucz="m5" data-etykieta="skutki"><h3>Skutki</h3><p>Radzenie sobie coś zmienia: emocje, samopoczucie, zdrowie i samą sytuację.</p><p><strong>Szymon:</strong> mam dobre notatki, jestem spokojniejszy.</p></div>
+    <div class="eksp-info" data-klucz="m6" data-etykieta="ponowna ocena"><h3>Ponowna ocena</h3><p>Sytuacja jest już inna, więc oceniamy ją od nowa. Dlatego strzałka wraca na górę.</p><p><strong>Szymon:</strong> trzy tematy już umiem, mam szansę zaliczyć.</p></div>
+  </div>
+</section>
+
+<section id="ocena-pierwotna" data-tytul="Ocena pierwotna: czy to dla mnie ważne?">
+  <p><span class="pojecie" data-p="ocena-pierwotna">Ocena pierwotna</span> dotyczy <strong>znaczenia sytuacji</strong> dla dobrostanu osoby. Zależy od tego, jakie kto ma cele i potrzeby. Jej wynik może być trojaki, a sytuacja stresująca ma jeszcze trzy odmiany.</p>
+  <figure class="schemat">
+    <svg viewBox="0 0 400 330" style="max-width:500px" role="img" aria-label="Wyniki oceny pierwotnej: sytuacja nieistotna, sprzyjająco-pozytywna albo stresująca. Sytuacja stresująca dzieli się na krzywdę lub stratę, zagrożenie i wyzwanie.">
+      <rect class="s-tlo" x="0" y="0" width="400" height="330" rx="10"/>
+      <rect class="s-pole2" x="100" y="12" width="200" height="44" rx="10"/><text class="s-tekst" x="200" y="40" font-size="18" font-weight="700" text-anchor="middle">ocena pierwotna</text>
+      <line class="s-strzalka" x1="140" y1="56" x2="74" y2="92"/>
+      <line class="s-strzalka" x1="200" y1="56" x2="200" y2="92"/>
+      <line class="s-strzalka" x1="260" y1="56" x2="328" y2="92"/>
+      <rect class="s-pole" x="8" y="96" width="112" height="60" rx="10"/><text class="s-tekst" x="64" y="131" font-size="16" text-anchor="middle">nieistotna</text>
+      <rect class="s-pole" x="136" y="96" width="128" height="60" rx="10"/><text class="s-tekst" x="200" y="121" font-size="16" text-anchor="middle">sprzyjająco-</text><text class="s-tekst" x="200" y="142" font-size="16" text-anchor="middle">pozytywna</text>
+      <rect class="s-pole2" x="280" y="96" width="112" height="60" rx="10"/><text class="s-tekst" x="336" y="131" font-size="16" font-weight="700" text-anchor="middle">stresująca</text>
+      <path class="s-linia" fill="none" d="M336 156 V186 H64 M200 186 V186"/>
+      <line class="s-strzalka" x1="64" y1="186" x2="64" y2="212"/>
+      <line class="s-strzalka" x1="200" y1="186" x2="200" y2="212"/>
+      <line class="s-strzalka" x1="336" y1="186" x2="336" y2="212"/>
+      <rect class="s-pole" x="8" y="216" width="112" height="96" rx="10"/><text class="s-tekst" x="64" y="244" font-size="16" font-weight="700" text-anchor="middle">krzywda</text><text class="s-tekst" x="64" y="264" font-size="16" font-weight="700" text-anchor="middle">lub strata</text><text class="s-tekst-mute" x="64" y="294" font-size="16" text-anchor="middle">już się stało</text>
+      <rect class="s-pole" x="136" y="216" width="128" height="96" rx="10"/><text class="s-tekst" x="200" y="254" font-size="16" font-weight="700" text-anchor="middle">zagrożenie</text><text class="s-tekst-mute" x="200" y="284" font-size="16" text-anchor="middle">może się stać</text>
+      <rect class="s-pole" x="280" y="216" width="112" height="96" rx="10"/><text class="s-tekst" x="336" y="254" font-size="16" font-weight="700" text-anchor="middle">wyzwanie</text><text class="s-tekst-mute" x="336" y="284" font-size="16" text-anchor="middle">mogę zyskać</text>
+    </svg>
+    <figcaption>Wyniki oceny pierwotnej.</figcaption>
+  </figure>
+  <ul>
+    <li><strong>Nieistotna.</strong> Nic tu nie tracę i nic nie zyskuję. Przykład: odwołano autobus, którym nie jeżdżę.</li>
+    <li><strong>Sprzyjająco-pozytywna.</strong> Sytuacja podtrzymuje albo poprawia mój dobrostan. Budzi radość, spokój, ulgę. Przykład: przyjaciółka proponuje wspólny wyjazd.</li>
+    <li><strong>Stresująca.</strong> Dopiero w tym przypadku mówimy o stresie.</li>
+  </ul>
+  <table class="porownanie" data-tytul="Trzy odmiany sytuacji stresującej">
+    <thead><tr><th>Pytanie</th><th>Krzywda lub strata</th><th>Zagrożenie</th><th>Wyzwanie</th></tr></thead>
+    <tbody>
+      <tr><th>Kiedy?</th><td class="ukryj">szkoda już nastąpiła</td><td class="ukryj">szkoda jest dopiero przewidywana</td><td class="ukryj">przede mną coś, co wymaga dużej mobilizacji</td></tr>
+      <tr><th>Na czym skupia się osoba?</th><td class="ukryj">na tym, co zostało stracone</td><td class="ukryj">na tym, co można stracić</td><td class="ukryj">na tym, co można zyskać lub czego się nauczyć</td></tr>
+      <tr><th>Przykład</th><td class="ukryj">zwolnienie z pracy, utrata bliskiej osoby</td><td class="ukryj">firma zapowiada zwolnienia, a ja jestem na krótkiej umowie</td><td class="ukryj">dostaję awans i muszę szybko nauczyć się nowych rzeczy</td></tr>
+    </tbody>
+  </table>
+  <p>Zagrożenie i wyzwanie łatwo pomylić, bo oba dotyczą przyszłości i oba mobilizują siły. Różnią je emocje. Zagrożeniu towarzyszą lęk, strach, złość, a wyzwaniu ekscytacja, zapał i nadzieja.</p>
+  <h3>Jaki jest wynik oceny pierwotnej?</h3>
+  <div class="interakcja" id="i-pierwotna"></div>
+  <div class="pytanie" id="q-odmiany-stresu" data-typ="zastosuj">
+    <p>Trzy osoby mają za miesiąc wystąpić na konferencji. Pierwsza myśli: „Ośmieszę się”. Druga: „Wreszcie pokażę swoje badania”. Trzecia właśnie się dowiedziała, że jej wystąpienie skreślono z programu. Nazwij wynik oceny pierwotnej każdej z nich w teorii Lazarusa i Folkman.</p>
+    <div class="odpowiedz">
+      <ul>
+        <li>Pierwsza: <strong>zagrożenie</strong>, bo przewiduje stratę, która jeszcze nie nastąpiła.</li>
+        <li>Druga: <strong>wyzwanie</strong>, bo skupia się na możliwym zysku.</li>
+        <li>Trzecia: <strong>krzywda lub strata</strong>, bo szkoda już się stała.</li>
+      </ul>
+      <p>Wszystkie trzy oceny należą do kategorii „sytuacja stresująca”.</p>
+    </div>
+  </div>
+</section>
+
+<section id="ocena-wtorna" data-tytul="Ocena wtórna i ponowna ocena">
+  <p><span class="pojecie" data-p="ocena-wtorna">Ocena wtórna</span> dotyczy <strong>moich możliwości</strong>. Człowiek sprawdza trzy rzeczy:</p>
+  <ol>
+    <li><strong>Jakie mam opcje?</strong> Co w ogóle da się w tej sytuacji zrobić.</li>
+    <li><strong>Czy to zadziała?</strong> Jakie jest prawdopodobieństwo, że wybrany sposób przyniesie efekt.</li>
+    <li><strong>Czy dam radę to zastosować?</strong> Czy mam na to siły, czas, wiedzę, pieniądze, ludzi do pomocy.</li>
+  </ol>
+  <aside class="ramka" data-typ="pulapka">
+    <p><strong>Nazwy „pierwotna” i „wtórna” nie oznaczają kolejności ani ważności.</strong> Obie oceny zachodzą równolegle i stale na siebie wpływają. Nazwa mówi tylko, czego ocena dotyczy: znaczenia sytuacji czy możliwości działania.</p>
+    <p>Czasem to właśnie poczucie braku zasobów sprawia, że sytuacja zaczyna wyglądać groźnie.</p>
+  </aside>
+  <p>Zobacz, jak obie oceny działają razem. Najpierw porównaj Ninę z Szymonem, a potem Szymona wieczorem przed kolokwium z Szymonem miesiąc wcześniej.</p>
+  <div class="interakcja" id="i-kolokwium"></div>
+  <h3>Ponowna ocena</h3>
+  <p><span class="pojecie" data-p="ponowna-ocena">Ponowna ocena</span> pojawia się, gdy przybyło informacji albo widać już pierwsze skutki tego, co zrobiliśmy. Jeśli wynik jest korzystny, przychodzi ulga i epizod stresu się kończy. Jeśli niekorzystny, radzenie sobie zaczyna się od nowa.</p>
+  <aside class="ramka" data-typ="przyklad">
+    <p>Studentka nie zdała ważnego egzaminu.</p>
+    <p><strong>Ocena pierwotna:</strong> „Nie nadaję się na te studia”.</p>
+    <p><strong>Ocena wtórna:</strong> „Jest termin poprawkowy, mogę uczyć się inaczej”.</p>
+    <p><strong>Ponowna ocena:</strong> „Jeden niezdany egzamin nie znaczy, że się nie nadaję. Wiem już, co poprawić”.</p>
+  </aside>
+  <h3>Która to ocena?</h3>
+  <div class="interakcja" id="i-oceny"></div>
+  <div class="pytanie" id="q-pierwotna-wtorna" data-typ="porownaj">
+    <p>Czym różnią się ocena pierwotna i ocena wtórna w teorii Lazarusa i Folkman? Czy wtórna zawsze następuje po pierwotnej?</p>
+    <div class="odpowiedz">
+      <p><strong>Pierwotna</strong> dotyczy znaczenia sytuacji: czy to dla mnie istotne, czy mogę coś zyskać lub stracić. <strong>Wtórna</strong> dotyczy możliwości działania: jakie mam opcje, czy zadziałają i czy mam zasoby, żeby je zastosować.</p>
+      <p>Nie, nazwy nie oznaczają kolejności ani ważności. Oba procesy zachodzą równolegle i wpływają na siebie nawzajem.</p>
+    </div>
+  </div>
+</section>
+
+<section id="radzenie-sobie" data-tytul="Radzenie sobie i jego dwie funkcje">
+  <p><span class="pojecie" data-p="radzenie-sobie">Radzenie sobie</span>, po angielsku <em>coping</em>, to według Lazarusa i Folkman stale zmieniające się wysiłki poznawcze i behawioralne, które mają opanować wymagania zewnętrzne i wewnętrzne, oceniane jako obciążające lub przekraczające możliwości osoby.</p>
+  <p>Z tej definicji wynikają trzy rzeczy:</p>
+  <ul>
+    <li>To <strong>proces</strong>. Radzenie sobie zmienia się razem z sytuacją, nie jest stałą cechą człowieka.</li>
+    <li>To <strong>myśli i zachowania</strong>. Zmiana sposobu myślenia o problemie też jest radzeniem sobie.</li>
+    <li>Liczy się <strong>wysiłek, a nie wynik</strong>. Nieudana próba też jest radzeniem sobie.</li>
+  </ul>
+  <p>Te wysiłki mogą pełnić dwie funkcje. W wielu opracowaniach, także na liście zagadnień, nazywa się je <strong>stylami</strong> w koncepcji Lazarusa i Folkman.</p>
+  <table class="porownanie" data-tytul="Dwie funkcje radzenia sobie">
+    <thead><tr><th>Pytanie</th><th>Skoncentrowane na problemie</th><th>Skoncentrowane na emocjach</th></tr></thead>
+    <tbody>
+      <tr><th>Co ma się zmienić?</th><td class="ukryj">sytuacja, która wywołuje stres</td><td class="ukryj">emocje, które ona budzi: lęk, napięcie, frustracja</td></tr>
+      <tr><th>Co robi osoba?</th><td class="ukryj">określa problem, szuka informacji, porównuje rozwiązania, uczy się nowej umiejętności, zarządza czasem</td><td class="ukryj">odpoczywa, relaksuje się, rozmawia o swoich uczuciach, szuka dobrych stron sytuacji</td></tr>
+      <tr><th>Kiedy szczególnie się przydaje?</th><td class="ukryj">gdy można coś zmienić</td><td class="ukryj">gdy sytuacji nie da się zmienić, np. przy nieodwracalnej stracie</td></tr>
+      <tr><th>Przykład</th><td class="ukryj">Szymon prosi o notatki i wybiera najważniejsze tematy</td><td class="ukryj">Szymon idzie na spacer, żeby się uspokoić</td></tr>
+    </tbody>
+  </table>
+  <p><span class="pojecie" data-p="radzenie-na-problemie">Radzenie skoncentrowane na problemie</span> może być skierowane na otoczenie (negocjuję nowy termin) albo na siebie (uczę się obsługi programu, którego nie znam). <span class="pojecie" data-p="radzenie-na-emocjach">Radzenie skoncentrowane na emocjach</span> nie usuwa źródła stresu, ale zmienia to, jak się je przeżywa.</p>
+  <aside class="ramka" data-typ="pamietaj">
+    <p>Obie funkcje <strong>nie wykluczają się i mogą się wspierać</strong>. Kiedy napięcie spada, łatwiej się skupić na zadaniu. Kiedy problem się rozwiązuje, opadają też nieprzyjemne emocje.</p>
+  </aside>
+  <h3>Na problemie czy na emocjach?</h3>
+  <p>Patrz na cel działania, a nie na samą czynność. Rozmowa z kimś bliskim może służyć i jednemu, i drugiemu.</p>
+  <div class="interakcja" id="i-funkcje"></div>
+  <div class="pytanie" id="q-funkcje-radzenia" data-typ="porownaj">
+    <p>Porównaj radzenie sobie skoncentrowane na problemie i na emocjach w koncepcji Lazarusa i Folkman. Kiedy przydaje się każde z nich?</p>
+    <div class="odpowiedz">
+      <p>Na problemie: osoba próbuje zmienić sytuację lub znaleźć rozwiązanie. Przydaje się zwłaszcza wtedy, gdy na sytuację można wpłynąć.</p>
+      <p>Na emocjach: osoba reguluje emocje wywołane przez sytuację, a jej źródła nie usuwa. Przydaje się zwłaszcza wtedy, gdy nic nie da się zmienić, na przykład po stracie.</p>
+      <p>Obie funkcje mogą występować jednocześnie i wzajemnie się wspierać. Żadna nie jest z góry lepsza.</p>
+    </div>
+  </div>
+</section>
+
+<section id="strategie" data-tytul="Osiem strategii i zasoby">
+  <p>W ramach tych dwóch funkcji Lazarus i Folkman opisali osiem konkretnych <span class="pojecie" data-p="strategia-radzenia">strategii</span>. Wszystkie przykłady w tabeli dotyczą jednej sytuacji: ktoś z grupy projektowej nie zrobił swojej części, a termin mija za trzy dni.</p>
+  <p data-zrodlo="spoza">Nazwy strategii są w materiałach z zajęć. Krótkie opisy, na czym polegają, pochodzą z kwestionariusza Folkman i Lazarusa.</p>
+  <table class="porownanie" data-tytul="Osiem strategii radzenia sobie">
+    <thead><tr><th>Strategia</th><th>Na czym polega</th><th>Przykład</th></tr></thead>
+    <tbody>
+      <tr><th>Konfrontacja</th><td class="ukryj">stanowcze, czasem gniewne dążenie do zmiany sytuacji</td><td class="ukryj">„Masz to oddać dziś, inaczej zgłaszam sprawę”.</td></tr>
+      <tr><th>Dystansowanie się</th><td class="ukryj">odsuwanie się od sprawy, pomniejszanie jej znaczenia</td><td class="ukryj">„To tylko jeden projekt, nie ma co się przejmować”.</td></tr>
+      <tr><th>Samokontrola</th><td class="ukryj">panowanie nad uczuciami, powstrzymywanie pochopnych działań</td><td class="ukryj">Nie pokazuję złości i odpisuję dopiero, gdy ochłonę.</td></tr>
+      <tr><th>Poszukiwanie wsparcia społecznego</th><td class="ukryj">szukanie u innych rady, pomocy albo pocieszenia</td><td class="ukryj">Pytam kogoś ze starszego roku, jak to rozwiązać.</td></tr>
+      <tr><th>Przyjmowanie odpowiedzialności</th><td class="ukryj">uznanie własnego udziału w problemie</td><td class="ukryj">„Nie ustaliliśmy terminów, to też moja wina. Następnym razem o to zadbam”.</td></tr>
+      <tr><th>Ucieczka i unikanie</th><td class="ukryj">myślenie życzeniowe, unikanie sprawy</td><td class="ukryj">„Może samo się ułoży”. Idę spać.</td></tr>
+      <tr><th>Planowe rozwiązywanie problemu</th><td class="ukryj">przemyślany plan i jego realizacja</td><td class="ukryj">Spisuję braki, dzielę je na trzy dni i zaczynam od najważniejszych.</td></tr>
+      <tr><th>Pozytywne przewartościowanie</th><td class="ukryj">szukanie w sytuacji dobrego znaczenia, okazji do rozwoju</td><td class="ukryj">„Przynajmniej uczę się kierować zespołem”.</td></tr>
+    </tbody>
+  </table>
+  <p data-zrodlo="spoza">Konfrontację i planowe rozwiązywanie problemu autorzy zaliczali do radzenia sobie na problemie. Wsparcie społeczne może służyć obu funkcjom: rada pomaga rozwiązać problem, a pocieszenie uspokaja. Pozostałe strategie dotyczą głównie emocji.</p>
+  <h3>Od czego zależy, czy się uda</h3>
+  <p>Nie ma jednej strategii dobrej na wszystko. Ważna jest <strong>elastyczność</strong>, czyli dopasowanie sposobu do sytuacji. Niektóre strategie przynoszą szybką ulgę, a na dłuższą metę nie pomagają. Dużo zależy też od <strong>zasobów</strong>. Lazarus i Folkman wymieniają sześć:</p>
+  <ul>
+    <li>zdrowie i energia,</li>
+    <li>pozytywne przekonania, na przykład wiara, że mam wpływ na to, co się stanie,</li>
+    <li>umiejętność rozwiązywania problemów,</li>
+    <li><span class="pojecie" data-p="kompetencje-spoleczne">kompetencje społeczne</span>,</li>
+    <li>wsparcie społeczne, czyli ludzie, na których można liczyć,</li>
+    <li>zasoby materialne, na przykład pieniądze.</li>
+  </ul>
+  <div class="pytanie" id="q-osiem-strategii" data-typ="definicja">
+    <p>Wymień osiem strategii radzenia sobie ze stresem według Lazarusa i Folkman.</p>
+    <div class="odpowiedz">
+      <ul>
+        <li>konfrontacja</li>
+        <li>dystansowanie się</li>
+        <li>samokontrola</li>
+        <li>poszukiwanie wsparcia społecznego</li>
+        <li>przyjmowanie odpowiedzialności</li>
+        <li>ucieczka i unikanie</li>
+        <li>planowe rozwiązywanie problemu</li>
+        <li>pozytywne przewartościowanie</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="styl-a-strategia" data-tytul="Styl a strategia">
+  <aside class="ramka" data-typ="przyklad">
+    <p>Zosia pokłóciła się z szefem i wieczorem obejrzała cztery odcinki serialu. Czy jej styl to unikanie? Na podstawie jednego wieczoru nie da się tego powiedzieć. Jeśli jednak ogląda seriale także przed egzaminem, po kłótni z bratem i w czasie remontu, widać już stałą skłonność.</p>
+  </aside>
+  <p data-zrodlo="podrecznik">Strelau porządkuje to za pomocą trzech pojęć:</p>
+  <ul>
+    <li><strong>Strategia</strong> to działania podjęte w <strong>konkretnej sytuacji</strong> stresowej.</li>
+    <li><strong>Proces</strong> radzenia sobie to ciąg strategii, które zmieniają się w czasie.</li>
+    <li><strong><span class="pojecie" data-p="styl-radzenia">Styl</span></strong> to <strong>względnie stała</strong> skłonność danej osoby do określonych sposobów radzenia sobie w różnych sytuacjach. Ma status cechy.</li>
+  </ul>
+  <p>Kwestionariusz Lazarusa i Folkman, <span class="pojecie" data-p="wcq">WCQ</span>, pyta o jedną, konkretną sytuację: jakie myśli i zachowania się wtedy pojawiły. Mierzy więc strategie, a nie styl.</p>
+  <p data-zrodlo="podrecznik">Sami autorzy interesowali się procesem i pojęcia stylu <strong>nie akceptowali</strong>. Później dopuścili mówienie o stylu, ale tylko wtedy, gdy co najmniej pięć badań tym kwestionariuszem pokaże, że osoba stale używa tych samych strategii.</p>
+  <aside class="ramka" data-typ="pulapka">
+    <p>Lista zagadnień mówi o „stylach” u Lazarusa i Folkman. Chodzi o radzenie sobie skoncentrowane na problemie i na emocjach. W odpowiedzi opisz oba i dodaj, że sami autorzy widzieli w nich <strong>funkcje procesu</strong>, a nie stałe cechy człowieka.</p>
+  </aside>
+  <div class="pytanie" id="q-styl-strategia" data-typ="porownaj">
+    <p>Czym styl radzenia sobie ze stresem różni się od strategii? Które z tych pojęć jest bliższe Lazarusowi i Folkman, a które Endlerowi i Parkerowi?</p>
+    <div class="odpowiedz">
+      <p>Strategia to określone działania w konkretnej sytuacji stresowej. Styl to względnie stała skłonność osoby do pewnych sposobów radzenia sobie, widoczna w różnych sytuacjach.</p>
+      <p>Lazarus i Folkman badali strategie i proces, stylu rozumianego jako cecha nie akceptowali. Endler i Parker nadali stylom status cechy.</p>
+    </div>
+  </div>
+</section>
+
+<section id="endler-i-parker" data-tytul="Trzy style Endlera i Parkera">
+  <p>Norman Endler i James Parker (1990) wyszli od teorii Lazarusa i Folkman. Podział na problem i emocje nie obejmował jednak w pełni tego, co ludzie robią pod presją. Wiele osób po prostu odsuwa od siebie myśli o kłopocie. Dlatego w ich koncepcji jest też trzeci styl: <strong>unikanie</strong>.</p>
+  <p data-zrodlo="podrecznik">Do stylów doszli drogą badań. Psychologowie i studenci psychologii spisali możliwe sposoby radzenia sobie, a <span class="pojecie" data-p="analiza-czynnikowa">analizy czynnikowe</span> odpowiedzi wielu grup osób wyłoniły trzy style. To, co ktoś robi w danej sytuacji, zależy według Endlera i Parkera jednocześnie od <strong>sytuacji</strong> i od jego <strong>stylu</strong>.</p>
+  <p>Styl może więc być <span class="pojecie" data-p="styl-zadaniowy">skoncentrowany na zadaniu</span>, <span class="pojecie" data-p="styl-emocjonalny">skoncentrowany na emocjach</span> albo <span class="pojecie" data-p="styl-unikowy">skoncentrowany na unikaniu</span>. Unikanie ma dwie formy: <span class="pojecie" data-p="czynnosci-zastepcze">angażowanie się w czynności zastępcze</span> i <span class="pojecie" data-p="kontakty-towarzyskie">poszukiwanie kontaktów towarzyskich</span>. Kliknij każdy element schematu.</p>
+  <div class="eksplorator">
+    <figure class="schemat">
+      <svg viewBox="0 0 440 330" role="img" aria-label="Trzy style radzenia sobie: na zadaniu, na emocjach i na unikaniu. Styl unikowy dzieli się na czynności zastępcze i poszukiwanie kontaktów towarzyskich.">
+        <rect class="s-tlo" x="0" y="0" width="440" height="330" rx="10"/>
+        <text class="s-tekst-mute" x="220" y="32" font-size="16" text-anchor="middle">styl skoncentrowany na:</text>
+        <g data-pokaz="z"><rect class="s-pole" x="10" y="50" width="132" height="80" rx="10"/><text class="s-tekst" x="76" y="84" font-size="18" font-weight="700" text-anchor="middle">zadaniu</text><text class="s-tekst-mute" x="76" y="112" font-size="16" text-anchor="middle">SSZ</text></g>
+        <g data-pokaz="e"><rect class="s-pole" x="154" y="50" width="132" height="80" rx="10"/><text class="s-tekst" x="220" y="84" font-size="18" font-weight="700" text-anchor="middle">emocjach</text><text class="s-tekst-mute" x="220" y="112" font-size="16" text-anchor="middle">SSE</text></g>
+        <g data-pokaz="u"><rect class="s-pole2" x="298" y="50" width="132" height="80" rx="10"/><text class="s-tekst" x="364" y="84" font-size="18" font-weight="700" text-anchor="middle">unikaniu</text><text class="s-tekst" x="364" y="112" font-size="16" text-anchor="middle">SSU</text></g>
+        <line class="s-strzalka" x1="340" y1="130" x2="190" y2="204"/>
+        <line class="s-strzalka" x1="364" y1="130" x2="346" y2="204"/>
+        <g data-pokaz="a"><rect class="s-pole" x="60" y="208" width="180" height="104" rx="10"/><text class="s-tekst" x="150" y="242" font-size="18" text-anchor="middle">czynności</text><text class="s-tekst" x="150" y="265" font-size="18" text-anchor="middle">zastępcze</text><text class="s-tekst-mute" x="150" y="296" font-size="16" text-anchor="middle">ACZ</text></g>
+        <g data-pokaz="t"><rect class="s-pole" x="252" y="208" width="178" height="104" rx="10"/><text class="s-tekst" x="341" y="242" font-size="18" text-anchor="middle">kontakty</text><text class="s-tekst" x="341" y="265" font-size="18" text-anchor="middle">towarzyskie</text><text class="s-tekst-mute" x="341" y="296" font-size="16" text-anchor="middle">PKT</text></g>
+      </svg>
+      <figcaption>Style radzenia sobie ze stresem według Endlera i Parkera. Skróty to nazwy skal polskiej wersji kwestionariusza.</figcaption>
+    </figure>
+    <div class="eksp-info" data-klucz="start"><p>Wybierz styl albo jego formę.</p></div>
+    <div class="eksp-info" data-klucz="z" data-etykieta="SSZ: zadanie"><h3>Styl skoncentrowany na zadaniu</h3><p>Osoba kieruje wysiłek na <strong>rozwiązanie problemu</strong>: planuje, działa, próbuje zmienić sytuację albo spojrzeć na nią inaczej.</p><p>Przykład: po każdej złej wiadomości siada z kartką i rozpisuje, co zrobić najpierw.</p></div>
+    <div class="eksp-info" data-klucz="e" data-etykieta="SSE: emocje"><h3>Styl skoncentrowany na emocjach</h3><p>Osoba skupia się <strong>na sobie i swoich przeżyciach</strong>: złości, poczuciu winy, napięciu. Ma skłonność do myślenia życzeniowego i fantazjowania.</p><p>Ma to zmniejszyć napięcie, ale czasem je <strong>zwiększa</strong> i prowadzi do przygnębienia.</p></div>
+    <div class="eksp-info" data-klucz="u" data-etykieta="SSU: unikanie"><h3>Styl skoncentrowany na unikaniu</h3><p>Osoba <strong>wystrzega się</strong> myślenia o trudnej sytuacji i przeżywania jej.</p><p>Na krótko może to chronić, na przykład w czasie czekania na wynik operacji, na który nie ma się wpływu. Gdy problem trzeba rozwiązać, długie unikanie szkodzi.</p></div>
+    <div class="eksp-info" data-klucz="a" data-etykieta="ACZ: czynności zastępcze"><h3>Angażowanie się w czynności zastępcze</h3><p>Osoba zajmuje się czymś innym: ogląda telewizję, objada się, śpi, myśli o przyjemnych sprawach.</p><p>Przykład: im bliżej terminu, tym czystsza kuchnia.</p></div>
+    <div class="eksp-info" data-klucz="t" data-etykieta="PKT: kontakty towarzyskie"><h3>Poszukiwanie kontaktów towarzyskich</h3><p>Osoba szuka towarzystwa, żeby <strong>oderwać myśli</strong> od kłopotu.</p><p>Przykład: przed ważną rozmową umawia się ze znajomymi na planszówki i nie mówi im, co ją czeka.</p></div>
+  </div>
+  <h3>Każdy ma wynik na wszystkich trzech wymiarach</h3>
+  <p>Style są w zasadzie <strong>niezależne od siebie</strong>. Ktoś może mieć wysoki wynik w dwóch naraz, na przykład dobrze planować i jednocześnie chętnie uciekać w seriale. Dlatego osoby nie wrzuca się do jednej szufladki, tylko opisuje jej profil.</p>
+  <figure class="schemat">
+    <svg viewBox="0 0 400 300" style="max-width:500px" role="img" aria-label="Dwa przykładowe profile. Osoba A: styl zadaniowy wysoki, emocjonalny niski, unikowy wysoki. Osoba B: zadaniowy średni, emocjonalny wysoki, unikowy niski.">
+      <rect class="s-tlo" x="0" y="0" width="400" height="300" rx="10"/>
+      <text class="s-tekst" x="16" y="30" font-size="18" font-weight="700">Osoba A</text>
+      <text class="s-tekst" x="16" y="62" font-size="16">zadanie</text><rect class="s-pole" x="110" y="48" width="270" height="18" rx="9"/><rect class="s-akcent" x="110" y="48" width="225" height="18" rx="9"/>
+      <text class="s-tekst" x="16" y="92" font-size="16">emocje</text><rect class="s-pole" x="110" y="78" width="270" height="18" rx="9"/><rect class="s-akcent" x="110" y="78" width="60" height="18" rx="9"/>
+      <text class="s-tekst" x="16" y="122" font-size="16">unikanie</text><rect class="s-pole" x="110" y="108" width="270" height="18" rx="9"/><rect class="s-akcent" x="110" y="108" width="205" height="18" rx="9"/>
+      <line class="s-linia-cienka" x1="16" y1="148" x2="384" y2="148"/>
+      <text class="s-tekst" x="16" y="178" font-size="18" font-weight="700">Osoba B</text>
+      <text class="s-tekst" x="16" y="210" font-size="16">zadanie</text><rect class="s-pole" x="110" y="196" width="270" height="18" rx="9"/><rect class="s-akcent" x="110" y="196" width="130" height="18" rx="9"/>
+      <text class="s-tekst" x="16" y="240" font-size="16">emocje</text><rect class="s-pole" x="110" y="226" width="270" height="18" rx="9"/><rect class="s-akcent" x="110" y="226" width="230" height="18" rx="9"/>
+      <text class="s-tekst" x="16" y="270" font-size="16">unikanie</text><rect class="s-pole" x="110" y="256" width="270" height="18" rx="9"/><rect class="s-akcent" x="110" y="256" width="55" height="18" rx="9"/>
+    </svg>
+    <figcaption>Dwa wymyślone profile. Osoba A planuje i ucieka od myśli o problemie, osoba B przede wszystkim przeżywa.</figcaption>
+  </figure>
+  <p>Style mierzy <strong><span class="pojecie" data-p="ciss">CISS</span></strong>, po polsku Kwestionariusz Radzenia Sobie w Sytuacjach Stresowych. Składa się z 48 stwierdzeń, po 16 na każdy styl. Osoba zaznacza na skali od 1 do 5, jak często tak się zachowuje. W skali unikania 8 stwierdzeń dotyczy czynności zastępczych, a 5 kontaktów towarzyskich.</p>
+  <h3>Jakim stylem charakteryzuje się ta osoba?</h3>
+  <p>Zadaj sobie dwa pytania. Czy to <strong>powtarza się</strong> w różnych sytuacjach? I dokąd idzie wysiłek: w <strong>problem</strong>, we <strong>własne przeżycia</strong> czy <strong>byle dalej</strong> od sprawy? Wszystkie opisy w ćwiczeniu dotyczą zachowań, które się powtarzają.</p>
+  <div class="interakcja" id="i-style"></div>
+  <aside class="ramka" data-typ="pulapka">
+    <p><strong>Telefon do przyjaciela to nie zawsze unikanie.</strong> Jeśli ktoś dzwoni po radę, jak rozwiązać problem, to według opisu stylów działa zadaniowo. O poszukiwaniu kontaktów towarzyskich mówimy wtedy, gdy spotkanie ma odciągnąć myśli od kłopotu.</p>
+    <p><strong>„Na emocjach” znaczy co innego w obu koncepcjach.</strong> U Lazarusa i Folkman to regulowanie emocji, na przykład przez relaks. U Endlera i Parkera to skupienie na sobie i swoich przykrych przeżyciach.</p>
+  </aside>
+  <div class="pytanie" id="q-style-endler-parker" data-typ="definicja">
+    <p>Wymień i krótko opisz style radzenia sobie ze stresem według Endlera i Parkera. Jakim narzędziem się je mierzy?</p>
+    <div class="odpowiedz">
+      <ul>
+        <li><strong>Skoncentrowany na zadaniu:</strong> planowanie i próby rozwiązania problemu przez zmianę sytuacji albo sposobu myślenia o niej.</li>
+        <li><strong>Skoncentrowany na emocjach:</strong> skupienie na sobie i własnych przeżyciach (złość, poczucie winy, napięcie), myślenie życzeniowe, fantazjowanie.</li>
+        <li><strong>Skoncentrowany na unikaniu:</strong> wystrzeganie się myślenia o sytuacji i jej przeżywania. Dwie formy: czynności zastępcze i poszukiwanie kontaktów towarzyskich.</li>
+      </ul>
+      <p>Mierzy się je kwestionariuszem CISS: 48 stwierdzeń, po 16 na każdy styl.</p>
+    </div>
+  </div>
+  <div class="pytanie" id="q-styl-osoby" data-typ="zastosuj">
+    <p>Kiedy w pracy pojawia się kryzys, Marek przez wiele godzin wyrzuca sobie, że to jego wina, złości się i wyobraża sobie, że cofa czas. Tak samo było po niezdanym egzaminie na prawo jazdy i po rozstaniu. Jakim stylem radzenia sobie według Endlera i Parkera się charakteryzuje? Uzasadnij.</p>
+    <div class="odpowiedz">
+      <p>Stylem <strong>skoncentrowanym na emocjach</strong>. Marek kieruje uwagę na siebie i swoje przeżycia: poczucie winy i złość. Wyobrażanie sobie, że cofa czas, to fantazjowanie i myślenie życzeniowe. Nie próbuje rozwiązać problemu ani od niego nie ucieka.</p>
+      <p>O stylu, a nie o pojedynczej strategii, świadczy to, że reaguje podobnie w trzech różnych sytuacjach. Taki sposób może zwiększać napięcie, zamiast je zmniejszać.</p>
+    </div>
+  </div>
+</section>
+
+<section id="porownanie" data-tytul="Obie koncepcje obok siebie">
+  <table class="porownanie" data-tytul="Lazarus i Folkman a Endler i Parker">
+    <thead><tr><th>Pytanie</th><th>Lazarus i Folkman</th><th>Endler i Parker</th></tr></thead>
+    <tbody>
+      <tr><th>Czym jest radzenie sobie?</th><td class="ukryj">procesem, który zmienia się razem z sytuacją</td><td class="ukryj">w dużej mierze wyrazem stylu, czyli względnie stałej cechy</td></tr>
+      <tr><th>Jaki podział?</th><td class="ukryj">dwie funkcje: na problemie i na emocjach; osiem strategii</td><td class="ukryj">trzy style: na zadaniu, na emocjach i na unikaniu</td></tr>
+      <tr><th>Gdzie jest unikanie?</th><td class="ukryj">jest jedną z ośmiu strategii</td><td class="ukryj">jest osobnym stylem o dwóch formach</td></tr>
+      <tr><th>Jakie narzędzie?</th><td class="ukryj">WCQ: 66 stwierdzeń, skala 0–3</td><td class="ukryj">CISS: 48 stwierdzeń, skala 1–5</td></tr>
+      <tr><th>O co pyta?</th><td class="ukryj">co osoba robiła w jednej konkretnej sytuacji</td><td class="ukryj">jak osoba zwykle zachowuje się w stresie</td></tr>
+    </tbody>
+  </table>
+  <aside class="ramka" data-typ="poludzku">
+    <p>WCQ pyta o zeszły wtorek, kiedy zepsuł ci się laptop. CISS pyta, co robisz zazwyczaj, kiedy coś się wali.</p>
+  </aside>
+  <div class="pytanie" id="q-lazarus-endler" data-typ="porownaj">
+    <p>Porównaj podejście do radzenia sobie ze stresem u Lazarusa i Folkman oraz u Endlera i Parkera. Podaj co najmniej trzy różnice.</p>
+    <div class="odpowiedz">
+      <ul>
+        <li>Lazarus i Folkman traktują radzenie sobie jako zmienny proces, Endler i Parker opisują względnie stałe style o statusie cechy.</li>
+        <li>U Lazarusa i Folkman są dwie funkcje (na problemie, na emocjach) i osiem strategii. U Endlera i Parkera są trzy style: zadaniowy, emocjonalny i unikowy.</li>
+        <li>Unikanie u Lazarusa i Folkman jest jedną ze strategii, a u Endlera i Parkera osobnym stylem z dwiema formami.</li>
+        <li>WCQ pyta o jedną konkretną sytuację, a CISS o typowy sposób reagowania.</li>
+      </ul>
+      <p>Łączy je punkt wyjścia: Endler i Parker oparli się na teorii Lazarusa i Folkman.</p>
+    </div>
+  </div>
+</section>
+
+<section id="sciaga" class="sciaga" data-tytul="Ściąga">
+  <ul>
+    <li><strong>Stres (Lazarus i Folkman, 1984):</strong> szczególna relacja między osobą a otoczeniem, którą osoba ocenia jako obciążającą lub przekraczającą jej zasoby i zagrażającą jej dobrostanowi.</li>
+    <li><strong>Transakcja:</strong> osoba i otoczenie wpływają na siebie i razem tworzą nowe znaczenie. Stres jest procesem, a nie stanem z jednej chwili.</li>
+    <li><strong>Ocena pierwotna:</strong> czy to dla mnie istotne? Nieistotna, sprzyjająco-pozytywna albo stresująca (krzywda lub strata, zagrożenie, wyzwanie).</li>
+    <li><strong>Ocena wtórna:</strong> co mogę zrobić? Opcje, szansa powodzenia, zasoby. Zachodzi równolegle z pierwotną.</li>
+    <li><strong>Ponowna ocena:</strong> po nowych informacjach lub skutkach radzenia sobie.</li>
+    <li><strong>Radzenie sobie:</strong> zmieniające się wysiłki poznawcze i behawioralne, niezależnie od wyniku. Funkcje: na problemie (zmiana sytuacji) i na emocjach (regulacja emocji).</li>
+    <li><strong>Osiem strategii:</strong> konfrontacja, dystansowanie się, samokontrola, wsparcie społeczne, przyjmowanie odpowiedzialności, ucieczka i unikanie, planowe rozwiązywanie problemu, pozytywne przewartościowanie. Kwestionariusz WCQ.</li>
+    <li><strong>Strategia a styl:</strong> strategia dotyczy konkretnej sytuacji, styl to względnie stała skłonność.</li>
+    <li><strong>Endler i Parker (1990), CISS:</strong> styl zadaniowy (SSZ), emocjonalny (SSE), unikowy (SSU), a w nim czynności zastępcze (ACZ) i poszukiwanie kontaktów towarzyskich (PKT). Trzy niezależne wymiary.</li>
+  </ul>
+</section>
+
+<script>
+(() => {
+  const cwiczenia = {
+    "i-pierwotna": {
+      "opcje": [
+        [
+          "n",
+          "nieistotna"
+        ],
+        [
+          "p",
+          "sprzyjająco-pozytywna"
+        ],
+        [
+          "k",
+          "krzywda lub strata"
+        ],
+        [
+          "z",
+          "zagrożenie"
+        ],
+        [
+          "w",
+          "wyzwanie"
+        ]
+      ],
+      "zdania": [
+        {
+          "t": "Lekarka zleciła dodatkowe badania. Pacjent boi się, że wykryją coś poważnego.",
+          "o": "z",
+          "u": "Szkody jeszcze nie ma, ale osoba ją przewiduje. Towarzyszy temu lęk."
+        },
+        {
+          "t": "Ktoś złamał rękę dzień przed zawodami i wie, że w nich nie wystartuje.",
+          "o": "k",
+          "u": "Szkoda już nastąpiła."
+        },
+        {
+          "t": "Osoba, która nie ma samochodu, słyszy w radiu, że podrożały przeglądy techniczne.",
+          "o": "n",
+          "u": "Ta informacja niczego dla niej nie zmienia. Nic nie zyskuje i nic nie traci."
+        },
+        {
+          "t": "Ktoś dostał główną rolę w studenckim przedstawieniu. Dużo pracy, mało czasu, a mimo to nie może się doczekać prób.",
+          "o": "w",
+          "u": "Sytuacja wymaga dużej mobilizacji, ale osoba skupia się na tym, co może zyskać. Czuje zapał."
+        },
+        {
+          "t": "Po ciężkim tygodniu ktoś siada w ogrodzie u dziadków i czuje spokój.",
+          "o": "p",
+          "u": "Sytuacja podtrzymuje dobrostan i budzi przyjemne emocje. Nie wymaga radzenia sobie."
+        },
+        {
+          "t": "Pies, z którym ktoś mieszkał dwanaście lat, umarł w zeszłym tygodniu.",
+          "o": "k",
+          "u": "To strata, która już się dokonała."
+        }
+      ]
+    },
+    "i-oceny": {
+      "opcje": [
+        [
+          "p",
+          "pierwotna"
+        ],
+        [
+          "w",
+          "wtórna"
+        ],
+        [
+          "r",
+          "ponowna"
+        ]
+      ],
+      "zdania": [
+        {
+          "t": "„Od tej rozmowy zależy, czy dostanę pracę, na której bardzo mi zależy”.",
+          "o": "p",
+          "u": "Osoba określa, jak ważna jest dla niej sytuacja i co może zyskać lub stracić."
+        },
+        {
+          "t": "„Mogę poprosić o przesunięcie terminu albo wziąć dzień wolny”.",
+          "o": "w",
+          "u": "To przegląd dostępnych opcji."
+        },
+        {
+          "t": "„Bałam się tej rozmowy, ale po pierwszych pytaniach widzę, że nie jest tak źle”.",
+          "o": "r",
+          "u": "Pojawiły się nowe informacje i osoba zmienia wcześniejszą ocenę."
+        },
+        {
+          "t": "„Nie mam pieniędzy na prawnika, więc tej drogi nie wybiorę”.",
+          "o": "w",
+          "u": "Osoba sprawdza, czy ma zasoby, żeby zastosować dany sposób."
+        },
+        {
+          "t": "„Ta zmiana w grafiku w ogóle mnie nie dotyczy”.",
+          "o": "p",
+          "u": "Wynik oceny pierwotnej: sytuacja nieistotna."
+        },
+        {
+          "t": "„Po rozmowie z szefową wiem, że nikt nie straci pracy. Mogę odetchnąć”.",
+          "o": "r",
+          "u": "Nowa informacja zmieniła ocenę. Wynik jest korzystny, więc pojawia się ulga."
+        }
+      ]
+    },
+    "i-funkcje": {
+      "opcje": [
+        [
+          "p",
+          "na problemie"
+        ],
+        [
+          "e",
+          "na emocjach"
+        ]
+      ],
+      "zdania": [
+        {
+          "t": "Przed wizytą u dentysty ktoś robi ćwiczenia oddechowe, żeby zmniejszyć lęk.",
+          "o": "e",
+          "u": "Wizyta i tak się odbędzie. Zmienia się tylko to, co osoba czuje."
+        },
+        {
+          "t": "Ktoś nie radzi sobie ze statystyką, więc zapisuje się na korepetycje.",
+          "o": "p",
+          "u": "Osoba zmienia sytuację: zdobywa umiejętność, której jej brakowało. Działanie jest skierowane na nią samą."
+        },
+        {
+          "t": "Hałas z budowy nie daje pracować. Ktoś dzwoni do kierownika budowy i ustala godziny ciszy.",
+          "o": "p",
+          "u": "Osoba zmienia otoczenie, które wywołuje stres."
+        },
+        {
+          "t": "Po śmierci dziadka ktoś długo rozmawia z siostrą o tym, jak bardzo za nim tęskni.",
+          "o": "e",
+          "u": "Straty nie da się cofnąć. Rozmowa pomaga przeżyć smutek."
+        },
+        {
+          "t": "Ktoś dzwoni do koleżanki, która zna się na umowach, i pyta, jak napisać reklamację.",
+          "o": "p",
+          "u": "Też rozmowa, ale jej celem jest rada, która pomoże rozwiązać problem."
+        },
+        {
+          "t": "Ktoś, kto nie dostał się na wymarzony staż, mówi sobie: „Przynajmniej wiem, jak wygląda taka rekrutacja”.",
+          "o": "e",
+          "u": "Szukanie dobrych stron sytuacji zmienia jej przeżywanie, a nie samą sytuację."
+        }
+      ]
+    },
+    "i-style": {
+      "opcje": [
+        [
+          "z",
+          "na zadaniu"
+        ],
+        [
+          "e",
+          "na emocjach"
+        ],
+        [
+          "a",
+          "unikanie: czynności zastępcze"
+        ],
+        [
+          "t",
+          "unikanie: kontakty towarzyskie"
+        ]
+      ],
+      "zdania": [
+        {
+          "t": "Gdy coś idzie źle, ta osoba zawsze zaczyna od listy: co wiem, czego brakuje, co zrobię najpierw.",
+          "o": "z",
+          "u": "Wysiłek idzie w rozwiązanie problemu: planowanie i działanie."
+        },
+        {
+          "t": "Przed każdym trudnym terminem ta osoba gra w gry do trzeciej w nocy. O terminie stara się nie myśleć.",
+          "o": "a",
+          "u": "Osoba odsuwa myśli o problemie, zajmując się czymś innym."
+        },
+        {
+          "t": "Po każdej porażce ta osoba całymi dniami analizuje, jak bardzo jest zła na siebie i jak źle się czuje.",
+          "o": "e",
+          "u": "Uwaga skupia się na sobie i na własnych przeżyciach, a nie na problemie."
+        },
+        {
+          "t": "Kiedy w domu robi się nerwowo, ta osoba za każdym razem umawia się z ekipą na miasto. Mówi, że przy ludziach zapomina o wszystkim.",
+          "o": "t",
+          "u": "Towarzystwo ma oderwać myśli od trudnej sytuacji."
+        },
+        {
+          "t": "W stresie ta osoba zwykle marzy, że problem zniknął, i wini się za to, że w ogóle powstał.",
+          "o": "e",
+          "u": "Myślenie życzeniowe i poczucie winy to typowe przejawy stylu skoncentrowanego na emocjach."
+        },
+        {
+          "t": "Ta osoba ma taki zwyczaj: gdy trafia na trudność, dzwoni do kogoś, kto już ją rozwiązał, i pyta o szczegóły.",
+          "o": "z",
+          "u": "Kontakt z drugą osobą służy rozwiązaniu problemu, a nie oderwaniu od niego myśli."
+        },
+        {
+          "t": "Każdą złą wiadomość ta osoba „zajada”, a potem kładzie się spać w środku dnia.",
+          "o": "a",
+          "u": "Objadanie się i sen to czynności zastępcze, które odciągają od problemu."
+        },
+        {
+          "t": "Gdy czeka ją coś nieprzyjemnego, ta osoba dzwoni po kolei do znajomych, żeby pogadać o czymkolwiek innym.",
+          "o": "t",
+          "u": "Szuka kontaktu z ludźmi po to, żeby nie myśleć o tym, co ją czeka."
+        }
+      ]
+    }
+  };
+  for (const [id, c] of Object.entries(cwiczenia)) {
+    const el = document.getElementById(id);
+    if (!el) continue;
+    const licz = document.createElement('p');
+    const opis = document.createElement('p');
+    const rzad = document.createElement('div');
+    const wyn = document.createElement('p');
+    const dalej = document.createElement('button');
+    licz.style.cssText = 'margin:0 0 6px;font-size:15px;color:var(--mute)';
+    opis.style.cssText = 'margin:0 0 14px;min-height:3.2em';
+    rzad.style.cssText = 'display:flex;flex-wrap:wrap;gap:10px';
+    wyn.style.cssText = 'margin:14px 0';
+    wyn.setAttribute('aria-live', 'polite');
+    opis.setAttribute('aria-live', 'polite');
+    dalej.type = 'button';
+    dalej.className = 'btn';
+    el.append(licz, opis, rzad, wyn);
+    let i = 0, dobrze = 0;
+    const nazwa = k => (c.opcje.find(o => o[0] === k) || [k, k])[1];
+    function pokaz() {
+      rzad.textContent = '';
+      wyn.textContent = '';
+      if (i >= c.zdania.length) {
+        licz.textContent = '';
+        opis.textContent = 'Wynik: ' + dobrze + ' z ' + c.zdania.length + '.';
+        wyn.textContent = dobrze === c.zdania.length ? 'Wszystko trafione.' : 'Możesz zacząć od nowa i spróbować jeszcze raz.';
+        dalej.textContent = 'Od nowa';
+        el.append(dalej);
+        return;
+      }
+      const z = c.zdania[i];
+      licz.textContent = 'Opis ' + (i + 1) + ' z ' + c.zdania.length;
+      opis.textContent = z.t;
+      dalej.remove();
+      const klucze = z.w || c.opcje.map(o => o[0]);
+      for (const k of klucze) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'btn drugi';
+        b.textContent = nazwa(k);
+        b.addEventListener('click', () => {
+          const ok = k === z.o;
+          if (ok) dobrze++;
+          wyn.textContent = (ok ? 'Tak. ' : 'Nie tym razem. Prawidłowa odpowiedź: ' + nazwa(z.o) + '. ') + z.u;
+          rzad.querySelectorAll('button').forEach(x => { x.disabled = true; });
+          dalej.textContent = i + 1 < c.zdania.length ? 'Dalej' : 'Pokaż wynik';
+          el.append(dalej);
+          dalej.focus({preventScroll: true});
+        });
+        rzad.append(b);
+      }
+    }
+    dalej.addEventListener('click', () => {
+      if (i >= c.zdania.length) { i = 0; dobrze = 0; } else { i++; }
+      pokaz();
+    });
+    pokaz();
+  }
+})();
+(() => {
+  const el = document.getElementById('i-kolokwium');
+  if (!el) return;
+  const pytania = ['Ocena pierwotna: czy to dla mnie istotne?', 'Ocena wtórna: co mogę zrobić?', 'Co z tego wynika?'];
+  const osoby = [
+    {n: 'Nina', w: ['„Zwykłe kolokwium. Niewiele mogę stracić”.', '„Powtórzyłam wszystko trzy razy, umiem to”.', 'Sytuacja nie zagraża jej dobrostanowi i nie przekracza jej zasobów. Według Lazarusa i Folkman stresu tu nie ma.']},
+    {n: 'Szymon, wieczór przed', w: ['„Jeśli nie zaliczę, stracę stypendium”.', '„Znam połowę materiału, została jedna noc”.', 'Dużo do stracenia i za mało zasobów. Szymon ocenia sytuację jako zagrożenie i przeżywa silny stres.']},
+    {n: 'Szymon, miesiąc wcześniej', w: ['„Jeśli nie zaliczę, stracę stypendium”.', '„Mam cztery tygodnie i wiem, od kogo wziąć notatki”.', 'Stawka jest taka sama, ale zasobów jest więcej. Lepsza ocena wtórna wpływa na pierwotną: zagrożenie maleje, a sytuacja może wyglądać raczej jak wyzwanie.']}
+  ];
+  const rzad = document.createElement('div');
+  rzad.style.cssText = 'display:flex;flex-wrap:wrap;gap:10px;margin:0 0 14px';
+  const pola = document.createElement('div');
+  pola.style.cssText = 'display:grid;gap:10px';
+  pola.setAttribute('aria-live', 'polite');
+  const teksty = pytania.map(p => {
+    const pole = document.createElement('div');
+    pole.style.cssText = 'background:var(--pole);border-radius:12px;padding:10px 14px';
+    const tyt = document.createElement('p');
+    tyt.style.cssText = 'margin:0 0 4px;font-weight:700';
+    tyt.textContent = p;
+    const t = document.createElement('p');
+    t.style.cssText = 'margin:0';
+    pole.append(tyt, t);
+    pola.append(pole);
+    return t;
+  });
+  const guziki = osoby.map((o, i) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = o.n;
+    b.addEventListener('click', () => pokaz(i));
+    rzad.append(b);
+    return b;
+  });
+  function pokaz(i) {
+    guziki.forEach((b, j) => {
+      b.className = i === j ? 'btn' : 'btn drugi';
+      b.setAttribute('aria-pressed', String(i === j));
+    });
+    osoby[i].w.forEach((t, j) => { teksty[j].textContent = t; });
+  }
+  el.append(rzad, pola);
+  pokaz(0);
+})();
+</script>
