@@ -619,7 +619,8 @@ class Budowa:
         self.strona('jak-sie-uczyc.html', 'Jak się uczyć', tresc, 'jak', 'jak')
 
     def strona_ustawien(self):
-        MOT = [('morela', 'Morela', 'Ciepły, domyślny'), ('sliwka', 'Śliwka', 'Fiolet'), ('zatoka', 'Zatoka', 'Morski błękit'), ('swiateczny', 'Świąteczny', 'Na grudzień')]
+        MOT = [('morela', 'Morela', 'Ciepły, domyślny'), ('piwonia', 'Piwonia', 'Pudrowy róż'), ('sliwka', 'Śliwka', 'Głębszy fiolet'),
+               ('lawenda', 'Lawenda', 'Jasny fiolet'), ('zatoka', 'Zatoka', 'Szary błękit'), ('swiateczny', 'Świąteczny', 'Na grudzień')]
         # miniatura w prawdziwych kolorach motywu; j- i c- to wartości dla trybu jasnego i ciemnego
         def mini(m):
             return ';'.join(f'--{"jc"[c]}-{n}:{paleta(m, c)[z]}' for c in (0, 1) for n, z in (('tlo', 'tlo'), ('pasek', 'naglowek-tlo'), ('karta', 'karta'), ('prz', 'akcent')))

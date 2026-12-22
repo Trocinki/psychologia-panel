@@ -37,10 +37,12 @@ def kontrast(a, b):
 # Każdy motyw: odcień i nasycenie tła (h, c), odcień trybu ciemnego (hd, cd), pasek górny i dolny jasny i ciemny (L, C, h),
 # przycisk główny jasny i ciemny (L, C, h), wyróżnienie (odcień).
 MOTYWY = {
-    'morela': dict(h=70, c=.020, hd=50, cd=.022, pasek=(.895, .058, 55), pasekD=(.375, .055, 45), akcent=(.785, .112, 48), akcentD=(.79, .105, 48), wyr=45),
-    'sliwka': dict(h=318, c=.026, hd=318, cd=.050, pasek=(.43, .115, 328), pasekD=(.35, .095, 324), akcent=(.46, .125, 335), akcentD=(.80, .10, 330), wyr=345),
-    'zatoka': dict(h=222, c=.024, hd=232, cd=.046, pasek=(.40, .075, 228), pasekD=(.36, .068, 230), akcent=(.46, .085, 225), akcentD=(.81, .085, 212), wyr=215),
-    'swiateczny': dict(h=80, c=.012, hd=158, cd=.034, pasek=(.425, .080, 156), pasekD=(.355, .062, 156), akcent=(.50, .175, 24), akcentD=(.775, .12, 20), wyr=82),
+    'morela': dict(h=75, c=.016, hd=55, cd=.017, pasek=(.90, .046, 60), pasekD=(.40, .045, 52), akcent=(.80, .090, 52), akcentD=(.82, .080, 55), wyr=48),
+    'piwonia': dict(h=15, c=.014, hd=12, cd=.026, pasek=(.875, .050, 5), pasekD=(.45, .062, 10), akcent=(.56, .100, 8), akcentD=(.83, .075, 5), wyr=8),
+    'sliwka': dict(h=328, c=.018, hd=322, cd=.036, pasek=(.47, .070, 338), pasekD=(.37, .070, 325), akcent=(.47, .080, 338), akcentD=(.80, .080, 330), wyr=345),
+    'lawenda': dict(h=295, c=.017, hd=282, cd=.032, pasek=(.855, .050, 295), pasekD=(.44, .065, 285), akcent=(.52, .085, 292), akcentD=(.83, .070, 295), wyr=292),
+    'zatoka': dict(h=215, c=.015, hd=225, cd=.030, pasek=(.835, .040, 215), pasekD=(.40, .046, 222), akcent=(.48, .060, 220), akcentD=(.84, .055, 212), wyr=215),
+    'swiateczny': dict(h=80, c=.012, hd=158, cd=.030, pasek=(.425, .075, 156), pasekD=(.355, .058, 156), akcent=(.50, .165, 24), akcentD=(.79, .105, 20), wyr=82),
 }
 
 
@@ -48,20 +50,20 @@ def paleta(m, ciemny):
     M = MOTYWY[m]; h, c, d, cd = M['h'], M['c'], M['hd'], M['cd']
     if ciemny:
         a = M['akcentD']
-        P = {'tlo': ok(.215, cd * .85, d), 'karta': ok(.285, cd * 1.1, d), 'pole': ok(.34, cd * 1.2, d), 'tekst': ok(.945, .012, d), 'mute': ok(.79, .03, d),
-             'akcent': ok(*a), 'na-akcencie': ok(.2, .03, a[2]), 'wyroznienie': ok(.80, .10, M['wyr']), 'nki': ok(.215, cd * .85, d), 'ki': ok(*a),
-             'k1': ok(.315, cd * 1.2, d), 'k2': ok(.36, cd * 1.4, d)}
-        b = M['pasekD']; P['naglowek-tlo'] = P['dol-tlo'] = ok(*b); P['naglowek-tekst'] = P['dol-tekst'] = P['tekst']; P['dol-mute'] = ok(.86, .03, b[2]); P['dol-wybrane'] = ok(b[0] + .1, b[1], b[2])
+        P = {'tlo': ok(.235, cd, d), 'karta': ok(.30, cd * 1.25, d), 'pole': ok(.35, cd * 1.3, d), 'tekst': ok(.945, .012, d), 'mute': ok(.805, .03, d),
+             'akcent': ok(*a), 'na-akcencie': ok(.2, .03, a[2]), 'wyroznienie': ok(.80, .10, M['wyr']), 'nki': ok(.235, cd, d), 'ki': ok(*a),
+             'k1': ok(.325, cd * 1.3, d), 'k2': ok(.365, cd * 1.45, d)}
+        b = M['pasekD']; P['naglowek-tlo'] = P['dol-tlo'] = ok(*b); P['naglowek-tekst'] = P['dol-tekst'] = P['tekst']; P['dol-mute'] = ok(.86, .03, b[2]); P['dol-wybrane'] = ok(min(b[0] + .1, .515), b[1], b[2])
         return P
     a, b = M['akcent'], M['pasek']
     P = {'tlo': ok(.952, c, h), 'karta': ok(.992, .005, h), 'pole': ok(.915, c * 1.25, h), 'tekst': ok(.265, .03, h), 'mute': ok(.455, .03, h),
          'akcent': ok(*a), 'na-akcencie': '#ffffff' if a[0] < .6 else ok(.25, .03, h), 'wyroznienie': ok(.72, .12, M['wyr']), 'nki': '#ffffff',
-         'ki': ok(*a) if a[0] < .6 else ok(.46, .105, a[2]), 'k1': ok(.915, c * 1.5, b[2]), 'k2': ok(.87, .02 + c * 1.5, b[2])}
+         'ki': ok(.455, max(a[1], .07), a[2]), 'k1': ok(.915, c * 1.5, b[2]), 'k2': ok(.87, .02 + c * 1.5, b[2])}
     ciemny_pasek = b[0] < .6
     P['naglowek-tlo'] = P['dol-tlo'] = ok(*b)
     P['naglowek-tekst'] = P['dol-tekst'] = '#ffffff' if ciemny_pasek else P['tekst']
     P['dol-mute'] = ok(.90, .03, b[2]) if ciemny_pasek else ok(.40, .035, b[2])
-    P['dol-wybrane'] = ok(b[0] + .11, b[1], b[2]) if ciemny_pasek else P['karta']
+    P['dol-wybrane'] = ok(b[0] + .09, b[1], b[2]) if ciemny_pasek else P['karta']
     return P
 
 

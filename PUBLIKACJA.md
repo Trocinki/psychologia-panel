@@ -46,6 +46,6 @@ Treść zakrytych pól i odpowiedzi trafia do danych tylko jako luźne słowa. W
 
 ## Motywy
 
-Są cztery: Morela, Śliwka, Zatoka i Świąteczny, każdy w wersji jasnej i ciemnej. Motyw zmienia tło, karty, górny i dolny pasek oraz przyciski. **Kolory przedmiotów są stałe we wszystkich motywach**, bo po nich rozpoznaje się przedmiot.
+Jest sześć: Morela, Piwonia, Śliwka, Lawenda, Zatoka i Świąteczny, każdy w wersji jasnej i ciemnej. Mają być delikatne i pudrowe (wyrazistszy może być tylko Świąteczny), ale wyraźnie różne: przed publikacją porównaj je obok siebie (`testy/motywy.js` w folderze projektu). Motyw zmienia tło, karty, górny i dolny pasek oraz przyciski. **Kolory przedmiotów są stałe we wszystkich motywach**, bo po nich rozpoznaje się przedmiot.
 
 Kolory motywów liczy `narzedzia/palety.py`: zmień w nim liczby, uruchom go (wpisze palety do `zasoby/app.css` i sprawdzi kontrast), a potem `build.py`. Wycofane motywy (Kakao, Szałwia) przechodzą same na Morelę i Zatokę; listy `KODY_MOTYWOW` w `app.js` nie skracać, bo jej kolejność jest w kodach QR.

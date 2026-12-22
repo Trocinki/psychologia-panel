@@ -33,8 +33,8 @@ const ICO = {
 /* ---------- ustawienia i postęp ---------- */
 const DOMYSLNE = { motyw: 'morela', tryb: 'auto', rozmiar: 'm', odliczanie: false };
 /* wycofane motywy przechodzą na najbliższy; KODY_MOTYWOW to numery w kodach QR, więc kolejność zostaje */
-const WYCOFANE = { kakao: 'morela', szalwia: 'zatoka' }, KODY_MOTYWOW = ['morela', 'sliwka', 'kakao', 'szalwia', 'zatoka', 'swiateczny'];
-const MOZLIWE = { motyw: ['morela', 'sliwka', 'zatoka', 'swiateczny'], tryb: ['auto', 'jasny', 'ciemny'], rozmiar: ['s', 'm', 'l'], odliczanie: [true, false] };
+const WYCOFANE = { kakao: 'morela', szalwia: 'zatoka' }, KODY_MOTYWOW = ['morela', 'sliwka', 'kakao', 'szalwia', 'zatoka', 'swiateczny', 'piwonia', 'lawenda'];
+const MOZLIWE = { motyw: ['morela', 'piwonia', 'sliwka', 'lawenda', 'zatoka', 'swiateczny'], tryb: ['auto', 'jasny', 'ciemny'], rozmiar: ['s', 'm', 'l'], odliczanie: [true, false] };
 const poprawneU = u => (u && WYCOFANE[u.motyw] && (u = { ...u, motyw: WYCOFANE[u.motyw] }), Object.fromEntries(Object.keys(DOMYSLNE).map(k => [k, u && MOZLIWE[k].includes(u[k]) ? u[k] : DOMYSLNE[k]])));
 let U = poprawneU(wczytaj('pp-ustawienia', {}));
 function czytajP() {
@@ -181,6 +181,8 @@ document.addEventListener('click', e => {
 /* ---------- górny pasek chowa się przy przewijaniu w dół ---------- */
 {
   let ostY = scrollY, czeka = false;
+  /* link do sekcji: przeglądarka bywa już przewinięta, zanim ruszy skrypt, i pasek zasłoniłby nagłówek sekcji */
+  if (location.hash && ostY >= 80) H.classList.add('gora-schowana');
   const krok = () => {
     czeka = false;
     const y = scrollY, d = y - ostY;
