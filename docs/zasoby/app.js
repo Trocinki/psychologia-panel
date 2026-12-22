@@ -181,16 +181,21 @@ document.addEventListener('click', e => {
 /* ---------- górny pasek chowa się przy przewijaniu w dół ---------- */
 {
   let ostY = scrollY, czeka = false;
-  /* link do sekcji: przeglądarka bywa już przewinięta, zanim ruszy skrypt, i pasek zasłoniłby nagłówek sekcji */
-  if (location.hash && ostY >= 80) H.classList.add('gora-schowana');
+  /* link do sekcji: przeglądarka sama przewija i poprawia pozycję (także w górę), a pasek zasłoniłby nagłówek sekcji.
+     Dlatego do pierwszego ruchu osoby czytającej pasek zostaje schowany */
+  let samo = false;
+  try { samo = !!(location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)))); } catch (e) {}
+  if (samo) ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(z => addEventListener(z, () => { samo = false; }, { once: true, passive: true, capture: true }));
   const krok = () => {
     czeka = false;
     const y = scrollY, d = y - ostY;
-    if (y < 80 || d < -6) H.classList.remove('gora-schowana');
+    if (samo && y >= 80) H.classList.add('gora-schowana');
+    else if (y < 80 || d < -6) H.classList.remove('gora-schowana');
     else if (d > 6 && !$('.przewodnik')) H.classList.add('gora-schowana');
     if (Math.abs(d) > 6 || y < 80) ostY = y;
   };
   addEventListener('scroll', () => { if (!czeka) { czeka = true; requestAnimationFrame(krok); } }, { passive: true });
+  if (samo) krok();
   document.addEventListener('focusin', e => { if (e.target.closest('.gora')) H.classList.remove('gora-schowana'); });
 }
 
