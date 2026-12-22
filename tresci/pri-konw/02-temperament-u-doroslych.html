@@ -1,0 +1,599 @@
+<script type="application/json" id="meta">
+{
+  "tytul": "Temperament u dorosłych: Strelau i Zuckerman",
+  "krotki": "Temperament u dorosłych",
+  "nadtytul": "Temperament, część 2 z 2",
+  "opis": "Regulacyjna teoria temperamentu Jana Strelaua, związek jej cech z objawami PTSD i teoria poszukiwania doznań Marvina Zuckermana.",
+  "zaktualizowano": "2026-12-21",
+  "zmiany": [
+    {"data": "2026-12-21", "opis": "Pierwsza wersja."}
+  ],
+  "zrodla": [
+    {"typ": "zajecia", "opis": "Materiały prowadzącej o teoriach temperamentu dorosłych i lista zagadnień na kolokwium"},
+    {"typ": "zajecia", "opis": "Materiały z zajęć „Stres w ujęciu temperamentu” oraz materiały o regulacyjnej teorii temperamentu, 2026"},
+    {"typ": "podrecznik", "opis": "Strelau, J. (2002). Psychologia różnic indywidualnych. Scholar, rozdz. 9 i 10"},
+    {"typ": "lektura", "opis": "Zawadzki, B., Popiel, A. (2012). Dynamika relacji między cechami temperamentu a nasileniem objawów PTSD po wypadku drogowym. Chowanna, tom specjalny, 67–87"},
+    {"typ": "lektura", "opis": "Oniszczenko, W. (2010). Związek temperamentu w ujęciu RTT z objawami PTSD w różnych grupach poszkodowanych. Neuropsychiatria i Neuropsychologia, 5(1), 10–17"}
+  ],
+  "pojecia": {
+    "rtt": {"termin": "Regulacyjna teoria temperamentu (RTT)", "definicja": "Teoria Jana Strelaua: temperament to formalne cechy zachowania (energetyczne i czasowe), które regulują, ile bodźców człowiek przyjmuje i jak na nie reaguje."},
+    "stymulacja": {"termin": "Stymulacja", "definicja": "Wszystko, co pobudza organizm: bodźce z otoczenia, sytuacja, ale też własne działania i stany wewnętrzne."},
+    "formalne-cechy": {"termin": "Formalne cechy zachowania", "definicja": "To, jak ktoś się zachowuje (siła, tempo, trwałość reakcji), a nie treść zachowania, czyli to, co robi i dlaczego."},
+    "reaktywnosc": {"termin": "Reaktywność (pierwsza wersja RTT)", "definicja": "Cecha, która wyznacza typową dla danej osoby intensywność reakcji. Niska oznacza duże zapotrzebowanie na stymulację, wysoka małe."},
+    "wrazliwosc-sensoryczna": {"termin": "Wrażliwość sensoryczna", "definicja": "Zdolność reagowania na słabe bodźce zmysłowe, czyli takie o małej wartości stymulacyjnej."},
+    "reaktywnosc-emocjonalna": {"termin": "Reaktywność emocjonalna", "definicja": "Tendencja do silnego reagowania na bodźce wywołujące emocje: duża wrażliwość i mała odporność emocjonalna."},
+    "wytrzymalosc": {"termin": "Wytrzymałość", "definicja": "Zdolność do adekwatnego reagowania w sytuacjach, które wymagają długotrwałego wysiłku lub dostarczają bardzo silnych bodźców."},
+    "aktywnosc-rtt": {"termin": "Aktywność (Strelau)", "definicja": "Tendencja do podejmowania zachowań, które dostarczają dużo stymulacji, same z siebie albo z otoczenia."},
+    "zwawosc": {"termin": "Żwawość", "definicja": "Tendencja do szybkiego reagowania, utrzymywania wysokiego tempa i łatwego przechodzenia od jednego zachowania do drugiego, gdy zmienia się otoczenie."},
+    "perseweratywnosc": {"termin": "Perseweratywność", "definicja": "Tendencja do kontynuowania i powtarzania zachowań po tym, jak bodziec, który je wywołał, przestał działać."},
+    "struktura-zharmonizowana": {"termin": "Struktura zharmonizowana temperamentu", "definicja": "Układ cech, w którym aktywność odpowiada możliwościom przetwarzania stymulacji: duże możliwości i duża aktywność (sangwinik) albo małe możliwości i mała aktywność (melancholik)."},
+    "struktura-niezharmonizowana": {"termin": "Struktura niezharmonizowana temperamentu", "definicja": "Układ cech, w którym aktywność nie pasuje do możliwości przetwarzania stymulacji: duże możliwości i mała aktywność (flegmatyk) albo małe możliwości i duża aktywność (choleryk)."},
+    "ptsd": {"termin": "PTSD (zaburzenie stresowe pourazowe)", "definicja": "Zaburzenie po traumatycznym wydarzeniu. W badaniach omawianych w lekcji objawy dzieli się na dwie grupy: intruzja i pobudzenie oraz unikanie i odrętwienie."},
+    "efekt-podatnosci": {"termin": "Efekt podatności", "definicja": "Kierunek wpływu temperament → stres: wcześniejsze cechy temperamentu decydują o tym, czy po urazie rozwiną się silne objawy."},
+    "efekt-komplikacji": {"termin": "Efekt komplikacji", "definicja": "Kierunek wpływu stres → temperament: długo utrzymujące się objawy PTSD same zmieniają nasilenie cech temperamentu."},
+    "poszukiwanie-doznan": {"termin": "Poszukiwanie doznań (sensation seeking)", "definicja": "Cecha opisana przez Zuckermana: poszukiwanie zróżnicowanych, nowych, złożonych i intensywnych doświadczeń oraz gotowość do ryzyka, żeby je zdobyć. W szerszym sensie: tendencja do poszukiwania lub unikania stymulacji."},
+    "deprywacja-sensoryczna": {"termin": "Deprywacja sensoryczna", "definicja": "Ograniczenie lub wyeliminowanie bodźców docierających do zmysłów, na przykład w wyciszonym i ciemnym pomieszczeniu."},
+    "rozhamowanie": {"termin": "Rozhamowanie (Dis)", "definicja": "Jeden z czterech czynników poszukiwania doznań: rozładowywanie się i szukanie odprężenia w alkoholu, seksie, hazardzie, hulaszczym życiu. Najsilniej uwarunkowany biologicznie."}
+  }
+}
+</script>
+
+<section id="start" data-tytul="Biblioteka czy kawiarnia">
+  <aside class="ramka" data-typ="przyklad">
+    <p>Dwie osoby uczą się do tego samego kolokwium. Zosia siada w pełnej kawiarni, ze słuchawkami na uszach, i mówi, że w bibliotece zasypia. Adam po dziesięciu minutach w tej samej kawiarni ma dość: rozmowy, ekspres, muzyka, ktoś ciągle przechodzi obok. W cichej czytelni pracuje trzy godziny bez przerwy.</p>
+  </aside>
+  <p>Oboje chcą tego samego i oboje mogą nauczyć się równie dobrze. Różni ich to, ile bodźców potrzebują, żeby dobrze działać. Wokół tej myśli zbudowane są obie teorie z tej lekcji: Jana Strelaua i Marvina Zuckermana.</p>
+  <aside class="ramka" data-typ="kolokwium">
+    <p>Z listy zagadnień prowadzącej ta lekcja obejmuje:</p>
+    <ul>
+      <li>regulacyjną teorię temperamentu Jana Strelaua: <a href="#regulacja">temperament jako regulator</a>, <a href="#szesc-cech">sześć cech</a>, <a href="#postulaty">dziesięć postulatów</a>, <a href="#struktury">struktury cech</a>;</li>
+      <li>związek cech RTT z objawami PTSD: <a href="#ptsd-cechy">które cechy chronią, a które nasilają objawy</a> i <a href="#ptsd-kierunek">co wpływa na co</a>;</li>
+      <li>teorię poszukiwania doznań Zuckermana: <a href="#zuckerman">na czym polega ta cecha</a>, <a href="#cztery-czynniki">cztery czynniki</a>, <a href="#zuckerman-biologia">biologia i zachowanie</a>.</li>
+    </ul>
+    <p>Geny, środowisko i teorie temperamentu dziecka są w <a href="temperament-u-dzieci.html">pierwszej części</a>.</p>
+  </aside>
+</section>
+
+<section id="regulacja" data-tytul="Strelau: temperament jako regulator">
+  <p>Jan Strelau zaczynał od badań nad cechami układu nerwowego opisanymi przez Iwana Pawłowa. Tak powstała <span class="pojecie" data-p="rtt">regulacyjna teoria temperamentu</span> (RTT). Korzysta ona też z teorii czynności Tadeusza Tomaszewskiego, z której pochodzi myśl, że temperament pomaga regulować stosunki człowieka ze światem, oraz z prac Hansa Eysencka i Jeffreya Graya o aktywacji.</p>
+  <p>Dwie myśli wystarczą, żeby zrozumieć całą resztę.</p>
+  <h3>Liczy się „jak”, a nie „co”</h3>
+  <p>Temperament widać w <span class="pojecie" data-p="formalne-cechy">formalnych cechach zachowania</span>, a nie w jego treści. To, że ktoś gra w szachy, nic nie mówi o temperamencie. Mówi o nim to, czy gra szybko, czy denerwuje się po każdym błędzie i czy po czwartej godzinie dalej jest w formie. Formalną stronę zachowania można opisać na dwa sposoby:</p>
+  <ul>
+    <li><strong>aspekt energetyczny</strong>: jak silne są reakcje i ile bodźców ktoś znosi albo potrzebuje;</li>
+    <li><strong>aspekt czasowy</strong>: jak szybkie są reakcje i jak długo trwają.</li>
+  </ul>
+  <h3>Temperament reguluje stymulację</h3>
+  <p><span class="pojecie" data-p="stymulacja">Stymulacja</span> to wszystko, co nas pobudza: otoczenie, sytuacja, ale też własne działania i stany wewnętrzne. Każdy ma swój optymalny poziom pobudzenia, przy którym czuje się i działa najlepiej. Temperament sprawia, że ten poziom jest u różnych ludzi inny.</p>
+  <p>W pierwszej wersji teorii Strelau opisywał to za pomocą dwóch cech energetycznych:</p>
+  <ul>
+    <li><strong><span class="pojecie" data-p="reaktywnosc">Reaktywność</span></strong> wyznacza typową dla danej osoby siłę reakcji. <strong>Niska reaktywność oznacza duże zapotrzebowanie na stymulację, a wysoka małe.</strong> Na jednym krańcu tego wymiaru leży wrażliwość sensoryczna, na drugim wydolność.</li>
+    <li><strong>Aktywność</strong> to liczba i zakres działań, które dostarczają stymulacji. Dzięki niej człowiek sam doprowadza pobudzenie do optymalnego poziomu. Zwykle niska reaktywność idzie w parze z dużą aktywnością, a wysoka z małą.</li>
+  </ul>
+  <p>Do aspektu czasowego należały wtedy szybkość i tempo reakcji oraz <strong>ruchliwość</strong>, czyli zdolność szybkiej zmiany zachowania odpowiednio do zmian w otoczeniu.</p>
+  <aside class="ramka" data-typ="pulapka">
+    <p>Tu łatwo odwrócić zależność. Osoba <strong>wysoko</strong> reaktywna reaguje silnie, więc wystarcza jej mało bodźców. Osoba <strong>nisko</strong> reaktywna reaguje słabo, więc potrzebuje ich więcej. W przykładzie z początku lekcji wysoką reaktywność ma Adam, a niską Zosia.</p>
+  </aside>
+
+  <h3>Znajdź optimum</h3>
+  <p>Przesuń suwaki i zobacz, jak zmienia się samopoczucie i sprawność działania. Kształt krzywej jest umowny i służy tylko pokazaniu zasady.</p>
+  <div class="interakcja" id="i-optimum">
+    <svg viewBox="0 0 400 210" style="display:block;width:100%;max-width:520px;height:auto" role="img" aria-label="Krzywa w kształcie odwróconej litery U. Szczyt to optymalny poziom stymulacji. Przy wysokiej reaktywności szczyt przesuwa się w lewo, przy niskiej w prawo.">
+      <line class="s-linia-cienka" x1="20" y1="170" x2="385" y2="170"/>
+      <line class="s-linia-cienka" x1="20" y1="170" x2="20" y2="15"/>
+      <path class="s-linia" data-rola="krzywa" fill="none" d=""/>
+      <circle class="s-akcent" data-rola="punkt" cx="20" cy="170" r="9"/>
+      <text class="s-tekst" x="30" y="24" font-size="16">sprawność</text>
+      <text class="s-tekst" x="385" y="196" font-size="16" text-anchor="end">ilość stymulacji</text>
+    </svg>
+    <p style="margin:12px 0 4px"><label for="i-opt-r">Reaktywność: <strong data-rola="r-opis"></strong></label></p>
+    <input type="range" id="i-opt-r" min="0" max="100" value="80">
+    <p style="margin:12px 0 4px"><label for="i-opt-s">Ilość stymulacji: <strong data-rola="s-opis"></strong></label></p>
+    <input type="range" id="i-opt-s" min="0" max="100" value="20">
+    <p data-rola="wynik" aria-live="polite" style="margin:14px 0 0;min-height:4.8em"></p>
+  </div>
+
+  <div class="pytanie" id="q-reaktywnosc-zapotrzebowanie" data-typ="wyjasnij">
+    <p>Dlaczego według Strelaua osoba o niskiej reaktywności szuka mocnych wrażeń, a osoba o wysokiej ich unika?</p>
+    <div class="odpowiedz">
+      <p>Oboje dążą do optymalnego poziomu pobudzenia. Osoba nisko reaktywna słabo reaguje na bodźce, więc potrzebuje ich dużo, żeby ten poziom osiągnąć. Osoba wysoko reaktywna reaguje silnie, więc wystarcza jej niewiele, a nadmiar szybko ją przeciąża. Regulacja odbywa się przez aktywność: większą u pierwszej, mniejszą u drugiej.</p>
+    </div>
+  </div>
+</section>
+
+<section id="szesc-cech" data-tytul="Sześć cech temperamentu">
+  <p>W latach 90. Strelau razem z Bogdanem Zawadzkim rozbudowali teorię. Dzięki analizie czynnikowej, czyli metodzie, która sprawdza, jakie zachowania występują razem, wyodrębnili <strong>sześć cech</strong>. Cztery należą do aspektu energetycznego, dwie do czasowego.</p>
+  <h3>Aspekt energetyczny</h3>
+  <ul>
+    <li><strong><span class="pojecie" data-p="wrazliwosc-sensoryczna">Wrażliwość sensoryczna</span>:</strong> reagowanie na słabe bodźce zmysłowe. Ktoś słyszy buczenie lodówki i czuje metkę w swetrze, choć inni niczego nie zauważają.</li>
+    <li><strong><span class="pojecie" data-p="reaktywnosc-emocjonalna">Reaktywność emocjonalna</span>:</strong> silne reagowanie na bodźce wywołujące emocje, czyli duża wrażliwość i mała odporność emocjonalna. Jedna krytyczna uwaga psuje cały dzień.</li>
+    <li><strong><span class="pojecie" data-p="wytrzymalosc">Wytrzymałość</span>:</strong> adekwatne reagowanie, gdy wysiłek trwa długo albo bodźce są bardzo silne. Ktoś na dwunastej godzinie dyżuru pracuje tak samo spokojnie jak na początku.</li>
+    <li><strong><span class="pojecie" data-p="aktywnosc-rtt">Aktywność</span>:</strong> podejmowanie zachowań, które dostarczają dużo stymulacji. Ktoś sam zgłasza się do prowadzenia imprezy na sto osób.</li>
+  </ul>
+  <h3>Aspekt czasowy</h3>
+  <ul>
+    <li><strong><span class="pojecie" data-p="zwawosc">Żwawość</span>:</strong> szybkie reagowanie, wysokie tempo i łatwe przechodzenie od jednego zachowania do drugiego, gdy zmienia się sytuacja. Ktoś bez trudu przerywa pracę, odbiera telefon i po chwili wraca do zadania.</li>
+    <li><strong><span class="pojecie" data-p="perseweratywnosc">Perseweratywność</span>:</strong> kontynuowanie i powtarzanie zachowania po tym, jak bodziec, który je wywołał, już zniknął. Kłótnia skończyła się w południe, a ktoś jeszcze wieczorem układa w głowie, co trzeba było odpowiedzieć.</li>
+  </ul>
+  <table class="porownanie" data-tytul="Sześć cech RTT">
+    <thead><tr><th>Cecha</th><th>Aspekt</th><th>O co chodzi</th></tr></thead>
+    <tbody>
+      <tr><th>Wrażliwość sensoryczna</th><td class="ukryj">energetyczny</td><td class="ukryj">reakcja na słabe bodźce zmysłowe</td></tr>
+      <tr><th>Reaktywność emocjonalna</th><td class="ukryj">energetyczny</td><td class="ukryj">silna reakcja na bodźce emocjonalne, mała odporność</td></tr>
+      <tr><th>Wytrzymałość</th><td class="ukryj">energetyczny</td><td class="ukryj">adekwatna reakcja mimo długiej lub silnej stymulacji</td></tr>
+      <tr><th>Aktywność</th><td class="ukryj">energetyczny</td><td class="ukryj">podejmowanie działań bogatych w stymulację</td></tr>
+      <tr><th>Żwawość</th><td class="ukryj">czasowy</td><td class="ukryj">szybkość, wysokie tempo, łatwa zmiana zachowania</td></tr>
+      <tr><th>Perseweratywność</th><td class="ukryj">czasowy</td><td class="ukryj">trwanie i powtarzanie reakcji po zniknięciu bodźca</td></tr>
+    </tbody>
+  </table>
+  <aside class="ramka" data-typ="pulapka">
+    <p><strong>Wrażliwość sensoryczna a reaktywność emocjonalna.</strong> Pierwsza dotyczy zmysłów i słabych bodźców, druga emocji i siły reakcji.</p>
+    <p><strong>Wytrzymałość a aktywność.</strong> Wytrzymałość mówi, ile bodźców ktoś zniesie, a aktywność, ile sam ich szuka.</p>
+    <p><strong>Perseweratywność.</strong> Reakcja trwa mimo tego, że bodźca już nie ma. W części materiałów z zajęć jest zapis, że zachowanie trwa „do momentu” zaniku bodźca. U Strelaua chodzi o to, co dzieje się potem.</p>
+  </aside>
+  <h3>Która to cecha?</h3>
+  <div class="interakcja" id="i-cechy-rtt"></div>
+  <h3>Pomiar</h3>
+  <p>Sześć cech mierzy kwestionariusz <strong>Formalna Charakterystyka Zachowania – Kwestionariusz Temperamentu (FCZ-KT)</strong>. Ma 6 skal i 120 pozycji, stosuje się go od 15. roku życia.</p>
+  <div class="pytanie" id="q-wytrzymalosc-aktywnosc" data-typ="porownaj">
+    <p>W teorii Strelaua: czym różni się wytrzymałość od aktywności? Opisz osobę o dużej wytrzymałości i małej aktywności.</p>
+    <div class="odpowiedz">
+      <p>Wytrzymałość to zdolność adekwatnego reagowania przy długiej lub silnej stymulacji. Aktywność to skłonność do podejmowania działań, które takiej stymulacji dostarczają. Przykład: ktoś spokojnie znosi hałas i wielogodzinną pracę, ale z własnej woli nie szuka wrażeń i wolny czas spędza w domu.</p>
+    </div>
+  </div>
+</section>
+
+<section id="postulaty" data-tytul="Dziesięć postulatów teorii">
+  <p>Od lat 90. RTT ma postać dziesięciu postulatów, czyli twierdzeń, które można sprawdzać w badaniach. Łatwiej je zapamiętać, gdy odpowiadają na kolejne pytania. Pytania są dodane tylko w tej lekcji, numeracja postulatów jest oryginalna.</p>
+  <h3>W czym widać temperament?</h3>
+  <ol>
+    <li>Temperament przejawia się w formalnej charakterystyce zachowania.</li>
+    <li>Cechy formalne można opisać w kategoriach energetycznych i czasowych.</li>
+  </ol>
+  <h3>U kogo i od kiedy?</h3>
+  <ol start="3">
+    <li>Ludzie względnie stale różnią się formalnymi cechami zachowania.</li>
+    <li>Energię i czas ma każde zachowanie, więc różnice temperamentu widać we wszystkich zachowaniach i reakcjach.</li>
+    <li>Różnice występują od początku życia po urodzeniu, dlatego cechy temperamentu są obecne od wczesnego niemowlęctwa. W jednym miejscu materiałów z zajęć jest zapis „już w okresie prenatalnym”. Postulat mówi jednak o życiu po urodzeniu.</li>
+    <li>Tak samo można opisać zwierzęta, przynajmniej ssaki, więc temperament mają i ludzie, i zwierzęta.</li>
+  </ol>
+  <h3>Skąd się bierze i czy się zmienia?</h3>
+  <ol start="7">
+    <li>W pierwotnej postaci temperament jest wynikiem ewolucji biologicznej. Różnice zależą w istotnej mierze od genów i od mechanizmów fizjologicznych i biochemicznych.</li>
+    <li>Cechy są względnie stałe, ale powoli się zmieniają: przez dojrzewanie i przez to, jak wyposażenie genetyczne danej osoby współdziała ze środowiskiem.</li>
+  </ol>
+  <h3>Do czego służy?</h3>
+  <ol start="9">
+    <li>Temperament pełni funkcję regulacyjną: zmienia wartość energetyczną i czasową sytuacji oraz zachowań odpowiednio do cech danej osoby.</li>
+    <li>Jego rola ujawnia się przede wszystkim w sytuacjach trudnych i w zachowaniach ekstremalnych.</li>
+  </ol>
+  <aside class="ramka" data-typ="polacz">
+    <p>Dziesiąty postulat tłumaczy, dlaczego temperament bada się u ofiar powodzi, katastrof i wypadków. Tam różnice między ludźmi widać najwyraźniej. O tym są <a href="#ptsd-cechy">sekcje o PTSD</a>.</p>
+  </aside>
+  <div class="pytanie" id="q-postulat-regulacja" data-typ="wyjasnij">
+    <p>Na czym w teorii Strelaua polega regulacyjna funkcja temperamentu? Podaj przykład.</p>
+    <div class="odpowiedz">
+      <p>Temperament moderuje, czyli osłabia albo wzmacnia, wartość stymulacyjną sytuacji i zachowań, tak żeby pasowała do możliwości danej osoby. Przykład: ten sam koncert jest dla kogoś o wysokiej reaktywności emocjonalnej i małej wytrzymałości przeciążeniem, więc wychodzi wcześniej. Ktoś o cechach przeciwnych czuje się tam dobrze i podchodzi bliżej sceny.</p>
+    </div>
+  </div>
+</section>
+
+<section id="struktury" data-tytul="Struktura zharmonizowana i niezharmonizowana">
+  <p>Regulacja stymulacji nie zawsze się udaje. Jej skuteczność zależy od trzech rzeczy:</p>
+  <ul>
+    <li>czy ilość stymulacji odpowiada potrzebom danej osoby,</li>
+    <li>ile satysfakcji ta stymulacja daje,</li>
+    <li>jaki jest układ cech temperamentu.</li>
+  </ul>
+  <p>Skuteczna regulacja daje pozytywne emocje i pomaga sprawnie działać. Nieskuteczna wywołuje emocje negatywne i może prowadzić do zaburzeń.</p>
+  <p>Układ cech najłatwiej zrozumieć przez dwa pytania. <strong>Ile stymulacji ktoś może przetworzyć?</strong> Dużo, gdy ma wysoką wytrzymałość i niską reaktywność emocjonalną, mało, gdy jest odwrotnie. <strong>Ile stymulacji sam sobie dostarcza?</strong> O tym mówi aktywność. Jeżeli obie odpowiedzi do siebie pasują, struktura jest <span class="pojecie" data-p="struktura-zharmonizowana">zharmonizowana</span>. Jeżeli się rozmijają, jest <span class="pojecie" data-p="struktura-niezharmonizowana">niezharmonizowana</span>.</p>
+  <p>Cztery możliwe układy noszą nazwy klasycznych typów temperamentu. Kliknij pole, żeby zobaczyć opis.</p>
+  <div class="eksplorator">
+    <figure class="schemat">
+      <svg viewBox="0 0 440 350" role="img" aria-label="Tabela dwa na dwa. Kolumny: możliwości przetwarzania stymulacji duże i małe. Wiersze: aktywność duża i mała. Duże możliwości i duża aktywność: sangwinik. Małe możliwości i duża aktywność: choleryk. Duże możliwości i mała aktywność: flegmatyk. Małe możliwości i mała aktywność: melancholik.">
+        <rect class="s-tlo" x="0" y="0" width="440" height="350" rx="10"/>
+        <text class="s-tekst-mute" x="265" y="22" font-size="17" text-anchor="middle">możliwości przetwarzania</text>
+        <text class="s-tekst" x="175" y="50" font-size="18" text-anchor="middle">duże</text>
+        <text class="s-tekst" x="354" y="50" font-size="18" text-anchor="middle">małe</text>
+        <text class="s-tekst" x="2" y="122" font-size="17">duża</text>
+        <text class="s-tekst" x="2" y="144" font-size="17">aktywność</text>
+        <text class="s-tekst" x="2" y="262" font-size="17">mała</text>
+        <text class="s-tekst" x="2" y="284" font-size="17">aktywność</text>
+        <g data-pokaz="sangwinik"><rect class="s-pole" x="94" y="64" width="164" height="130" rx="10"/><text class="s-tekst" x="176" y="135" font-size="18" text-anchor="middle">sangwinik</text></g>
+        <g data-pokaz="choleryk"><rect class="s-pole2" x="272" y="64" width="164" height="130" rx="10"/><text class="s-tekst" x="354" y="135" font-size="18" text-anchor="middle">choleryk</text></g>
+        <g data-pokaz="flegmatyk"><rect class="s-pole2" x="94" y="208" width="164" height="130" rx="10"/><text class="s-tekst" x="176" y="279" font-size="18" text-anchor="middle">flegmatyk</text></g>
+        <g data-pokaz="melancholik"><rect class="s-pole" x="272" y="208" width="164" height="130" rx="10"/><text class="s-tekst" x="354" y="279" font-size="18" text-anchor="middle">melancholik</text></g>
+      </svg>
+      <figcaption>Jaśniejsze pola to struktury zharmonizowane, ciemniejsze niezharmonizowane.</figcaption>
+    </figure>
+    <div class="eksp-info" data-klucz="start"><p>Wybierz jeden z czterech układów.</p></div>
+    <div class="eksp-info" data-klucz="sangwinik" data-etykieta="sangwinik"><h3>Sangwinik, struktura zharmonizowana</h3><p>Wysoka wytrzymałość, niska reaktywność emocjonalna, wysoka aktywność. Może przetworzyć dużo bodźców i dużo ich sobie dostarcza.</p></div>
+    <div class="eksp-info" data-klucz="choleryk" data-etykieta="choleryk"><h3>Choleryk, struktura niezharmonizowana</h3><p>Mała wytrzymałość, wysoka reaktywność emocjonalna, ale duża aktywność. Dostarcza sobie więcej bodźców, niż może przetworzyć, więc łatwo o przeciążenie.</p></div>
+    <div class="eksp-info" data-klucz="flegmatyk" data-etykieta="flegmatyk"><h3>Flegmatyk, struktura niezharmonizowana</h3><p>Wysoka wytrzymałość, niska reaktywność emocjonalna, ale mała aktywność. Mógłby przetworzyć dużo, a dostarcza sobie mało, więc jego możliwości pozostają niewykorzystane.</p></div>
+    <div class="eksp-info" data-klucz="melancholik" data-etykieta="melancholik"><h3>Melancholik, struktura zharmonizowana</h3><p>Mała wytrzymałość, wysoka reaktywność emocjonalna, mała aktywność. Przetwarza niewiele bodźców i tyle samo ich szuka.</p></div>
+  </div>
+  <aside class="ramka" data-typ="pulapka">
+    <p>„Zharmonizowana” nie znaczy „lepsza” ani „wesoła”. Melancholik też ma strukturę zharmonizowaną, bo przy małych możliwościach nie szuka nadmiaru bodźców.</p>
+  </aside>
+  <div class="pytanie" id="q-choleryk" data-typ="wyjasnij">
+    <p>Dlaczego według Strelaua struktura temperamentu choleryka jest niezharmonizowana?</p>
+    <div class="odpowiedz">
+      <p>Choleryk ma małe możliwości przetwarzania stymulacji (mała wytrzymałość, wysoka reaktywność emocjonalna), a jednocześnie dużą aktywność, czyli dostarcza sobie dużo bodźców. Aktywność nie pasuje do możliwości, więc regulacja stymulacji jest nieskuteczna.</p>
+    </div>
+  </div>
+</section>
+
+<section id="ptsd-cechy" data-tytul="Cechy RTT a PTSD: co chroni, a co nasila objawy">
+  <aside class="ramka" data-typ="przyklad">
+    <p>Po powodzi dwie sąsiadki straciły dom i dobytek. Po dwóch latach jedna wspomina to ze smutkiem, ale śpi i pracuje normalnie. Druga budzi się przy każdym deszczu, omija most, przy którym woda przerwała wał, i mówi, że nic już jej nie cieszy.</p>
+  </aside>
+  <p>Drugi opis zawiera objawy <span class="pojecie" data-p="ptsd">PTSD</span>, czyli zaburzenia stresowego pourazowego. W badaniach, o których tu mowa, dzieli się je na dwie grupy:</p>
+  <ul>
+    <li><strong>intruzja i pobudzenie</strong>: natrętne wspomnienia, ciągłe napięcie, nadmierna czujność, drażliwość, kłopoty ze snem;</li>
+    <li><strong>unikanie i odrętwienie</strong>: omijanie miejsc, myśli i rozmów, które przypominają uraz, oraz osłabienie albo wygaszenie uczuć.</li>
+  </ul>
+  <p>Strelau i Zawadzki badali powodzian, a Włodzimierz Oniszczenko (2010) zestawił wyniki czterech grup: górników po katastrofie (52 osoby), ofiar powodzi (378), strażaków (284) i osób z chorobą nowotworową (150). Temperament mierzono kwestionariuszem FCZ-KT, a nasilenie objawów kwestionariuszem <span style="white-space:nowrap">PTSD-C</span>. <strong>Pięć z sześciu cech okazało się związanych z objawami.</strong></p>
+  <table class="porownanie" data-tytul="Cechy temperamentu a objawy PTSD">
+    <thead><tr><th>Cecha</th><th>Chroni, gdy jest</th><th>Zwiększa ryzyko, gdy jest</th></tr></thead>
+    <tbody>
+      <tr><th>Reaktywność emocjonalna</th><td class="ukryj">niska</td><td class="ukryj">wysoka</td></tr>
+      <tr><th>Perseweratywność</th><td class="ukryj">niska</td><td class="ukryj">wysoka</td></tr>
+      <tr><th>Wytrzymałość</th><td class="ukryj">wysoka</td><td class="ukryj">niska</td></tr>
+      <tr><th>Żwawość</th><td class="ukryj">wysoka</td><td class="ukryj">niska</td></tr>
+      <tr><th>Aktywność</th><td class="ukryj">wysoka (działa nieco słabiej)</td><td class="ukryj">niska</td></tr>
+      <tr><th>Wrażliwość sensoryczna</th><td colspan="2">brak istotnego związku</td></tr>
+    </tbody>
+  </table>
+  <h3>Dlaczego właśnie tak</h3>
+  <ul>
+    <li><strong>Reaktywność emocjonalna i perseweratywność nasilają objawy.</strong> Kto mocno reaguje na emocje i długo do nich wraca, ten silniej przeżywa uraz i dłużej go rozpamiętuje. Reaktywność emocjonalna jest tu najważniejsza.</li>
+    <li><strong>Wytrzymałość, żwawość i aktywność działają jak bufor.</strong> Pomagają znieść bardzo silną stymulację, szybko dopasować się do zmienionej sytuacji i podjąć działanie.</li>
+    <li><strong>Wrażliwość sensoryczna nie wykazała istotnego związku.</strong> Dotyczy subtelnych bodźców zmysłowych, a nie siły emocji.</li>
+  </ul>
+  <p data-zrodlo="podrecznik">W badaniu 396 ofiar powodzi z 1997 roku najlepszymi predyktorami PTSD były reaktywność emocjonalna i aktywność, a wśród górników reaktywność emocjonalna i wytrzymałość.</p>
+  <div class="pytanie" id="q-ptsd-dwie-osoby" data-typ="zastosuj">
+    <p>Po wypadku autobusu Anna ma wysoką reaktywność emocjonalną i perseweratywność, a Jan wysoką wytrzymałość i żwawość. U kogo według badań opartych na teorii Strelaua ryzyko silnych objawów PTSD jest większe i dlaczego?</p>
+    <div class="odpowiedz">
+      <p>U Anny. Wysoka reaktywność emocjonalna oznacza silne reakcje na bodźce emocjonalne i małą odporność, a wysoka perseweratywność długie powracanie do przeżytego zdarzenia. Obie cechy nasilają objawy. Wytrzymałość i żwawość Jana działają ochronnie: pomagają znieść silną stymulację i szybko dostosować się do sytuacji. To większe ryzyko, a nie pewność.</p>
+    </div>
+  </div>
+</section>
+
+<section id="ptsd-kierunek" data-tytul="Co wpływa na co: podatność i komplikacja">
+  <p>Skoro cechy temperamentu łączą się z objawami PTSD, trzeba zapytać o kierunek. Czy temperament zwiększa ryzyko objawów, czy to objawy zmieniają temperament? Badania pokazują, że zdarza się jedno i drugie, tylko w innym czasie.</p>
+  <ul>
+    <li><strong><span class="pojecie" data-p="efekt-podatnosci">Efekt podatności</span>, temperament → stres.</strong> Cechy, które ktoś miał wcześniej, decydują o tym, czy po urazie pojawią się silne objawy.</li>
+    <li><strong><span class="pojecie" data-p="efekt-komplikacji">Efekt komplikacji</span>, stres → temperament.</strong> Długo utrzymujące się objawy same zmieniają nasilenie cech temperamentu.</li>
+  </ul>
+  <figure class="schemat">
+    <svg viewBox="0 0 400 290" style="max-width:520px" role="img" aria-label="Dwa etapy. W pierwszych 6 miesiącach po zdarzeniu strzałka biegnie od temperamentu do objawów PTSD: efekt podatności. Między 12 a 24 miesiącem strzałka biegnie od objawów PTSD do temperamentu: efekt komplikacji.">
+      <rect class="s-tlo" x="0" y="0" width="400" height="290" rx="10"/>
+      <text class="s-tekst" x="10" y="26" font-size="17">1–6 miesięcy: podatność</text>
+      <rect class="s-pole2" x="10" y="42" width="140" height="70" rx="10"/>
+      <rect class="s-pole" x="250" y="42" width="140" height="70" rx="10"/>
+      <text class="s-tekst" x="80" y="83" font-size="17" text-anchor="middle">temperament</text>
+      <text class="s-tekst" x="320" y="72" font-size="17" text-anchor="middle">objawy</text>
+      <text class="s-tekst" x="320" y="95" font-size="17" text-anchor="middle">PTSD</text>
+      <line class="s-strzalka" x1="158" y1="77" x2="238" y2="77"/>
+      <text class="s-tekst" x="10" y="176" font-size="17">12–24 miesiące: komplikacja</text>
+      <rect class="s-pole" x="10" y="192" width="140" height="70" rx="10"/>
+      <rect class="s-pole2" x="250" y="192" width="140" height="70" rx="10"/>
+      <text class="s-tekst" x="80" y="233" font-size="17" text-anchor="middle">temperament</text>
+      <text class="s-tekst" x="320" y="222" font-size="17" text-anchor="middle">objawy</text>
+      <text class="s-tekst" x="320" y="245" font-size="17" text-anchor="middle">PTSD</text>
+      <line class="s-strzalka" x1="242" y1="227" x2="162" y2="227"/>
+    </svg>
+    <figcaption>Ciemniejsze pole wpływa na jaśniejsze. Z upływem czasu kierunek wpływu się odwraca.</figcaption>
+  </figure>
+  <h3>Badanie Zawadzkiego i Popiel (2012)</h3>
+  <p>Bogdan Zawadzki i Agnieszka Popiel zbadali około 700 uczestników wypadków drogowych. Temperament i objawy PTSD mierzyli dwa razy, w odstępie roku.</p>
+  <ul>
+    <li><strong>Osoby badane 1–6 miesięcy po wypadku (362 osoby):</strong> widać było efekt podatności. O nasileniu objawów decydowały wcześniejsze cechy, zwłaszcza reaktywność emocjonalna i żwawość.</li>
+    <li><strong>Osoby badane 12–24 miesiące po wypadku (337 osób):</strong> widać było efekt komplikacji. Przewlekłe objawy zmieniały reaktywność emocjonalną i żwawość.</li>
+    <li>Dla perseweratywności nie stwierdzono istotnych efektów w czasie, więc nie wszystkie cechy zmieniają się tak samo.</li>
+  </ul>
+  <p>Wniosek dla teorii: temperament jest względnie stały, ale nie całkowicie niezmienny. Skrajny i długotrwały stres może go zmienić. Pasuje to do kategorii „trwała zmiana osobowości po doświadczeniu katastroficznym” z klasyfikacji ICD-10. W materiałach z zajęć jest też wniosek praktyczny: wczesna pomoc psychologiczna zmniejsza objawy i chroni przed utrwaleniem się takich zmian.</p>
+  <div class="pytanie" id="q-podatnosc-komplikacja" data-typ="porownaj">
+    <p>W badaniach nad temperamentem i PTSD: czym różni się efekt podatności od efektu komplikacji i kiedy który przeważa?</p>
+    <div class="odpowiedz">
+      <p>Efekt podatności to wpływ temperamentu na stres: wcześniejsze cechy decydują o nasileniu objawów. Przeważa w pierwszych miesiącach po zdarzeniu (1–6). Efekt komplikacji to wpływ odwrotny: długotrwałe objawy zmieniają cechy temperamentu. Widać go, gdy objawy utrzymują się ponad rok (12–24 miesiące). Tak wyszło w badaniu Zawadzkiego i Popiel z 2012 roku.</p>
+    </div>
+  </div>
+</section>
+
+<section id="zuckerman" data-tytul="Zuckerman: poszukiwanie doznań">
+  <aside class="ramka" data-typ="przyklad">
+    <p>Wyobraź sobie kilka godzin w ciemnym, wyciszonym pokoju, bez telefonu i bez rozmów. Dla jednej osoby to odpoczynek. Druga po dwudziestu minutach chodzi od ściany do ściany.</p>
+  </aside>
+  <p>Marvin Zuckerman współpracował z Donaldem Hebbem przy badaniach nad <span class="pojecie" data-p="deprywacja-sensoryczna">deprywacją sensoryczną</span>, czyli odcięciem dopływu bodźców do zmysłów. Zauważył, że ludzie bardzo różnią się odpornością na taką sytuację. To był początek jego teorii.</p>
+  <p>Od Hebba przejął myśl, że istnieje optymalny poziom aktywacji. Dodał, że <strong>ludzie różnią się tym, ile stymulacji potrzebują, żeby go osiągnąć</strong>. Kto osiągnie swoje optimum, ten doświadcza pozytywnych emocji. Na to, gdzie ono leży, wpływają czynniki sytuacyjne i konstytucjonalne, czyli związane z budową organizmu, na przykład reaktywność układu nerwowego.</p>
+  <p><span class="pojecie" data-p="poszukiwanie-doznan">Poszukiwanie doznań</span> (<em>sensation seeking</em>) to tendencja do poszukiwania lub unikania stymulacji. Pełniejsza definicja Zuckermana ma dwie części:</p>
+  <ol>
+    <li>poszukiwanie <strong>zróżnicowanych, nowych, złożonych i intensywnych</strong> wrażeń i doświadczeń;</li>
+    <li><strong>gotowość do ryzyka</strong>, żeby takie doświadczenia zdobyć: fizycznego (skok na bungee), społecznego (wyśmianie), prawnego (mandat), finansowego (strata pieniędzy).</li>
+  </ol>
+  <p>Bodziec nie musi być przy tym fizycznie silny. Ważniejsze od jego siły jest <strong>znaczenie, które nadaje mu dana osoba</strong> na podstawie własnych doświadczeń. Dla kogoś, kto boi się wystąpień, pięć minut mówienia przed grupą jest silniejszym doznaniem niż głośny koncert.</p>
+  <div class="pytanie" id="q-doznania-optimum" data-typ="wyjasnij">
+    <p>Jak pojęcie optymalnego poziomu stymulacji tłumaczy w teorii Zuckermana, że jedni ludzie skaczą ze spadochronem, a inni wolą książkę?</p>
+    <div class="odpowiedz">
+      <p>Każdy dąży do poziomu, przy którym czuje się dobrze, ale u różnych osób ten poziom osiąga się przy innej ilości stymulacji. Osoba silnie poszukująca doznań potrzebuje dużo nowych i intensywnych bodźców, nawet za cenę ryzyka. Komuś, kto unika doznań, wystarcza ich mało, a skok ze spadochronem byłby dla niego nieprzyjemnym nadmiarem.</p>
+    </div>
+  </div>
+</section>
+
+<section id="cztery-czynniki" data-tytul="Cztery czynniki poszukiwania doznań">
+  <p>Poszukiwanie doznań nie jest jednolite. Badania kwestionariuszowe pozwoliły Zuckermanowi wyróżnić cztery składniki. Każdy opisuje inny sposób szukania wrażeń. Mierzy je Skala Poszukiwania Doznań (<em>Sensation Seeking Scale</em>, SSS).</p>
+  <ul>
+    <li><strong>Poszukiwanie grozy i przygód</strong> (<em>thrill and adventure seeking</em>, TAS): sporty ekstremalne, aktywność na świeżym powietrzu, zajęcia fizycznie ryzykowne.</li>
+    <li><strong>Poszukiwanie przeżyć</strong> (<em>experience seeking</em>, ES): nonkonformistyczny styl życia, który angażuje umysł i zmysły, na przykład nieplanowane podróże, szukanie niezwykłego towarzystwa, sięganie po narkotyki.</li>
+    <li><strong><span class="pojecie" data-p="rozhamowanie">Rozhamowanie</span></strong> (<em>disinhibition</em>, Dis): rozładowywanie się i szukanie odprężenia w alkoholu, seksie, hazardzie, hulaszczym życiu. <strong>To czynnik najsilniej uwarunkowany biologicznie.</strong></li>
+    <li><strong>Podatność na nudę</strong> (<em>boredom susceptibility</em>, BS): niechęć do powtarzania doświadczeń, rutynowej pracy i nudnych ludzi. Jej wskaźnikiem jest niepokój w reakcji na monotonię.</li>
+  </ul>
+  <table class="porownanie" data-tytul="Cztery czynniki Zuckermana">
+    <thead><tr><th>Skrót</th><th>Nazwa</th><th>Typowe przejawy</th></tr></thead>
+    <tbody>
+      <tr><th>TAS</th><td class="ukryj">poszukiwanie grozy i przygód</td><td class="ukryj">sporty ekstremalne, ryzyko fizyczne</td></tr>
+      <tr><th>ES</th><td class="ukryj">poszukiwanie przeżyć</td><td class="ukryj">nonkonformizm, nieplanowane podróże, niezwykłe towarzystwo, narkotyki</td></tr>
+      <tr><th>Dis</th><td class="ukryj">rozhamowanie</td><td class="ukryj">alkohol, seks, hazard, hulaszczy tryb życia</td></tr>
+      <tr><th>BS</th><td class="ukryj">podatność na nudę</td><td class="ukryj">niechęć do rutyny, niepokój przy monotonii</td></tr>
+    </tbody>
+  </table>
+  <h3>Który to czynnik?</h3>
+  <div class="interakcja" id="i-zuckerman"></div>
+  <div class="pytanie" id="q-tas-es" data-typ="porownaj">
+    <p>W teorii Zuckermana: czym różni się poszukiwanie grozy i przygód od poszukiwania przeżyć?</p>
+    <div class="odpowiedz">
+      <p>W poszukiwaniu grozy i przygód (TAS) źródłem wrażeń jest ryzyko fizyczne i ruch, na przykład wspinaczka. W poszukiwaniu przeżyć (ES) chodzi o nowe doświadczenia umysłu i zmysłów oraz o życie wbrew konwencji: podróż bez planu, nietypowe towarzystwo, eksperymenty z narkotykami.</p>
+    </div>
+  </div>
+</section>
+
+<section id="zuckerman-biologia" data-tytul="Poszukiwanie doznań: biologia i zachowanie">
+  <p>Zuckerman szukał przyczyn w układzie nerwowym. Najpierw, za Eysenckiem, wskazywał na <strong>pętlę kora–układ siatkowaty</strong>, która odpowiada za poziom aktywacji mózgu. Badał też przewodnictwo skóry i rytm serca jako wskaźniki reakcji orientacyjnej, czyli zwrócenia uwagi na nową sytuację.</p>
+  <p data-zrodlo="podrecznik">U osób poszukujących doznań poziom aktywacji tych ośrodków jest stale niski, dlatego potrzebują silnych bodźców. U osób, które doznań unikają, jest stale podwyższony.</p>
+  <p>Później większe znaczenie zyskały <strong>katecholaminy</strong>, dopamina i noradrenalina, działające w układzie nagrody. Łączy się z tym enzym <strong>monoaminooksydaza</strong> (MAO). <strong>Im wyższy poziom MAO, tym słabsze rozhamowanie.</strong></p>
+  <p data-zrodlo="podrecznik">Mechanizm jest prosty: dopamina wzmaga skłonność do eksploracji, a MAO obniża jej poziom.</p>
+  <figure class="schemat">
+    <svg viewBox="0 0 400 118" style="max-width:520px" role="img" aria-label="Łańcuch zależności: więcej MAO, mniej dopaminy, słabsze rozhamowanie.">
+      <rect class="s-tlo" x="0" y="0" width="400" height="118" rx="10"/>
+      <rect class="s-pole2" x="6" y="24" width="100" height="70" rx="10"/>
+      <rect class="s-pole" x="144" y="24" width="106" height="70" rx="10"/>
+      <rect class="s-pole" x="288" y="24" width="106" height="70" rx="10"/>
+      <text class="s-tekst" x="56" y="54" font-size="16" text-anchor="middle">więcej</text>
+      <text class="s-tekst" x="56" y="76" font-size="16" text-anchor="middle">MAO</text>
+      <text class="s-tekst" x="197" y="54" font-size="16" text-anchor="middle">mniej</text>
+      <text class="s-tekst" x="197" y="76" font-size="16" text-anchor="middle">dopaminy</text>
+      <text class="s-tekst" x="341" y="54" font-size="15" text-anchor="middle">słabsze</text>
+      <text class="s-tekst" x="341" y="76" font-size="15" text-anchor="middle">rozhamowanie</text>
+      <line class="s-strzalka" x1="110" y1="59" x2="136" y2="59"/>
+      <line class="s-strzalka" x1="254" y1="59" x2="280" y2="59"/>
+    </svg>
+    <figcaption>Zależność jest ujemna: wysoki poziom enzymu idzie w parze z niskim rozhamowaniem.</figcaption>
+  </figure>
+  <h3>Jak to widać w zachowaniu</h3>
+  <ul>
+    <li>Osoby poszukujące doznań wybierają sytuacje nowe, silnie stymulujące i ryzykowne, które zaspokajają potrzebę przyjemności. Nie jest dla nich ważne, czy te zachowania są społecznie akceptowane.</li>
+    <li>Mężczyźni uzyskują w badaniach wyższe wyniki niż kobiety.</li>
+    <li>Wysokie wyniki łączy się z zachowaniami antyspołecznymi, na przykład nadużywaniem alkoholu i łamaniem prawa.</li>
+  </ul>
+  <aside class="ramka" data-typ="pulapka" data-zrodlo="podrecznik">
+    <p>Poszukiwanie doznań nie musi prowadzić do łamania prawa. W badaniu norweskiej młodzieży w wieku 12–16 lat cecha ta silniej wiązała się z ryzykiem społecznie akceptowanym, takim jak szybka jazda na nartach czy kajakarstwo górskie, niż z nieakceptowanym.</p>
+  </aside>
+  <div class="pytanie" id="q-mao" data-typ="wyjasnij">
+    <p>Jaki związek między poziomem MAO a rozhamowaniem stwierdził Zuckerman i jak można go wyjaśnić?</p>
+    <div class="odpowiedz">
+      <p>Związek jest ujemny: im więcej MAO (monoaminooksydazy), tym słabsze rozhamowanie. MAO obniża poziom dopaminy, a dopamina w układzie limbicznym wzmaga skłonność do eksploracji i szukania wrażeń. Mniej dopaminy oznacza więc słabszą skłonność do poszukiwania doznań.</p>
+    </div>
+  </div>
+</section>
+
+<section id="sciaga" class="sciaga" data-tytul="Ściąga">
+  <ul>
+    <li><strong>RTT (Strelau):</strong> temperament to formalne cechy zachowania („jak”), energetyczne i czasowe. Reguluje stymulację do optymalnego poziomu. Inspiracje: Pawłow, Tomaszewski, Eysenck, Gray.</li>
+    <li><strong>Pierwsza wersja:</strong> reaktywność i aktywność. Niska reaktywność to duże zapotrzebowanie na stymulację, wysoka to małe.</li>
+    <li><strong>Sześć cech:</strong> energetyczne to wrażliwość sensoryczna, reaktywność emocjonalna, wytrzymałość i aktywność; czasowe to żwawość i perseweratywność (reakcja trwa po zniknięciu bodźca). Pomiar: FCZ-KT, od 15. roku życia.</li>
+    <li><strong>Postulaty w skrócie:</strong> cechy formalne, energia i czas, różnice względnie stałe, w każdym zachowaniu, od niemowlęctwa, też u zwierząt, podłoże biologiczne, powolne zmiany, funkcja regulacyjna, rola widoczna w sytuacjach trudnych.</li>
+    <li><strong>Struktury:</strong> zharmonizowane to sangwinik (duże możliwości, duża aktywność) i melancholik (małe, mała). Niezharmonizowane to flegmatyk (duże możliwości, mała aktywność) i choleryk (małe możliwości, duża aktywność).</li>
+    <li><strong>RTT a PTSD:</strong> nasilają objawy wysoka reaktywność emocjonalna i perseweratywność. Chronią wysoka wytrzymałość, żwawość i (słabiej) aktywność. Wrażliwość sensoryczna bez związku.</li>
+    <li><strong>Kierunek:</strong> efekt podatności to temperament → objawy (1–6 miesięcy), efekt komplikacji to objawy → temperament (12–24 miesiące). Zawadzki i Popiel, 2012.</li>
+    <li><strong>Zuckerman:</strong> ludzie różnią się optymalnym poziomem stymulacji. Poszukiwanie doznań to szukanie wrażeń zróżnicowanych, nowych, złożonych i intensywnych oraz gotowość do ryzyka fizycznego, społecznego, prawnego i finansowego. Ważniejsze jest znaczenie bodźca niż jego siła.</li>
+    <li><strong>Cztery czynniki:</strong> TAS (groza i przygody), ES (przeżycia), Dis (rozhamowanie, najsilniej biologiczne), BS (podatność na nudę).</li>
+    <li><strong>Biologia:</strong> pętla kora–układ siatkowaty, dopamina i noradrenalina; więcej MAO to słabsze rozhamowanie.</li>
+  </ul>
+</section>
+
+<script>
+(() => {
+  const cwiczenia = {
+    "i-cechy-rtt": {
+      "opcje": [
+        [
+          "ws",
+          "wrażliwość sensoryczna"
+        ],
+        [
+          "re",
+          "reaktywność emocjonalna"
+        ],
+        [
+          "wt",
+          "wytrzymałość"
+        ],
+        [
+          "ak",
+          "aktywność"
+        ],
+        [
+          "zw",
+          "żwawość"
+        ],
+        [
+          "pe",
+          "perseweratywność"
+        ]
+      ],
+      "zdania": [
+        {
+          "t": "Film skończył się godzinę temu, a ktoś dalej nuci piosenkę z napisów i wraca myślami do ostatniej sceny.",
+          "o": "pe",
+          "u": "Bodziec już zniknął, a reakcja trwa i się powtarza."
+        },
+        {
+          "t": "Ktoś pierwszy w grupie czuje zapach dymu i słyszy brzęczenie żarówki.",
+          "o": "ws",
+          "u": "To reagowanie na bardzo słabe bodźce zmysłowe."
+        },
+        {
+          "t": "Po ośmiu godzinach pracy w hałasie ktoś dalej odpowiada klientom spokojnie i rzeczowo.",
+          "o": "wt",
+          "u": "Reakcje pozostają adekwatne mimo długiej i silnej stymulacji."
+        },
+        {
+          "t": "Zmienia się sala, godzina i temat zajęć. Ktoś w minutę układa nowy plan i od razu zaczyna działać.",
+          "o": "zw",
+          "u": "Szybka reakcja i łatwa zmiana zachowania odpowiednio do sytuacji."
+        },
+        {
+          "t": "Drobna sprzeczka w kolejce wywołuje u kogoś łzy i drżenie rąk.",
+          "o": "re",
+          "u": "Bodziec emocjonalny wywołuje bardzo silną reakcję."
+        },
+        {
+          "t": "W jeden weekend ktoś zapisuje się na kurs tańca, organizuje wyjazd i idzie na koncert, bo inaczej się nudzi.",
+          "o": "ak",
+          "u": "Ktoś sam podejmuje działania, które dostarczają dużo stymulacji."
+        }
+      ]
+    },
+    "i-zuckerman": {
+      "opcje": [
+        [
+          "tas",
+          "groza i przygody (TAS)"
+        ],
+        [
+          "es",
+          "przeżycia (ES)"
+        ],
+        [
+          "dis",
+          "rozhamowanie (Dis)"
+        ],
+        [
+          "bs",
+          "podatność na nudę (BS)"
+        ]
+      ],
+      "zdania": [
+        {
+          "t": "Ktoś kupuje bilet na pierwszy autobus, jaki odjeżdża, i nocuje u przypadkowo poznanych artystów.",
+          "o": "es",
+          "u": "Nieplanowana podróż i niezwykłe towarzystwo to nonkonformistyczny styl życia, typowy dla poszukiwania przeżyć."
+        },
+        {
+          "t": "Ktoś spędza każdy urlop na wspinaczce wysokogórskiej.",
+          "o": "tas",
+          "u": "Źródłem wrażeń jest ryzyko fizyczne i aktywność na świeżym powietrzu."
+        },
+        {
+          "t": "Po trudnym tygodniu ktoś odreagowuje w kasynie i przy alkoholu do rana.",
+          "o": "dis",
+          "u": "Rozładowanie napięcia przez hazard i alkohol to rozhamowanie."
+        },
+        {
+          "t": "Trzeci raz ten sam raport. Ktoś wierci się, wstaje, czuje rosnący niepokój i szuka pretekstu, żeby wyjść.",
+          "o": "bs",
+          "u": "Niepokój w reakcji na monotonię to wskaźnik podatności na nudę."
+        }
+      ]
+    }
+  };
+  for (const [id, c] of Object.entries(cwiczenia)) {
+    const el = document.getElementById(id);
+    if (!el) continue;
+    const licz = document.createElement('p');
+    const opis = document.createElement('p');
+    const rzad = document.createElement('div');
+    const wyn = document.createElement('p');
+    const dalej = document.createElement('button');
+    licz.style.cssText = 'margin:0 0 6px;font-size:15px;color:var(--mute)';
+    opis.style.cssText = 'margin:0 0 14px;min-height:3.2em';
+    rzad.style.cssText = 'display:flex;flex-wrap:wrap;gap:10px';
+    wyn.style.cssText = 'margin:14px 0';
+    wyn.setAttribute('aria-live', 'polite');
+    opis.setAttribute('aria-live', 'polite');
+    dalej.type = 'button';
+    dalej.className = 'btn';
+    el.append(licz, opis, rzad, wyn);
+    let i = 0, dobrze = 0;
+    const nazwa = k => (c.opcje.find(o => o[0] === k) || [k, k])[1];
+    function pokaz() {
+      rzad.textContent = '';
+      wyn.textContent = '';
+      if (i >= c.zdania.length) {
+        licz.textContent = '';
+        opis.textContent = 'Wynik: ' + dobrze + ' z ' + c.zdania.length + '.';
+        wyn.textContent = dobrze === c.zdania.length ? 'Wszystko trafione.' : 'Możesz zacząć od nowa i spróbować jeszcze raz.';
+        dalej.textContent = 'Od nowa';
+        el.append(dalej);
+        return;
+      }
+      const z = c.zdania[i];
+      licz.textContent = 'Opis ' + (i + 1) + ' z ' + c.zdania.length;
+      opis.textContent = z.t;
+      dalej.remove();
+      const klucze = z.w || c.opcje.map(o => o[0]);
+      for (const k of klucze) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'btn drugi';
+        b.textContent = nazwa(k);
+        b.addEventListener('click', () => {
+          const ok = k === z.o;
+          if (ok) dobrze++;
+          wyn.textContent = (ok ? 'Tak. ' : 'Nie tym razem. Prawidłowa odpowiedź: ' + nazwa(z.o) + '. ') + z.u;
+          rzad.querySelectorAll('button').forEach(x => { x.disabled = true; });
+          dalej.textContent = i + 1 < c.zdania.length ? 'Dalej' : 'Pokaż wynik';
+          el.append(dalej);
+          dalej.focus({preventScroll: true});
+        });
+        rzad.append(b);
+      }
+    }
+    dalej.addEventListener('click', () => {
+      if (i >= c.zdania.length) { i = 0; dobrze = 0; } else { i++; }
+      pokaz();
+    });
+    pokaz();
+  }
+})();
+(() => {
+  const el = document.getElementById('i-optimum');
+  if (!el) return;
+  const znajdz = n => el.querySelector('[data-rola="' + n + '"]');
+  const sr = el.querySelector('#i-opt-r');
+  const ss = el.querySelector('#i-opt-s');
+  const X = s => 20 + s * 3.6;
+  const wys = (s, opt) => Math.exp(-Math.pow((s - opt) / 24, 2));
+  function rysuj() {
+    const r = +sr.value, s = +ss.value;
+    const opt = 85 - 0.7 * r;
+    let d = '';
+    for (let x = 0; x <= 100; x += 2) d += (x ? 'L' : 'M') + X(x).toFixed(1) + ' ' + (170 - 125 * wys(x, opt)).toFixed(1);
+    znajdz('krzywa').setAttribute('d', d);
+    znajdz('punkt').setAttribute('cx', X(s));
+    znajdz('punkt').setAttribute('cy', 170 - 125 * wys(s, opt));
+    znajdz('r-opis').textContent = r < 34 ? 'niska' : r < 67 ? 'średnia' : 'wysoka';
+    znajdz('s-opis').textContent = s < 25 ? 'mała (cicha czytelnia)' : s < 50 ? 'umiarkowana (spokojny park)' : s < 75 ? 'duża (pełna kawiarnia)' : 'bardzo duża (koncert)';
+    const roz = s - opt;
+    znajdz('wynik').textContent = Math.abs(roz) <= 12
+      ? 'Optymalny poziom. Ta ilość bodźców pasuje do tej reaktywności, więc działa się sprawnie i z przyjemnością.'
+      : roz < 0
+        ? 'Za mało bodźców: nuda i spadek sprawności. Regulacja polega na zwiększeniu aktywności, na przykład włączeniu muzyki albo wyjściu do ludzi.'
+        : 'Za dużo bodźców: przeciążenie i spadek sprawności. Regulacja polega na ograniczeniu stymulacji, na przykład przejściu w cichsze miejsce.';
+  }
+  sr.addEventListener('input', rysuj);
+  ss.addEventListener('input', rysuj);
+  rysuj();
+})();
+</script>
