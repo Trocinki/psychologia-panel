@@ -36,3 +36,10 @@ Zgłaszanie błędów: formularz Google (`strona.json` → `zglaszanie`: `formul
 - Nie edytuj `docs/` ręcznie – zawsze przez `build.py`.
 - Nie zmieniaj nazw plików lekcji (adres = slug) ani `id` sekcji/pytań po publikacji – na nich jest zapisany postęp ludzi.
 - Strona jest publiczna: bez nazwisk prowadzących i studentów, bez przepisanych slajdów.
+
+## Wyszukiwarka
+
+`build.py` sam tworzy `docs/zasoby/szukaj.json` z opublikowanych lekcji, więc po dodaniu lekcji nic nie trzeba robić.
+Odmianę słów opisuje `narzedzia/odmiana.json` (pary końcówek). Można ją odświeżyć po dodaniu nowego przedmiotu: `pip install morfeusz2`, potem `python3 narzedzia/odmiana_reguly.py`.
+Inne nazwy tego samego i słowa bliskoznaczne są na początku `zasoby/szukaj.js` (`NAZWY`, `BLISKIE`).
+Treść zakrytych pól i odpowiedzi trafia do danych tylko jako luźne słowa. Wyniki jej nie pokazują.

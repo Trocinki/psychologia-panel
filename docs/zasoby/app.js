@@ -18,6 +18,8 @@ const ROOT = H.dataset.root || '';
 const STRONA = document.body.dataset.strona || '';
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const el = html => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; };
+/* bez polskich znaków i wielkości liter */
+const normuj = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ł/g, 'l');
 const daneJSON = id => { const n = document.getElementById(id); if (!n) return null; try { return JSON.parse(n.textContent); } catch (e) { return null; } };
 const wczytaj = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
 const zapisz = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
@@ -617,7 +619,7 @@ function stronaLekcji() {
 
   pojecia(D);
   tabele(); eksploratory();
-  odswiez(); sledz();
+  odswiez(); sledz(); podswietlSzukane();
   poZmianie = () => { wezL(); odswiez(); rysujPowtorke(); };
 }
 
@@ -776,7 +778,7 @@ function eksploratory() {
 /* ---------- pojęcia przedmiotu (wyszukiwarka) ---------- */
 function stronaPojec() {
   const s = $('#szukaj'); if (!s) return;
-  const norm = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ł/g, 'l');
+  const norm = normuj;
   const poz = $$('#slownik dl>div'), grupy = $$('#slownik .lit'), litery = $('.abc');
   s.addEventListener('input', () => {
     const q = norm(s.value.trim());
@@ -786,6 +788,92 @@ function stronaPojec() {
     litery?.classList.toggle('ukryte', !!q);
     $('#szukaj-wynik').textContent = q ? `Znaleziono: ${n}` : '';
   });
+}
+
+/* ---------- szukaj we wszystkich lekcjach (dobór wyników: szukaj.js) ---------- */
+async function stronaSzukaj() {
+  const pole = $('#szukaj'), stan = $('#szukaj-stan'), box = $('#szukaj-wyniki');
+  const PODPOWIEDZ = 'Można pisać bez polskich znaków i w dowolnej formie, np. „kompleksu edypa”.';
+  const q0 = new URLSearchParams(location.search).get('q') || '';
+  if (q0) pole.value = q0; else pole.focus();
+  stan.textContent = PODPOWIEDZ;
+  let S = null, W = null, ileS = 8, ileP = 3;
+  const zaznacz = (t, M) => { let o = '', p = 0; S.trafienia(t, M).forEach(([a, b]) => { o += esc(t.slice(p, a)) + '<mark>' + esc(t.slice(a, b)) + '</mark>'; p = b; }); return o + esc(t.slice(p)); };
+  const adres = s => ROOT + S.D.lekcje[s.l].u + '#' + s.id;
+  const nrSek = s => s.nr ? `sekcja ${s.nr}` : 'na koniec';
+  function wynikSekcji(nr) {
+    const s = S.D.sekcje[nr], l = S.D.lekcje[s.l], f = S.fragment(nr, W.M);
+    let opis;
+    if (f) { let p = 0, o = ''; f.tr.forEach(([a, b]) => { o += esc(f.tekst.slice(p, a)) + '<mark>' + esc(f.tekst.slice(a, b)) + '</mark>'; p = b; }); opis = (f.przed ? '… ' : '') + o + esc(f.tekst.slice(p)) + (f.po ? ' …' : ''); }
+    else if (S.wZakrytym(nr, W.M)) opis = '<i>Szukane słowo jest tu w zakrytym polu albo odpowiedzi.</i>';
+    else { const b = s.b.find(x => typeof x === 'string') || ''; opis = esc(b.length > 150 ? b.slice(0, b.lastIndexOf(' ', 150)) + ' …' : b); }
+    return `<li><a class="wyn kol-${esc(l.k)}" href="${esc(adres(s))}" data-s="${esc(s.id)}">${l.s}<span><small>${esc(l.n)} · ${nrSek(s)}</small><b>${zaznacz(s.t, W.M)}</b><span class="wyn-t">${opis}</span></span></a></li>`;
+  }
+  function wynikPojecia(nr) {
+    const p = S.D.pojecia[nr], l = S.D.lekcje[p.l], s = p.s >= 0 && S.D.sekcje[p.s];
+    return `<li><a class="wyn poj kol-${esc(l.k)}" href="${esc(s ? adres(s) : ROOT + p.u)}"${s ? ` data-s="${esc(s.id)}"` : ''}><span><b>${zaznacz(p.t, W.M)}</b><span class="wyn-t">${esc(p.d)}</span><small>${esc(l.n)}${s ? ` · ${esc(s.t)}` : ''}</small></span></a></li>`;
+  }
+  const wynikLekcji = i => { const l = S.D.lekcje[i]; return `<li><a class="wyn lekcja kol-${esc(l.k)}" href="${esc(ROOT + l.u)}">${l.s}<span><small>${esc(l.p)}</small><b>${esc(l.t)}</b></span></a></li>`; };
+  const wiecej = (ile, co, tekst) => ile > 0 ? `<button type="button" class="btn drugi maly-btn" data-wiecej="${co}">${tekst} (${ile})</button>` : '';
+  function rysuj() {
+    if (!W) { box.innerHTML = ''; stan.textContent = PODPOWIEDZ; return; }
+    const sek = W.niepelne ? W.sekcje.slice(0, 5) : W.sekcje;
+    const popr = W.poprawione.length ? `Pokazuję wyniki dla: ${W.poprawione.map(x => `„${x[1]}”`).join(', ')}. ` : '';
+    if (!sek.length && !W.pojecia.length && !W.lekcje.length) {
+      box.innerHTML = ''; stan.textContent = 'Nic nie znaleziono. Może tego tematu nie ma w lekcjach. Można też spróbować jednego słowa albo innej nazwy.'; return;
+    }
+    stan.textContent = popr + (W.niepelne ? 'Żadna sekcja nie zawiera wszystkich tych słów. Najbliższe:' : popr ? '' : `Sekcje: ${sek.length}${W.pojecia.length ? `, pojęcia: ${W.pojecia.length}` : ''}`);
+    box.innerHTML = (W.lekcje.length ? `<h2 class="sh">${W.lekcje.length === 1 ? 'Lekcja' : 'Lekcje'}</h2><ul class="wyniki">${W.lekcje.map(wynikLekcji).join('')}</ul>` : '')
+      + (W.pojecia.length ? `<h2 class="sh">Pojęcia</h2><ul class="wyniki">${W.pojecia.slice(0, ileP).map(wynikPojecia).join('')}</ul>${wiecej(W.pojecia.length - ileP, 'p', 'Pokaż więcej pojęć')}` : '')
+      + (sek.length ? `<h2 class="sh">W lekcjach</h2><ul class="wyniki">${sek.slice(0, ileS).map(wynikSekcji).join('')}</ul>${wiecej(sek.length - ileS, 's', 'Pokaż więcej')}` : '');
+  }
+  function szukaj() {
+    if (!S) return;
+    const q = pole.value.trim();
+    W = q.length > 1 ? S.szukaj(q) : null; ileS = 8; ileP = 3;
+    try { history.replaceState(null, '', q ? '?q=' + encodeURIComponent(q) : location.pathname); } catch (e) {}
+    rysuj();
+  }
+  let t = 0;
+  pole.addEventListener('input', () => { clearTimeout(t); t = setTimeout(szukaj, 120); });
+  pole.addEventListener('keydown', e => { if (e.key === 'Enter') { clearTimeout(t); szukaj(); pole.blur(); } });
+  box.addEventListener('click', e => {
+    const w = e.target.closest('[data-wiecej]');
+    if (w) {
+      const s = w.dataset.wiecej === 's', byl = s ? ileS : ileP;
+      if (s) ileS += 12; else ileP = 99;
+      rysuj(); $$('.wyniki', box).at(s ? -1 : W.lekcje.length ? 1 : 0)?.children[byl]?.querySelector('a').focus({ preventScroll: true });
+      return;
+    }
+    /* lekcja podświetli szukane słowa w tej sekcji */
+    const a = e.target.closest('a[data-s]');
+    if (a) try { sessionStorage.setItem('pp-szukane', JSON.stringify({ s: a.dataset.s, w: [...new Set(W.M.flatMap(m => [...m].filter(x => x[1] > 0.3).map(x => x[0])))] })); } catch (err) {}
+  });
+  try {
+    const odp = await fetch(ROOT + pole.dataset.dane);
+    if (!odp.ok) throw new Error(odp.status);
+    S = window.PP_SZUKAJ.Szukacz(await odp.json());
+    szukaj();
+  } catch (err) { stan.textContent = 'Nie udało się wczytać wyszukiwarki. Sprawdź połączenie i odśwież stronę.'; }
+}
+/* po wejściu z wyszukiwarki: szukane słowa w tej sekcji są podświetlone, a pierwsze z nich widać na ekranie. Zakrytych pól to nie dotyczy. */
+function podswietlSzukane() {
+  let D = null;
+  try { D = JSON.parse(sessionStorage.getItem('pp-szukane')); sessionStorage.removeItem('pp-szukane'); } catch (e) {}
+  const sek = D && location.hash === '#' + D.s && document.getElementById(D.s);
+  if (!sek || !window.Highlight || !CSS.highlights) return;
+  const slowa = new Set(D.w), zakresy = [];
+  const it = document.createTreeWalker(sek, NodeFilter.SHOW_TEXT, n => n.parentElement.closest('.ukryj,.odpowiedz,script,button,svg,textarea,.interakcja,.etk,.nr,.sek-stopka') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT);
+  while (it.nextNode()) {
+    const n = it.currentNode;
+    for (const m of normuj(n.data).matchAll(/\p{L}+|\p{N}+/gu)) if (slowa.has(m[0])) { const r = new Range(); r.setStart(n, m.index); r.setEnd(n, m.index + m[0].length); zakresy.push(r); }
+  }
+  if (!zakresy.length) return;
+  CSS.highlights.set('szukane', new Highlight(...zakresy));
+  setTimeout(() => {
+    if (zakresy.some(r => { const p = r.getBoundingClientRect(); return p.height && p.top > 0 && p.bottom < innerHeight * 0.85; })) return;
+    zakresy[0].startContainer.parentElement.scrollIntoView({ block: 'center', behavior: 'instant' });
+  }, 300);
 }
 
 /* ---------- sprawdź się (tryb pytań) ---------- */
@@ -1135,5 +1223,5 @@ async function rozpakuj(s) {
 
 /* ---------- start ---------- */
 rysujInstalacje();
-({ start: stronaGlowna, przedmiot: stronaPrzedmiotu, jak: stronaJak, lekcja: stronaLekcji, pojecia: stronaPojec, sprawdz: stronaSprawdz, powtorka: stronaPowtorki, oznaczone: stronaOznaczone, ustawienia: stronaUstawien }[STRONA] || (() => {}))();
+({ start: stronaGlowna, przedmiot: stronaPrzedmiotu, jak: stronaJak, lekcja: stronaLekcji, pojecia: stronaPojec, szukaj: stronaSzukaj, sprawdz: stronaSprawdz, powtorka: stronaPowtorki, oznaczone: stronaOznaczone, ustawienia: stronaUstawien }[STRONA] || (() => {}))();
 })();

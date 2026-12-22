@@ -239,6 +239,60 @@ def wczytaj_lekcje(sciezka, pid):
     }, problemy
 
 
+class Wyciag(HTMLParser):
+    """Tekst lekcji do wyszukiwarki, podzielony na bloki. Treść zakrytych pól i odpowiedzi idzie osobno (same słowa, bez zdań),
+    żeby dało się po niej znaleźć sekcję, ale wyniki nigdy jej nie pokazały. Ćwiczenia i rysunki są pomijane."""
+    BLOKI = {'p', 'li', 'td', 'th', 'h3', 'h4', 'div', 'aside', 'figcaption', 'caption', 'table', 'tr', 'ul', 'ol', 'section', 'dt', 'dd', 'blockquote'}
+
+    def __init__(self, tresc):
+        super().__init__(convert_charrefs=True)
+        self.sekcje, self.stos, self.tekst = {}, [], ''
+        self.sek = None
+        self.feed(tresc); self.close(); self.zamknij()
+
+    def tryb(self): return next((x[1] for x in reversed(self.stos) if x[1]), '')
+
+    def zamknij(self):
+        """Kończy bieżący blok. Rodzaje: '' zwykły, n nagłówek, q pytanie, k ramka z wymaganiami."""
+        t, self.tekst = re.sub(r'\s+', ' ', self.tekst).strip(), ''
+        if not t or not self.sek: return
+        tr = self.tryb()
+        if tr == 'pomin': return
+        if tr == 'zakryte': self.sekcje[self.sek]['zakryte'].update(re.findall(r'\w+', t.lower()))
+        else: self.sekcje[self.sek]['bloki'].append((tr, t))
+
+    def handle_starttag(self, tag, attrs):
+        if tag in Analiza.VOID:
+            if tag == 'br': self.tekst += ' '
+            return
+        a, klasy = dict(attrs), (dict(attrs).get('class') or '').split()
+        if tag in self.BLOKI: self.zamknij()
+        if tag == 'section' and a.get('id') and not any(x[0] == 'section' for x in self.stos):
+            self.sek = a['id'] if 'data-widmo' not in a else None
+            if self.sek: self.sekcje[self.sek] = {'bloki': [], 'zakryte': set(), 'pojecia': set()}
+        if self.sek and 'pojecie' in klasy and a.get('data-p') and self.tryb() in ('', 'n'): self.sekcje[self.sek]['pojecia'].add(a['data-p'])
+        tryb = ('pomin' if tag in ('script', 'style', 'svg', 'button', 'select', 'textarea') or 'interakcja' in klasy else
+                'zakryte' if 'ukryj' in klasy or 'odpowiedz' in klasy else
+                'q' if 'pytanie' in klasy else 'k' if a.get('data-typ') == 'kolokwium' else 'n' if tag in ('h3', 'h4', 'caption') else '')
+        if self.tryb() in ('pomin', 'zakryte'): tryb = ''  # w środku zakrytego wszystko jest zakryte
+        if tryb and tag not in self.BLOKI: self.zapas = self.tekst; self.tekst = ''
+        self.stos.append((tag, tryb, tag not in self.BLOKI and bool(tryb)))
+        if tag == 'table' and a.get('data-tytul') and self.sek: self.sekcje[self.sek]['bloki'].append(('n', a['data-tytul']))
+        if 'eksp-info' in klasy and a.get('data-etykieta'): self.tekst = a['data-etykieta'] + ': '
+
+    def handle_endtag(self, tag):
+        if tag in Analiza.VOID or not any(x[0] == tag for x in self.stos): return
+        while self.stos:
+            t, _, wtret = self.stos[-1]
+            if t in self.BLOKI: self.zamknij()
+            elif wtret: self.tekst = self.zapas + ' '
+            self.stos.pop()
+            if t == tag: break
+        if tag == 'section' and not any(x[0] == 'section' for x in self.stos): self.sek = None
+
+    def handle_data(self, d): self.tekst += d
+
+
 def przetworz_tresc(lek, widma=()):
     """Dodaje nagłówki sekcji (z data-tytul) i numerację.
     widma = adresy lekcji z planu, których jeszcze nie ma: linki do nich prowadzą na stronę przedmiotu, gdzie widać widmo."""
@@ -372,7 +426,7 @@ class Budowa:
         nazwa = self.S['nazwa']
         pelny = f'{tytul} · {nazwa}' if tytul != nazwa else nazwa
         przekieruj = PRZEKIERUJ % root if typ in ('przedmiot', 'lekcja', 'pojecia', 'sprawdz') else ''
-        nav_html = ''.join(f'<a href="{root}{u}"{" aria-current=\"page\"" if k == nav else ""}><svg class="ik" viewBox="0 0 24 24" aria-hidden="true">{ik}</svg>{t}</a>' for k, u, t, ik in NAV)
+        nav_html = ''.join(f'<a href="{root}{u}"{" aria-current=\"page\"" if k == nav else ""}><svg class="ik" viewBox="0 0 24 24" aria-hidden="true">{rys}</svg>{t}</a>' for k, u, t, rys in NAV)
         dane_html = ''.join(f'<script type="application/json" id="{k}">{json.dumps(v, ensure_ascii=False).replace("</", "<\\/")}</script>\n' for k, v in (dane or {}).items())
         stopka_linki = [f'<a href="{root}nowosci.html">Co nowego</a>', f'<a href="{root}oznaczone.html">Moje oznaczone</a>']
         if len(self.P['semestry']) > 1: stopka_linki.append(f'<a href="{root}archiwum.html">Poprzednie semestry</a>')
@@ -397,7 +451,7 @@ class Budowa:
 </head>
 <body data-strona="{typ}"{f' class="kol-{E(kolor)}"' if kolor else ''}{body_atr}>
 <a class="przeskocz" href="#tresc">Przejdź do treści</a>
-<header class="gora"><a class="logo" href="{root}index.html">{self.S["logo_html"]}</a><button type="button" class="instaluj-gora ukryte" data-instaluj-otworz><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span>Zainstaluj aplikację</span></button><nav class="nav" aria-label="Główna nawigacja">{nav_html}</nav></header>
+<header class="gora"><a class="logo" href="{root}index.html">{self.S["logo_html"]}</a><button type="button" class="instaluj-gora ukryte" data-instaluj-otworz><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span>Zainstaluj aplikację</span></button><nav class="nav" aria-label="Główna nawigacja">{nav_html}</nav><a class="lupa-gora" href="{root}szukaj.html" aria-label="Szukaj w lekcjach" title="Szukaj w lekcjach"{' aria-current="page"' if typ == 'szukaj' else ''}>{ik(IK["lupa"])}</a></header>
 {przed_main}<main id="tresc">
 {tresc}
 </main>
@@ -746,6 +800,52 @@ class Budowa:
 <div class="karta">{f'<ul class="nowosci zmiany">{lista}</ul>' if z else '<p class="mute">Na razie nic. Pierwsze lekcje są w przygotowaniu.</p>'}</div></div>'''
         self.strona('nowosci.html', 'Co nowego', tresc, 'nowosci', None)
 
+    def dane_szukania(self):
+        """zasoby/szukaj.json: tylko opublikowane lekcje, bez przedmiotów ukrytych. Wczytuje go dopiero strona „Szukaj”."""
+        lekcje, sekcje, pojecia = [], [], []
+        for p in self.przedmioty:
+            if p.get('ukryty'): continue
+            gdzie = {}  # (lekcja, id sekcji) -> numer w „sekcje”
+            wyc = {}
+            for l in p['lekcje']:
+                wyc[l['slug']] = w = Wyciag(l['tresc'])
+                lekcje.append({'u': f'p/{p["id"]}/{l["slug"]}.html', 't': l['meta']['tytul'], 'n': l['meta'].get('krotki', ''), 'p': p.get('krotka', p['nazwa']), 'pn': p['nazwa'],
+                               'k': p.get('kolor', 'piasek'), 's': self.symbol(p, l['slug'])})
+                for i, s in enumerate(l['sekcje']):
+                    x = w.sekcje[s['id']]
+                    gdzie[l['slug'], s['id']] = len(sekcje)
+                    sekcje.append({'l': len(lekcje) - 1, 'id': s['id'], 't': s['tytul'], 'nr': 0 if s['sciaga'] else i + 1,
+                                   'b': [t if not r else [r, t] for r, t in x['bloki']], 'z': ' '.join(sorted(x['zakryte']))})
+            nr_lekcji = {x['u']: i for i, x in enumerate(lekcje)}
+            for k, v in p['pojecia'].items():
+                l = next(l for l in p['lekcje'] if l['slug'] == v['lekcja'])
+                # sekcja, w której pojęcie jest użyte najczęściej, z pierwszeństwem dla tej z pojęciem w tytule
+                rdzen = lambda t: {x[:5] for x in re.findall(r'\w{4,}', t.lower())}
+                kand = [s for s in l['sekcje'] if k in wyc[l['slug']].sekcje[s['id']]['pojecia'] and not s['sciaga']]
+                w_tytule = [s for s in l['sekcje'] if rdzen(v['termin']) and rdzen(v['termin']) <= rdzen(s['tytul'])]
+                def ile(s):
+                    t = ' '.join(t for r, t in wyc[l['slug']].sekcje[s['id']]['bloki'] if r in ('', 'n')).lower()
+                    x = [min(t.count(r), 6) for r in rdzen(v['termin'])] or [0]
+                    return min(x) + (2 if s in kand else 0)
+                cel = max(w_tytule or [s for s in l['sekcje'] if not s['sciaga']], key=ile)
+                if not ile(cel): cel = None
+                pojecia.append({'t': v['termin'], 'd': v['definicja'], 'l': nr_lekcji[f'p/{p["id"]}/{l["slug"]}.html'], 's': gdzie[l['slug'], cel['id']] if cel else -1,
+                                'u': f'p/{p["id"]}/pojecia.html#p-{k}'})
+        odmiana = json.load(open(os.path.join(KAT, 'narzedzia', 'odmiana.json'), encoding='utf-8'))
+        return {'lekcje': lekcje, 'sekcje': sekcje, 'pojecia': pojecia, 'odmiana': odmiana}
+
+    def strona_szukaj(self):
+        dane = json.dumps(self.dane_szukania(), ensure_ascii=False, separators=(',', ':'))
+        self.zapisz('zasoby/szukaj.json', dane)
+        skrot = hashlib.sha256(dane.encode()).hexdigest()[:8]
+        tresc = f'''<div class="strona szukanie">
+<h1>Szukaj w lekcjach</h1>
+<div class="szuk">{ik(IK["lupa"])}<input id="szukaj" type="search" data-dane="zasoby/szukaj.json?v={skrot}" placeholder="Pojęcie, nazwisko, temat" aria-label="Szukaj w lekcjach" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search"></div>
+<p class="maly" id="szukaj-stan" role="status"></p>
+<div id="szukaj-wyniki"></div>
+</div>'''
+        self.strona('szukaj.html', 'Szukaj w lekcjach', tresc, 'szukaj', None, skrypty=('szukaj.js',))
+
     def strona_oznaczone(self):
         tresc = f'''<div class="strona">{self.okladka('Moje oznaczone', 'Sekcje oznaczone zakładką we wszystkich lekcjach.', ('index.html', 'Przedmioty'), klasa='mala neutralna')}<div id="oznaczone"></div></div>'''
         self.strona('oznaczone.html', 'Moje oznaczone', tresc, 'oznaczone', None, dane={'indeks': self.indeks(), 'wyglad': self.wyglad(self.przedmioty)})
@@ -850,7 +950,7 @@ self.addEventListener('fetch', e => {
         os.makedirs(WYJ)
         self.kopiuj_zasoby()
         self.strona_glowna(); self.strona_jak(); self.strona_ustawien()
-        self.strona_nowosci(); self.strona_oznaczone(); self.strona_powtorki(); self.strona_archiwum(); self.strona_404()
+        self.strona_szukaj(); self.strona_nowosci(); self.strona_oznaczone(); self.strona_powtorki(); self.strona_archiwum(); self.strona_404()
         for p in self.przedmioty:
             self.strona_przedmiotu(p); self.strona_pojec(p); self.strona_sprawdz(p)
             for l in p['lekcje']: self.strona_lekcji(p, l)
