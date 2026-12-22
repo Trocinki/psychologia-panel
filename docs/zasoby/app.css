@@ -453,6 +453,7 @@ td.ukryj:not(.odkryta):hover::after{background:var(--k2)}
 .s-pole2{fill:var(--k2)}
 .s-akcent{fill:var(--ks)}
 .interakcja circle.s-akcent{fill:var(--ki)}
+.interakcja circle:is(.s-pole,.s-pole2){stroke:var(--ki);stroke-width:1.5}
 .s-woda{fill:color-mix(in srgb,var(--morze) 22%,var(--tlo))}
 .s-linia{fill:none;stroke:var(--tekst);stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
 .s-linia-cienka{fill:none;stroke:var(--mute);stroke-width:1}
