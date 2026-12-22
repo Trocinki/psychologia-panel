@@ -490,6 +490,7 @@ td.ukryj:not(.odkryta):hover::after{background:var(--k2)}
 /* interakcje własne */
 .interakcja{background:var(--karta);border-radius:22px;box-shadow:var(--cien);padding:18px 22px;margin:1.4em 0}
 .interakcja input[type=range]{width:100%;accent-color:var(--ki)}
+:where(.interakcja) :where(div,p):has(>button.btn){display:flex;flex-wrap:wrap;gap:10px;margin:.9em 0}
 
 /* ściąga */
 section.sciaga>*:not(.sek-glowa):not(.sek-stopka):not(.wartownik):not(.pytanie):not(.ramka):not(.tabela){background:var(--k1);border-radius:22px;padding:18px 22px}
