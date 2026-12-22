@@ -43,3 +43,9 @@ Zgłaszanie błędów: formularz Google (`strona.json` → `zglaszanie`: `formul
 Odmianę słów opisuje `narzedzia/odmiana.json` (pary końcówek). Można ją odświeżyć po dodaniu nowego przedmiotu: `pip install morfeusz2`, potem `python3 narzedzia/odmiana_reguly.py`.
 Inne nazwy tego samego i słowa bliskoznaczne są na początku `zasoby/szukaj.js` (`NAZWY`, `BLISKIE`).
 Treść zakrytych pól i odpowiedzi trafia do danych tylko jako luźne słowa. Wyniki jej nie pokazują.
+
+## Motywy
+
+Są cztery: Morela, Śliwka, Zatoka i Świąteczny, każdy w wersji jasnej i ciemnej. Motyw zmienia tło, karty, górny i dolny pasek oraz przyciski. **Kolory przedmiotów są stałe we wszystkich motywach**, bo po nich rozpoznaje się przedmiot.
+
+Kolory motywów liczy `narzedzia/palety.py`: zmień w nim liczby, uruchom go (wpisze palety do `zasoby/app.css` i sprawdzi kontrast), a potem `build.py`. Wycofane motywy (Kakao, Szałwia) przechodzą same na Morelę i Zatokę; listy `KODY_MOTYWOW` w `app.js` nie skracać, bo jej kolejność jest w kodach QR.

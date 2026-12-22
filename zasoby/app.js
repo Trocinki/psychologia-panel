@@ -32,8 +32,10 @@ const ICO = {
 
 /* ---------- ustawienia i postęp ---------- */
 const DOMYSLNE = { motyw: 'morela', tryb: 'auto', rozmiar: 'm', odliczanie: false };
-const MOZLIWE = { motyw: ['morela', 'sliwka', 'kakao', 'szalwia', 'zatoka', 'swiateczny'], tryb: ['auto', 'jasny', 'ciemny'], rozmiar: ['s', 'm', 'l'], odliczanie: [true, false] };
-const poprawneU = u => Object.fromEntries(Object.keys(DOMYSLNE).map(k => [k, u && MOZLIWE[k].includes(u[k]) ? u[k] : DOMYSLNE[k]]));
+/* wycofane motywy przechodzą na najbliższy; KODY_MOTYWOW to numery w kodach QR, więc kolejność zostaje */
+const WYCOFANE = { kakao: 'morela', szalwia: 'zatoka' }, KODY_MOTYWOW = ['morela', 'sliwka', 'kakao', 'szalwia', 'zatoka', 'swiateczny'];
+const MOZLIWE = { motyw: ['morela', 'sliwka', 'zatoka', 'swiateczny'], tryb: ['auto', 'jasny', 'ciemny'], rozmiar: ['s', 'm', 'l'], odliczanie: [true, false] };
+const poprawneU = u => (u && WYCOFANE[u.motyw] && (u = { ...u, motyw: WYCOFANE[u.motyw] }), Object.fromEntries(Object.keys(DOMYSLNE).map(k => [k, u && MOZLIWE[k].includes(u[k]) ? u[k] : DOMYSLNE[k]])));
 let U = poprawneU(wczytaj('pp-ustawienia', {}));
 function czytajP() {
   let p = wczytaj('pp-postep', null);
@@ -1300,7 +1302,7 @@ function zakodujZwarte() {
   const klucze = [...new Set([...Object.keys(P.l), ...Object.keys(pyt)])].filter(k => {
     const v = P.l[k] || {}; return pyt[k] || v.o || Object.keys(v.s || {}).length || Object.keys(v.z || {}).length;
   });
-  u(2, 1); u(MOZLIWE.motyw.indexOf(U.motyw), 1); u(MOZLIWE.tryb.indexOf(U.tryb) + 4 * MOZLIWE.rozmiar.indexOf(U.rozmiar) + 16 * U.odliczanie, 1);
+  u(2, 1); u(KODY_MOTYWOW.indexOf(U.motyw), 1); u(MOZLIWE.tryb.indexOf(U.tryb) + 4 * MOZLIWE.rozmiar.indexOf(U.rozmiar) + 16 * U.odliczanie, 1);
   u(teraz, 4); u(klucze.indexOf(P.ost) + 1, 2); u(klucze.length, 2);
   klucze.forEach(k => {
     const v = P.l[k] || {}, s = Object.keys(v.s || {}).slice(0, 255), z = Object.keys(v.z || {}).slice(0, 255), q = (pyt[k] || []).slice(0, 255);
@@ -1315,7 +1317,7 @@ function odkodujZwarte(b) {
   let i = 0; const u = n => { let x = 0; while (n--) { if (i >= b.length) throw new Error('za krótkie'); x = x * 256 + b[i++]; } return x; };
   const wersja = u(1); // 1 = bez odstępów powtórek
   if (wersja !== 1 && wersja !== 2) throw new Error('nieznana wersja');
-  const motyw = MOZLIWE.motyw[u(1)], c = u(1);
+  const motyw = KODY_MOTYWOW[u(1)], c = u(1);
   const wynik = { v: 1, l: {}, q: {}, ost: '', u: poprawneU({ motyw, tryb: MOZLIWE.tryb[c & 3], rozmiar: MOZLIWE.rozmiar[c >> 2 & 3], odliczanie: !!(c >> 4) }), nieznane: 0 };
   const teraz = u(4), ost = u(2), ile = u(2), PYT = daneJSON('pytania-id') || {};
   const znane = {}; INDEKS.przedmioty.forEach(p => p.lekcje.forEach(l => { const k = p.id + '/' + l.slug; znane[skrot(k, 24)] = { k, sek: Object.fromEntries(l.sekcje.map(s => [skrot(s[0], 16), s[0]])), pyt: Object.fromEntries((PYT[k] || []).map(x => [skrot(x, 16), x])) }; }));

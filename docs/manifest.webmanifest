@@ -6,8 +6,8 @@
  "start_url": "./index.html",
  "scope": "./",
  "display": "standalone",
- "background_color": "#fbf6ef",
- "theme_color": "#fbf6ef",
+ "background_color": "#f8ede1",
+ "theme_color": "#f8ede1",
  "icons": [
   {
    "src": "zasoby/ikony/ikona-192.png",

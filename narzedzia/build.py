@@ -10,6 +10,7 @@ Tylko biblioteka standardowa Pythona.
 """
 import hashlib, html, json, os, re, shutil, sys, datetime
 from html.parser import HTMLParser
+from palety import paleta
 
 KAT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 TRESCI = os.path.join(KAT, 'tresci')
@@ -322,7 +323,7 @@ NAV = [('start', 'index.html', 'Przedmioty', '<path d="M4 5h4v14H4zM10 5h4v14h-4
        ('ustawienia', 'ustawienia.html', 'Ustawienia', '<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>')]
 
 GLOWA_SKRYPT = """(function(){var h=document.documentElement,s={};try{s=JSON.parse(localStorage.getItem('pp-ustawienia'))||{}}catch(e){}
-h.setAttribute('data-motyw',s.motyw||'morela');h.setAttribute('data-rozmiar',s.rozmiar||'m');
+var m=s.motyw||'morela';h.setAttribute('data-motyw',{kakao:'morela',szalwia:'zatoka'}[m]||m);h.setAttribute('data-rozmiar',s.rozmiar||'m');
 var t=s.tryb||'auto';if(t==='ciemny'||(t==='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches))h.setAttribute('data-ciemny','');
 h.className+=' js';
 window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__ppInstalacja=e});
@@ -437,7 +438,7 @@ class Budowa:
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>{E(pelny)}</title>
 <meta name="description" content="{E(opis or self.S['opis'])}">
-<meta name="theme-color" content="#fbf6ef">
+<meta name="theme-color" content="{paleta('morela', 0)['tlo']}">
 <link rel="manifest" href="{root}manifest.webmanifest">
 <link rel="icon" href="{root}zasoby/ikony/favicon-64.png" type="image/png">
 <link rel="apple-touch-icon" href="{root}zasoby/ikony/apple-touch-icon.png">
@@ -618,14 +619,11 @@ class Budowa:
         self.strona('jak-sie-uczyc.html', 'Jak się uczyć', tresc, 'jak', 'jak')
 
     def strona_ustawien(self):
-        # nazwa, opis, tło, pasek górny, przycisk
-        MOT = [('morela', 'Morela', 'Ciepły, domyślny', '#fbf6ef', '#fff', '#f0a17c'),
-               ('sliwka', 'Śliwka', 'Miękki, pudrowy', '#fffaf6', '#fbebe3', '#8e4a6b'),
-               ('kakao', 'Kakao', 'Stonowany, kawowy', '#f4eee6', '#fffdf9', '#3d2b22'),
-               ('szalwia', 'Szałwia', 'Spokojna zieleń', '#f5f4ee', '#fff', '#56704f'),
-               ('zatoka', 'Zatoka', 'Piasek i morze', '#f7f2ea', '#fff', '#2f6d77'),
-               ('swiateczny', 'Świąteczny', 'Na grudzień', '#fbf7f0', '#1f5a3c', '#b3262e')]
-        mot = ''.join(f'<button type="button" class="motyw" data-motyw-wybor="{k}" aria-pressed="false"><span class="mini" style="background:{tlo}" aria-hidden="true"><i style="background:{gora}"></i><i style="background:#fbd6c1"></i><i style="background:#e4ead9"></i><i style="background:#dde8ec"></i><i style="background:{prz}"></i></span><b>{n}</b><span class="maly">{o}</span></button>' for k, n, o, tlo, gora, prz in MOT)
+        MOT = [('morela', 'Morela', 'Ciepły, domyślny'), ('sliwka', 'Śliwka', 'Fiolet'), ('zatoka', 'Zatoka', 'Morski błękit'), ('swiateczny', 'Świąteczny', 'Na grudzień')]
+        # miniatura w prawdziwych kolorach motywu; j- i c- to wartości dla trybu jasnego i ciemnego
+        def mini(m):
+            return ';'.join(f'--{"jc"[c]}-{n}:{paleta(m, c)[z]}' for c in (0, 1) for n, z in (('tlo', 'tlo'), ('pasek', 'naglowek-tlo'), ('karta', 'karta'), ('prz', 'akcent')))
+        mot = ''.join(f'<button type="button" class="motyw" data-motyw-wybor="{k}" aria-pressed="false"><span class="mini" style="{mini(k)}" aria-hidden="true"><i></i><i class="kol-morela"></i><i class="kol-szalwia"></i><i></i><i></i></span><b>{n}</b><span class="maly">{o}</span></button>' for k, n, o in MOT)
         tresc = f'''<div class="strona">
 <div class="karta ukryte" id="import-qr"></div>
 {self.okladka('Ustawienia', 'Zapisują się na tym urządzeniu, bez zakładania konta.', klasa='mala neutralna')}
@@ -873,7 +871,7 @@ class Budowa:
     # ------------------------------------------------------------ pliki techniczne
     def manifest(self):
         m = {'name': self.S['nazwa'], 'short_name': self.S['nazwa_krotka'], 'description': self.S['opis'], 'lang': 'pl',
-             'start_url': './index.html', 'scope': './', 'display': 'standalone', 'background_color': '#fbf6ef', 'theme_color': '#fbf6ef',
+             'start_url': './index.html', 'scope': './', 'display': 'standalone', 'background_color': paleta('morela', 0)['tlo'], 'theme_color': paleta('morela', 0)['tlo'],
              'icons': [{'src': 'zasoby/ikony/ikona-192.png', 'sizes': '192x192', 'type': 'image/png'},
                        {'src': 'zasoby/ikony/ikona-512.png', 'sizes': '512x512', 'type': 'image/png'},
                        {'src': 'zasoby/ikony/ikona-maskable-512.png', 'sizes': '512x512', 'type': 'image/png', 'purpose': 'maskable'}]}
