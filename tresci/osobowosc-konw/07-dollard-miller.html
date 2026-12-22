@@ -1,0 +1,791 @@
+<script type="application/json" id="meta">
+{
+  "tytul": "John Dollard i Neal Miller: osobowość z nawyków",
+  "krotki": "Dollard i Miller",
+  "nadtytul": "Teorie uczenia się",
+  "opis": "Wymagania na kolokwium z Dollarda i Millera: osobowość jako system nawyków, popęd, sygnał i reakcja, lęk jako wyuczona reakcja, nagrody i kary, rozwój jako efekt uczenia, trzy rodzaje konfliktu, hipoteza frustracji-agresji, wyuczona bezradność, desensytyzacja i modyfikacja zachowania.",
+  "czas": 50,
+  "zaktualizowano": "2026-12-22",
+  "zmiany": [
+    {"data": "2026-12-22", "opis": "Pierwsza wersja lekcji, w zakresie z listy zagadnień na kolokwium."}
+  ],
+  "zrodla": [
+    {"typ": "zajecia", "opis": "Materiały z zajęć o teoriach uczenia się i lista zagadnień na kolokwium, 2026"},
+    {"typ": "podrecznik", "opis": "Hall, C. S., Lindzey, G., Campbell, J. B. (2006). Teorie osobowości. PWN, rozdz. 13"},
+    {"typ": "podrecznik", "opis": "Pervin, L. A. (2000). Psychologia osobowości. GWP, s. 40–44 (wyuczona bezradność, modyfikacja zachowania) i 115–117 (konflikt)"},
+    {"typ": "spoza", "opis": "Miller, N. E. (1941). The frustration-aggression hypothesis. Psychological Review, 48, 337–342 (dokładna treść hipotezy)"}
+  ],
+  "pojecia": {
+    "nawyk": {"termin": "Nawyk", "definicja": "Wyuczony związek sygnału (bodźca) z reakcją. Podstawowy element struktury osobowości u Dollarda i Millera."},
+    "poped-dm": {"termin": "Popęd (u Dollarda i Millera)", "definicja": "Silny bodziec, który pobudza do działania, ale nie wyznacza jego kierunku, np. głód, ból albo lęk."},
+    "sygnal-dm": {"termin": "Sygnał", "definicja": "Bodziec, który decyduje o tym, kiedy, gdzie i jak ktoś zareaguje."},
+    "reakcja-dm": {"termin": "Reakcja (u Dollarda i Millera)", "definicja": "To, co ktoś robi, myśli lub czuje w obecności popędu i sygnału. Musi najpierw wystąpić, żeby mogła się utrwalić."},
+    "redukcja-popedu": {"termin": "Hipoteza redukcji popędu", "definicja": "Nagrodą jest każde zdarzenie, które szybko zmniejsza popęd. Dollard i Miller przyjęli silną wersję: bez zmniejszenia popędu reakcja się nie utrwala."},
+    "poped-pierwotny": {"termin": "Popęd pierwotny", "definicja": "Popęd wrodzony, wspólny wszystkim ludziom: głód, pragnienie, ból, seks."},
+    "poped-wtorny": {"termin": "Popęd wtórny (nabyty)", "definicja": "Popęd wyuczony na podstawie popędów pierwotnych, np. lęk, wstyd, pragnienie akceptacji."},
+    "nagroda-wtorna": {"termin": "Nagroda wtórna", "definicja": "Zdarzenie, które na początku było obojętne, a zaczęło nagradzać, bo często towarzyszyło nagrodzie pierwotnej, np. uśmiech rodzica."},
+    "przeciwwarunkowanie": {"termin": "Przeciwwarunkowanie", "definicja": "Łączenie sygnału, który budzi lęk, z reakcją niedającą się z lękiem pogodzić, np. z jedzeniem albo odprężeniem. Nowa reakcja wypiera lęk."},
+    "hierarchia-reakcji": {"termin": "Hierarchia reakcji", "definicja": "Kolejność reakcji w danej sytuacji, od najbardziej do najmniej prawdopodobnej. Początkowa jest sprzed uczenia się, wynikowa jest jego skutkiem."},
+    "dylemat-uczenia": {"termin": "Dylemat skłaniający do uczenia się", "definicja": "Sytuacja, w której żadna ze znanych reakcji nie przynosi nagrody. Zmusza do spróbowania czegoś nowego."},
+    "konflikt-dm": {"termin": "Konflikt (u Dollarda i Millera)", "definicja": "Stan, w którym jednocześnie działają dwie sprzeczne tendencje, np. do zbliżenia się i do ucieczki."},
+    "gradient-dazenia": {"termin": "Gradient dążenia", "definicja": "Im bliżej celu, tym silniejsza tendencja do zbliżania się do niego."},
+    "gradient-unikania": {"termin": "Gradient unikania", "definicja": "Im bliżej czegoś przykrego, tym silniejsza tendencja do ucieczki. Rośnie szybciej niż gradient dążenia."},
+    "frustracja": {"termin": "Frustracja", "definicja": "Sytuacja, w której coś przeszkadza w dojściu do celu, na którym komuś zależy."},
+    "hipoteza-frustracji-agresji": {"termin": "Hipoteza frustracji-agresji", "definicja": "Agresja zakłada wcześniejszą frustrację, a frustracja prowadzi do agresji (1939). Po poprawce z 1941 roku: agresja jest jedną z możliwych reakcji na frustrację."},
+    "wyuczona-bezradnosc": {"termin": "Wyuczona bezradność", "definicja": "Nabyte oczekiwanie, że własne zachowanie nie ma wpływu na to, co się dzieje. Prowadzi do bierności także tam, gdzie wpływ jest możliwy. Pojęcie Martina Seligmana."},
+    "modyfikacja-zachowania": {"termin": "Modyfikacja zachowania", "definicja": "Zmienianie niepożądanych zachowań za pomocą zasad uczenia się."},
+    "desensytyzacja": {"termin": "Desensytyzacja (systematyczne odwrażliwianie)", "definicja": "Metoda Josepha Wolpego: osoba w stanie głębokiego odprężenia wyobraża sobie coraz trudniejsze sytuacje z ułożonej wcześniej listy, aż przestaną budzić lęk."}
+  }
+}
+</script>
+
+<section id="start" data-tytul="Dlaczego ręka sama sięga po telefon">
+  <aside class="ramka" data-typ="przyklad">
+    <p>Piszesz pracę zaliczeniową. Zdanie nie wychodzi, robi się nieprzyjemnie. Telefon miga, ręka sama po niego sięga i na chwilę robi się lżej. Następnego dnia w trudnym momencie sięgasz po niego jeszcze szybciej.</p>
+  </aside>
+  <p>Nikt tego celowo nie uczył. A jednak wszystko, czego potrzeba do nauki, było na miejscu: napięcie, znak, ruch i ulga. John Dollard (1900–1980) i Neal Miller (1909–2002) uważali, że <strong>z takich wyuczonych połączeń składa się cała osobowość</strong>.</p>
+  <p>Dollard interesował się głównie społeczeństwem i kulturą, a Miller prowadził eksperymenty nad uczeniem się. Pracowali razem na Uniwersytecie Yale. Wzięli od Freuda tematy, takie jak lęk, konflikt i dzieciństwo, a z laboratorium zasady uczenia się. Potem spróbowali wyjaśnić pierwsze za pomocą drugich.</p>
+  <aside class="ramka" data-typ="kolokwium">
+    <p>Lekcja obejmuje to, czego prowadząca wymaga na kolokwium z Dollarda i Millera:</p>
+    <ul>
+      <li>definicja osobowości jako systemu nawyków: <a href="#nawyki">Osobowość jako system nawyków</a>;</li>
+      <li>definicja popędu, sygnału, reakcji: <a href="#cztery-elementy">Popęd, sygnał, reakcja, nagroda</a>;</li>
+      <li>lęk jako wyuczona reakcja: <a href="#lek">Lęk jest wyuczony</a>;</li>
+      <li>kary i nagrody: <a href="#nagrody-kary">Nagrody i kary</a>;</li>
+      <li>rozwój osobowości jako efekt uczenia: <a href="#rozwoj">Rozwój to uczenie się</a>;</li>
+      <li>teoria konfliktów: <a href="#konflikty">Trzy rodzaje konfliktu</a>;</li>
+      <li>hipoteza frustracji-agresji: <a href="#frustracja-agresja">Od frustracji do agresji</a>;</li>
+      <li>wyuczona bezradność: <a href="#bezradnosc">Wyuczona bezradność</a>;</li>
+      <li>metody, czyli desensytyzacja i modyfikacja zachowania: <a href="#metody">Jak się oduczyć</a>.</li>
+    </ul>
+  </aside>
+</section>
+
+<section id="nawyki" data-tytul="Osobowość jako system nawyków">
+  <p>Jedna osoba po krytyce milknie, druga zaczyna się tłumaczyć, trzecia żartuje. Każda robi tak prawie zawsze. Dla Dollarda i Millera to trzy różne <strong>nawyki</strong>, czyli trzy różne ślady tego, czego te osoby się nauczyły.</p>
+  <p><span class="pojecie" data-p="nawyk">Nawyk</span> to <strong>wyuczony związek sygnału z reakcją</strong>. Sygnał to bodziec, który coś zapowiada, a reakcja to odpowiedź na niego. Skrótowo zapisuje się to jako S–R, od angielskich słów <em>stimulus</em> (bodziec) i <em>response</em> (reakcja). Stąd nazwa: <strong>teoria bodźca-reakcji</strong>.</p>
+  <figure class="schemat">
+    <svg viewBox="0 0 600 344" role="img" aria-label="Ramka z podpisem: osobowość, czyli układ nawyków. W środku trzy nawyki. Pierwszy: krytyka prowadzi do milczenia. Drugi: ktoś obcy się uśmiecha, reakcją jest uśmiech. Trzeci, wewnętrzny: myśl o egzaminie prowadzi do niepokoju.">
+      <rect class="s-tlo" width="600" height="344"/>
+      <rect class="s-pole" x="6" y="6" width="588" height="332" rx="18"/>
+      <text class="s-tekst" x="300" y="40" font-size="20" text-anchor="middle">osobowość, czyli układ nawyków</text>
+      <text class="s-tekst-mute" x="146" y="74" font-size="17" text-anchor="middle">sygnał</text><text class="s-tekst-mute" x="454" y="74" font-size="17" text-anchor="middle">reakcja</text>
+      <rect class="s-pole2" x="26" y="86" width="240" height="66" rx="14"/><text class="s-tekst" x="146" y="126" font-size="19" text-anchor="middle">ktoś mnie krytykuje</text>
+      <path class="s-linia s-strzalka" fill="none" d="M272 119 L326 119"/>
+      <rect class="s-akcent" x="334" y="86" width="240" height="66" rx="14"/><text class="s-tekst-na-akcencie" x="454" y="126" font-size="19" text-anchor="middle">milknę</text>
+      <rect class="s-pole2" x="26" y="168" width="240" height="66" rx="14"/><text class="s-tekst" x="146" y="208" font-size="19" text-anchor="middle">ktoś się uśmiecha</text>
+      <path class="s-linia s-strzalka" fill="none" d="M272 201 L326 201"/>
+      <rect class="s-akcent" x="334" y="168" width="240" height="66" rx="14"/><text class="s-tekst-na-akcencie" x="454" y="208" font-size="19" text-anchor="middle">też się uśmiecham</text>
+      <rect class="s-pole2" x="26" y="250" width="240" height="66" rx="14"/><text class="s-tekst" x="146" y="290" font-size="19" text-anchor="middle">myślę o egzaminie</text>
+      <path class="s-linia s-strzalka" fill="none" d="M272 283 L326 283"/>
+      <rect class="s-akcent" x="334" y="250" width="240" height="66" rx="14"/><text class="s-tekst-na-akcencie" x="454" y="290" font-size="19" text-anchor="middle">czuję niepokój</text>
+    </svg>
+    <figcaption>Trzy przykładowe nawyki jednej osoby. W trzecim i sygnał, i reakcja są wewnątrz: to myśl i uczucie.</figcaption>
+  </figure>
+  <aside class="ramka" data-typ="kolokwium">
+    <p>Definicja w jednym zdaniu: <strong>osobowość to system nawyków, czyli wyuczonych związków między sygnałami a reakcjami, ukształtowany przez doświadczenia danej osoby.</strong></p>
+  </aside>
+  <p>Z tej definicji wynikają trzy rzeczy:</p>
+  <ul>
+    <li><strong>Osobowość jest indywidualna.</strong> Każdy ma inne doświadczenia, więc każdy ma inny układ nawyków.</li>
+    <li><strong>Osobowość może się zmienić.</strong> To struktura tymczasowa. Nowe doświadczenia mogą osłabić stary nawyk albo zastąpić go innym.</li>
+    <li><strong>Nawykiem może być też myśl lub emocja</strong>, a nie tylko to, co widać z zewnątrz. Dużą rolę odgrywają nawyki związane ze słowami.</li>
+  </ul>
+  <p>Oprócz nawyków do trwałych elementów osobowości Dollard i Miller zaliczali też wyuczone popędy, na przykład lęk. Mniejszy udział mają popędy wrodzone. Te są wspólne wszystkim ludziom, więc nie tłumaczą, czym ludzie się różnią.</p>
+  <div class="pytanie" id="q-definicja-dm" data-typ="definicja">
+    <p>Podaj definicję osobowości według Dollarda i Millera. Co to jest nawyk?</p>
+    <div class="odpowiedz">
+      <p>Osobowość to system nawyków ukształtowany przez doświadczenia danej osoby. Nawyk to wyuczony związek sygnału (bodźca) z reakcją. Reakcją może być zachowanie, ale też myśl albo emocja. Taki układ jest indywidualny i może się zmieniać.</p>
+    </div>
+  </div>
+  <div class="pytanie" id="q-zmiennosc-dm" data-typ="wyjasnij">
+    <p>Ktoś mówi: „Taki już mam charakter, nic z tym nie zrobię”. Co odpowiedzieliby Dollard i Miller?</p>
+    <div class="odpowiedz">
+      <p>Że osobowość składa się głównie z nawyków, a nawyki są wyuczone. To, czego można się nauczyć, można też osłabić albo zastąpić czymś innym. Struktura osobowości jest tymczasowa i zmienia się razem z doświadczeniami.</p>
+    </div>
+  </div>
+</section>
+
+<section id="cztery-elementy" data-tytul="Popęd, sygnał, reakcja, nagroda">
+  <p>Jak powstaje nawyk? Dollard i Miller odpowiedzieli w 1941 roku jednym zdaniem:</p>
+  <blockquote><p>Aby się nauczyć, trzeba chcieć czegoś, zauważyć coś, zrobić coś i uzyskać coś.</p><cite>Miller i Dollard, 1941, za: Hall i in., 2006</cite></blockquote>
+  <p>Każda część tego zdania ma swoją nazwę. Przejdź przez cztery kroki na przykładzie głodnej osoby i automatu z przekąskami.</p>
+  <div class="eksplorator">
+    <figure class="schemat">
+      <svg viewBox="0 0 600 430" role="img" aria-label="Cztery pola połączone strzałkami w kółko: popęd, czyli chcę; sygnał, czyli widzę; reakcja, czyli robię; nagroda, czyli dostaję. Od nagrody strzałka wraca do popędu.">
+        <rect class="s-tlo" width="600" height="430"/>
+        <path class="s-linia s-strzalka" fill="none" d="M262 100 L330 100"/>
+        <path class="s-linia s-strzalka" fill="none" d="M466 176 L466 244"/>
+        <path class="s-linia s-strzalka" fill="none" d="M338 330 L270 330"/>
+        <path class="s-linia s-strzalka" fill="none" d="M134 254 L134 186"/>
+        <g data-pokaz="p"><rect class="s-pole2" x="14" y="26" width="240" height="148" rx="20"/><text class="s-tekst" x="134" y="90" font-size="28" text-anchor="middle">popęd</text><text class="s-tekst" x="134" y="128" font-size="23" text-anchor="middle">chcę czegoś</text></g>
+        <g data-pokaz="s"><rect class="s-pole2" x="346" y="26" width="240" height="148" rx="20"/><text class="s-tekst" x="466" y="90" font-size="28" text-anchor="middle">sygnał</text><text class="s-tekst" x="466" y="128" font-size="23" text-anchor="middle">zauważam coś</text></g>
+        <g data-pokaz="r"><rect class="s-pole2" x="346" y="256" width="240" height="148" rx="20"/><text class="s-tekst" x="466" y="320" font-size="28" text-anchor="middle">reakcja</text><text class="s-tekst" x="466" y="358" font-size="23" text-anchor="middle">robię coś</text></g>
+        <g data-pokaz="n"><rect class="s-akcent" x="14" y="256" width="240" height="148" rx="20"/><text class="s-tekst-na-akcencie" x="134" y="320" font-size="28" text-anchor="middle">nagroda</text><text class="s-tekst-na-akcencie" x="134" y="358" font-size="23" text-anchor="middle">uzyskuję coś</text></g>
+      </svg>
+      <figcaption>Nagroda zmniejsza popęd. Gdy popęd wróci, ten sam sygnał łatwiej wywoła tę samą reakcję.</figcaption>
+    </figure>
+    <div class="eksp-info" data-klucz="start"><p>Kliknij kolejno: popęd, sygnał, reakcja, nagroda.</p></div>
+    <div class="eksp-info" data-klucz="p" data-etykieta="1. popęd"><h3>Popęd: głód</h3><p><strong>Popęd pobudza do działania, ale nie mówi, co zrobić.</strong></p><p>Osoba jest głodna, wierci się i nie może się skupić. Sam głód nie podpowiada, dokąd iść.</p></div>
+    <div class="eksp-info" data-klucz="s" data-etykieta="2. sygnał"><h3>Sygnał: automat w holu</h3><p><strong>Sygnał decyduje, kiedy, gdzie i jak zareagować.</strong></p><p>Widok automatu nadaje pobudzeniu kierunek: tutaj i teraz można coś kupić.</p></div>
+    <div class="eksp-info" data-klucz="r" data-etykieta="3. reakcja"><h3>Reakcja: zakup batonika</h3><p><strong>Reakcja musi najpierw wystąpić, żeby mogła połączyć się z sygnałem.</strong></p><p>Osoba podchodzi, płaci i wybiera batonik.</p></div>
+    <div class="eksp-info" data-klucz="n" data-etykieta="4. nagroda"><h3>Nagroda: głód słabnie</h3><p><strong>Nagroda, inaczej wzmocnienie, utrwala związek sygnału z reakcją.</strong></p><p>Następnym razem ta osoba szybciej podejdzie do automatu.</p></div>
+  </div>
+  <h3>Trzy definicje do zapamiętania</h3>
+  <ul>
+    <li><span class="pojecie" data-p="poped-dm">Popęd</span> to silny bodziec, który <strong>uruchamia zachowanie, ale nie wyznacza jego kierunku</strong>. Zwykle pochodzi z wnętrza ciała, jak głód. Dollard i Miller uważali jednak, że popędem może stać się każdy bodziec, jeśli jest wystarczająco silny.</li>
+    <li><span class="pojecie" data-p="sygnal-dm">Sygnał</span> to bodziec, który <strong>nadaje reakcji kierunek</strong>: decyduje o tym, kiedy, gdzie i jak ktoś zareaguje. Sygnały różnią się rodzajem (dźwięk, obraz) i natężeniem (szept, krzyk).</li>
+    <li><span class="pojecie" data-p="reakcja-dm">Reakcja</span> to <strong>to, co ktoś robi</strong> w obecności popędu i sygnału. Może być widoczna, jak ruch ręki, albo wewnętrzna, jak myśl lub strach.</li>
+  </ul>
+  <aside class="ramka" data-typ="pulapka">
+    <p>Popęd i sygnał łatwo pomylić, bo oba są bodźcami. Pytaj o rolę. Jeśli bodziec <strong>pobudza</strong>, działa jako popęd. Jeśli <strong>wskazuje, co zrobić</strong>, działa jako sygnał. Ten sam bodziec może robić jedno i drugie. Bardzo głośny budzik zrywa z łóżka (popęd), a zarazem mówi, że pora wstawać (sygnał).</p>
+  </aside>
+  <h3>Ćwiczenie: co to za element?</h3>
+  <div class="interakcja" id="i-elementy">
+    <p class="km-licznik" aria-live="polite"></p>
+    <p class="km-zdanie" aria-live="polite"></p>
+    <div class="km-przyciski">
+      <button class="btn drugi" type="button" data-odp="p">popęd</button>
+      <button class="btn drugi" type="button" data-odp="s">sygnał</button>
+      <button class="btn drugi" type="button" data-odp="r">reakcja</button>
+      <button class="btn drugi" type="button" data-odp="n">nagroda</button>
+    </div>
+    <p class="km-wynik" aria-live="polite"></p>
+    <button class="btn km-dalej" type="button" hidden>Dalej</button>
+  </div>
+  <div class="pytanie" id="q-cztery-elementy" data-typ="definicja">
+    <p>Zdefiniuj popęd, sygnał i reakcję według Dollarda i Millera. Co jest czwartym elementem uczenia się?</p>
+    <div class="odpowiedz">
+      <p>Popęd to silny bodziec, który pobudza do działania, ale nie wyznacza jego kierunku. Sygnał to bodziec, który decyduje, kiedy, gdzie i jak zareagować. Reakcja to zachowanie, myśl lub emocja wywołana w obecności popędu i sygnału. Czwarty element to nagroda, czyli wzmocnienie: utrwala związek sygnału z reakcją.</p>
+    </div>
+  </div>
+  <div class="pytanie" id="q-przyklad-elementy" data-typ="zastosuj">
+    <p>Wymyśl własny przykład nawyku i wskaż w nim cztery elementy uczenia się z teorii Dollarda i Millera.</p>
+    <div class="odpowiedz">
+      <p>Przykładowa odpowiedź: ktoś nudzi się w tramwaju (popęd), czuje telefon w kieszeni (sygnał), wyjmuje go i przegląda zdjęcia (reakcja), nuda mija (nagroda). Sprawdź swój przykład: popęd ma pobudzać, sygnał wskazywać kierunek, a nagroda zmniejszać popęd.</p>
+    </div>
+  </div>
+</section>
+
+<section id="lek" data-tytul="Lęk jest wyuczony">
+  <p>Dollard i Miller pokazywali swoją teorię na przykładzie szczura w skrzynce. Skrzynka ma podłogę z metalowych prętów, przez które można puścić prąd. Niska przegroda dzieli ją na dwie części. Szczur łatwo przez nią przeskoczy.</p>
+  <figure class="schemat">
+    <svg viewBox="0 0 600 272" role="img" aria-label="Skrzynka widziana z boku. Na ścianie wisi brzęczyk. Podłoga jest z metalowych prętów. Pośrodku stoi niska przegroda z dźwignią. Szczur jest w lewej części. Łukowata strzałka pokazuje skok na prawą stronę.">
+      <rect class="s-tlo" width="600" height="272"/>
+      <rect class="s-pole" x="30" y="20" width="540" height="196" rx="10"/>
+      <rect class="s-akcent" x="50" y="38" width="54" height="34" rx="8"/><text class="s-tekst" x="114" y="61" font-size="18">brzęczyk</text>
+      <rect class="s-pole2" x="290" y="140" width="20" height="76"/>
+      <line class="s-linia" x1="310" y1="196" x2="346" y2="184"/><circle class="s-akcent" cx="350" cy="183" r="8"/><text class="s-tekst" x="366" y="190" font-size="18">dźwignia</text>
+      <text class="s-tekst" x="300" y="128" font-size="18" text-anchor="middle">przegroda</text>
+      <path class="s-linia" fill="none" d="M108 196 C 84 200, 72 186, 58 192"/>
+      <ellipse class="s-akcent" cx="142" cy="192" rx="36" ry="18"/><circle class="s-akcent" cx="180" cy="184" r="13"/><circle class="s-akcent" cx="174" cy="170" r="6"/>
+      <path class="s-linia s-strzalka" fill="none" d="M196 160 C 230 78, 372 78, 414 150"/>
+      <g class="s-linia"><line class="s-linia" x1="30" y1="222" x2="570" y2="222"/></g>
+      <circle class="s-linia" fill="none" cx="60" cy="230" r="6"/><circle class="s-linia" fill="none" cx="108" cy="230" r="6"/><circle class="s-linia" fill="none" cx="156" cy="230" r="6"/><circle class="s-linia" fill="none" cx="204" cy="230" r="6"/><circle class="s-linia" fill="none" cx="252" cy="230" r="6"/><circle class="s-linia" fill="none" cx="348" cy="230" r="6"/><circle class="s-linia" fill="none" cx="396" cy="230" r="6"/><circle class="s-linia" fill="none" cx="444" cy="230" r="6"/><circle class="s-linia" fill="none" cx="492" cy="230" r="6"/><circle class="s-linia" fill="none" cx="540" cy="230" r="6"/>
+      <text class="s-tekst" x="300" y="262" font-size="18" text-anchor="middle">podłoga z metalowych prętów</text>
+    </svg>
+    <figcaption>Skrzynka wahadłowa. Dźwignię dodaje się dopiero w ostatniej części eksperymentu.</figcaption>
+  </figure>
+  <p>Eksperyment ma trzy etapy. Najciekawszy jest drugi, bo prądu już wtedy nie ma.</p>
+  <div class="eksplorator">
+    <figure class="schemat">
+      <svg viewBox="0 0 600 452" role="img" aria-label="Trzy etapy eksperymentu w trzech rzędach. Etap 1: brzęczyk i prąd, szczur skacze, ból mija. Etap 2: sam brzęczyk, szczur nadal skacze, robi się cicho. Etap 3: sam brzęczyk, szczur naciska dźwignię, robi się cicho.">
+        <rect class="s-tlo" width="600" height="452"/>
+        <text class="s-tekst" x="112" y="30" font-size="22" text-anchor="middle">sygnał</text><text class="s-tekst" x="308" y="30" font-size="22" text-anchor="middle">reakcja</text><text class="s-tekst" x="502" y="30" font-size="22" text-anchor="middle">nagroda</text>
+        <g data-pokaz="a"><rect class="s-pole" x="4" y="44" width="592" height="126" rx="14"/><rect class="s-pole2" x="22" y="66" width="180" height="82" rx="12"/><text class="s-tekst" x="112" y="101" font-size="22" text-anchor="middle">brzęczyk</text><text class="s-tekst" x="112" y="129" font-size="22" text-anchor="middle">i prąd</text><path class="s-linia s-strzalka" fill="none" d="M206 107 L228 107"/><rect class="s-pole2" x="238" y="66" width="140" height="82" rx="12"/><text class="s-tekst" x="308" y="115" font-size="23" text-anchor="middle">skok</text><path class="s-linia s-strzalka" fill="none" d="M382 107 L404 107"/><rect class="s-akcent" x="414" y="66" width="168" height="82" rx="12"/><text class="s-tekst-na-akcencie" x="498" y="115" font-size="22" text-anchor="middle">koniec bólu</text></g>
+        <g data-pokaz="b"><rect class="s-pole" x="4" y="182" width="592" height="126" rx="14"/><rect class="s-pole2" x="22" y="204" width="180" height="82" rx="12"/><text class="s-tekst" x="112" y="253" font-size="22" text-anchor="middle">sam brzęczyk</text><path class="s-linia s-strzalka" fill="none" d="M206 245 L228 245"/><rect class="s-pole2" x="238" y="204" width="140" height="82" rx="12"/><text class="s-tekst" x="308" y="253" font-size="23" text-anchor="middle">skok</text><path class="s-linia s-strzalka" fill="none" d="M382 245 L404 245"/><rect class="s-akcent" x="414" y="204" width="168" height="82" rx="12"/><text class="s-tekst-na-akcencie" x="498" y="239" font-size="22" text-anchor="middle">cisza,</text><text class="s-tekst-na-akcencie" x="498" y="267" font-size="22" text-anchor="middle">mniej lęku</text></g>
+        <g data-pokaz="c"><rect class="s-pole" x="4" y="320" width="592" height="126" rx="14"/><rect class="s-pole2" x="22" y="342" width="180" height="82" rx="12"/><text class="s-tekst" x="112" y="391" font-size="22" text-anchor="middle">sam brzęczyk</text><path class="s-linia s-strzalka" fill="none" d="M206 383 L228 383"/><rect class="s-pole2" x="238" y="342" width="140" height="82" rx="12"/><text class="s-tekst" x="308" y="391" font-size="23" text-anchor="middle">dźwignia</text><path class="s-linia s-strzalka" fill="none" d="M382 383 L404 383"/><rect class="s-akcent" x="414" y="342" width="168" height="82" rx="12"/><text class="s-tekst-na-akcencie" x="498" y="377" font-size="22" text-anchor="middle">cisza,</text><text class="s-tekst-na-akcencie" x="498" y="405" font-size="22" text-anchor="middle">mniej lęku</text></g>
+      </svg>
+      <figcaption>Prąd jest tylko w pierwszym etapie. Potem szczura napędza już sam lęk.</figcaption>
+    </figure>
+    <div class="eksp-info" data-klucz="start"><p>Kliknij etap. Porównaj, co jest nagrodą w pierwszym, a co w drugim.</p></div>
+    <div class="eksp-info" data-klucz="a" data-etykieta="etap 1"><h3>Etap 1: brzęczyk i prąd</h3><p>Brzęczyk i prąd włączają się razem. Szczur miota się, aż przeskoczy przegrodę. Wtedy oba się wyłączają.</p><p>Z każdą próbą skacze szybciej. <strong>Nauczył się dwóch rzeczy: bać się brzęczyka i skakać.</strong></p></div>
+    <div class="eksp-info" data-klucz="b" data-etykieta="etap 2"><h3>Etap 2: sam brzęczyk</h3><p>Prądu już nie ma ani razu. Mimo to na dźwięk brzęczyka szczur dalej skacze, czasem nawet szybciej.</p><p><strong>Napędza go lęk.</strong> Skok wyłącza dźwięk, lęk słabnie i to jest nagroda.</p></div>
+    <div class="eksp-info" data-klucz="c" data-etykieta="etap 3"><h3>Etap 3: dźwignia</h3><p>Teraz skok niczego nie wyłącza. Szczur skacze w tę i z powrotem, aż przypadkiem naciśnie dźwignię i robi się cicho.</p><p>Stopniowo przestaje skakać i od razu naciska dźwignię. <strong>Lęk nauczył go zupełnie nowej reakcji.</strong></p></div>
+  </div>
+  <h3>Lęk jest jednocześnie reakcją i popędem</h3>
+  <p>Brzęczyk był na początku obojętny. Zaczął straszyć, bo pojawiał się razem z bólem. To znaczy, że <strong>lęk jest wyuczoną reakcją</strong>. W etapie 2 i 3 ten sam lęk pobudzał jednak szczura do działania, tak jak głód. To znaczy, że <strong>lęk jest też wyuczonym popędem</strong>.</p>
+  <table class="porownanie" data-tytul="Popędy pierwotne i wtórne">
+    <thead><tr><th></th><th>Popędy pierwotne</th><th>Popędy wtórne (nabyte)</th></tr></thead>
+    <tbody>
+      <tr><th>Skąd się biorą</th><td class="ukryj">są wrodzone</td><td class="ukryj">są wyuczone na podstawie pierwotnych</td></tr>
+      <tr><th>Przykłady</th><td class="ukryj">głód, pragnienie, ból, seks</td><td class="ukryj">lęk, wstyd, pragnienie akceptacji</td></tr>
+      <tr><th>Rola u dorosłych</th><td class="ukryj">widać je głównie w kryzysach i w dzieciństwie</td><td class="ukryj">napędzają większość codziennych działań</td></tr>
+    </tbody>
+  </table>
+  <p><span class="pojecie" data-p="poped-pierwotny">Popędy pierwotne</span> i <span class="pojecie" data-p="poped-wtorny">wtórne</span> działają podobnie: oba pobudzają, a ich osłabienie nagradza. Wyuczony lęk jest tym silniejszy, im silniejszy był ból i im więcej razy sygnał się z nim łączył.</p>
+  <h3>Dlaczego lęk nie mija sam</h3>
+  <p>Zwykle reakcja, której nic już nie nagradza, słabnie i zanika. To <strong>wygaszanie</strong>. Szczur w etapie 2 nie dostaje prądu, więc powinien przestać skakać. Nie przestaje, bo <strong>każdy skok przynosi ulgę, a ulga jest nagrodą</strong>.</p>
+  <aside class="ramka" data-typ="przyklad">
+    <p>Podobnie działa odkładanie nauki. Myśl o egzaminie budzi lęk. Zamykasz notatki, lęk słabnie, więc zamykanie notatek się utrwala. Egzamin przez to nie staje się mniej straszny.</p>
+  </aside>
+  <p>Lęk potrafi też się rozszerzać. Szczur skacze również na dźwięk trochę cichszy albo głośniejszy, tym chętniej, im bardziej przypomina on pierwotny brzęczyk. To <strong>generalizacja bodźca</strong>. Dziecko pogryzione przez jednego psa może bać się wszystkich psów, najbardziej tych podobnych.</p>
+  <p>Dollard i Miller widzieli tu podobieństwo do lęków nerwicowych. Cudzy lęk wydaje się dziwny tylko komuś, kto nie widział, jak się go nauczono.</p>
+  <div class="pytanie" id="q-lek-wyuczony" data-typ="wyjasnij">
+    <p>Dlaczego Dollard i Miller uważali lęk za wyuczoną reakcję, a jednocześnie za popęd? Odwołaj się do eksperymentu ze szczurem i brzęczykiem.</p>
+    <div class="odpowiedz">
+      <p>Brzęczyk był najpierw obojętny. Zaczął budzić lęk, bo towarzyszył bolesnemu wstrząsowi, więc lęk przed nim jest wyuczoną reakcją. Gdy prąd wyłączono na stałe, sam lęk dalej pobudzał szczura do skakania, a potem do nauczenia się naciskania dźwigni. Działał więc jak popęd. To popęd wtórny, czyli nabyty.</p>
+    </div>
+  </div>
+  <div class="pytanie" id="q-lek-nie-wygasa" data-typ="wyjasnij">
+    <p>W eksperymencie Dollarda i Millera szczur ucieka na dźwięk brzęczyka, choć od dawna nie ma już prądu. Dlaczego ta reakcja nie wygasa?</p>
+    <div class="odpowiedz">
+      <p>Bo nadal jest nagradzana. Skok wyłącza brzęczyk, lęk słabnie, a spadek lęku działa jak nagroda i utrwala skakanie. Reakcja zanikła dopiero wtedy, gdy skok przestał wyłączać dźwięk.</p>
+    </div>
+  </div>
+</section>
+
+<section id="nagrody-kary" data-tytul="Nagrody i kary">
+  <aside class="ramka" data-typ="przyklad">
+    <p>Dziecko płacze w sklepie. Rodzic, żeby mieć spokój, kupuje mu lizaka. Płacz ustaje. Kto w tej scenie dostał nagrodę?</p>
+  </aside>
+  <p>Oboje. Dziecko dostało lizaka, a rodzic ciszę. Dziecko nauczyło się, że warto płakać, a rodzic, że warto ustąpić. <strong>Nagroda nie musi być prezentem. Może nią być to, że coś przykrego się skończyło.</strong></p>
+  <h3>Co jest nagrodą</h3>
+  <p>Dollard i Miller szukali jednej zasady, która powie, co nagradza, a co nie. Przejęli ją od Clarka Hulla. To <span class="pojecie" data-p="redukcja-popedu">hipoteza redukcji popędu</span>: <strong>nagrodą jest każde zdarzenie, które szybko zmniejsza popęd</strong>. Jedzenie zmniejsza głód, ucieczka zmniejsza strach.</p>
+  <p>Przyjęli <strong>silną wersję</strong> tej hipotezy: zmniejszenie popędu jest <strong>konieczne</strong>, żeby reakcja się utrwaliła. Samo to, że bodziec i reakcja wystąpiły obok siebie, nie wystarczy. Inni badacze to krytykowali, a sam Miller przyznawał później, że nie jest pewien, czy ta hipoteza jest w pełni poprawna.</p>
+  <h3>Nagrody pierwotne i wtórne</h3>
+  <p>Jedzenie nagradza od urodzenia. Uśmiech rodzica na początku nic nie znaczy. Pojawia się jednak przy karmieniu, przewijaniu i przytulaniu, więc z czasem sam zaczyna cieszyć. Staje się <span class="pojecie" data-p="nagroda-wtorna">nagrodą wtórną</span>. W zwykłym życiu większość nagród to właśnie nagrody wtórne. Tracą moc, jeśli zupełnie przestają łączyć się z pierwotnymi.</p>
+  <h3>Co robi kara</h3>
+  <p>Kara wprowadza coś przykrego: ból, krzyk, groźbę odrzucenia. Z eksperymentu ze szczurem wiadomo, co dzieje się dalej. <strong>To, co towarzyszyło karze, zaczyna budzić lęk</strong>, a wszystko, co ten lęk zmniejsza, staje się nagrodą. Dlatego karane dziecko może nauczyć się przede wszystkim unikania, na przykład ukrywania tego, co zrobiło.</p>
+  <figure class="schemat">
+    <svg viewBox="0 0 600 292" role="img" aria-label="Dwa rzędy. Nagroda: reakcja, potem popęd słabnie, więc reakcja się utrwala. Kara: reakcja, potem ból lub krzyk, sygnały związane z karą budzą lęk, utrwala się to, co zmniejsza lęk, na przykład unikanie.">
+      <rect class="s-tlo" width="600" height="292"/>
+      <text class="s-tekst" x="10" y="28" font-size="20">nagroda</text>
+      <rect class="s-pole" x="8" y="40" width="160" height="82" rx="14"/><text class="s-tekst" x="88" y="87" font-size="18" text-anchor="middle">reakcja</text>
+      <path class="s-linia s-strzalka" fill="none" d="M172 81 L206 81"/>
+      <rect class="s-pole2" x="214" y="40" width="172" height="82" rx="14"/><text class="s-tekst" x="300" y="87" font-size="18" text-anchor="middle">popęd słabnie</text>
+      <path class="s-linia s-strzalka" fill="none" d="M390 81 L424 81"/>
+      <rect class="s-akcent" x="432" y="40" width="160" height="82" rx="14"/><text class="s-tekst-na-akcencie" x="512" y="76" font-size="18" text-anchor="middle">utrwala się</text><text class="s-tekst-na-akcencie" x="512" y="100" font-size="18" text-anchor="middle">ta reakcja</text>
+      <text class="s-tekst" x="10" y="172" font-size="20">kara</text>
+      <rect class="s-pole" x="8" y="184" width="160" height="92" rx="14"/><text class="s-tekst" x="88" y="224" font-size="18" text-anchor="middle">reakcja, potem</text><text class="s-tekst" x="88" y="248" font-size="18" text-anchor="middle">ból lub krzyk</text>
+      <path class="s-linia s-strzalka" fill="none" d="M172 230 L206 230"/>
+      <rect class="s-pole2" x="214" y="184" width="172" height="92" rx="14"/><text class="s-tekst" x="300" y="224" font-size="18" text-anchor="middle">pojawia się nowy</text><text class="s-tekst" x="300" y="248" font-size="18" text-anchor="middle">popęd: lęk</text>
+      <path class="s-linia s-strzalka" fill="none" d="M390 230 L424 230"/>
+      <rect class="s-akcent" x="432" y="184" width="160" height="92" rx="14"/><text class="s-tekst-na-akcencie" x="512" y="212" font-size="18" text-anchor="middle">utrwala się to,</text><text class="s-tekst-na-akcencie" x="512" y="236" font-size="18" text-anchor="middle">co zmniejsza lęk,</text><text class="s-tekst-na-akcencie" x="512" y="260" font-size="18" text-anchor="middle">np. unikanie</text>
+    </svg>
+    <figcaption>Nagroda utrwala reakcję, po której nastąpiła. Kara dokłada lęk i utrwala sposoby uciekania od niego.</figcaption>
+  </figure>
+  <p>Kara działa też na myśli. Rodzice często karzą dzieci za same słowa albo za zapowiedź czegoś złego, dlatego lęk przenosi się z czynu na <strong>myśl o czynie</strong>. Kto przestaje o tym myśleć, czuje ulgę. Tak Dollard i Miller tłumaczyli wyparcie, znane z teorii Freuda: to <strong>wyuczone „niemyślenie”</strong>, nagradzane spadkiem lęku.</p>
+  <div class="pytanie" id="q-nagroda-dm" data-typ="wyjasnij">
+    <p>Co według Dollarda i Millera jest nagrodą? Wyjaśnij, na czym polega silna wersja hipotezy redukcji popędu.</p>
+    <div class="odpowiedz">
+      <p>Nagrodą jest każde zdarzenie, które szybko zmniejsza popęd, np. jedzenie, które zmniejsza głód, albo ucieczka, która zmniejsza strach. Silna wersja hipotezy mówi, że zmniejszenie popędu jest konieczne: bez niego związek sygnału z reakcją się nie utrwali.</p>
+    </div>
+  </div>
+  <div class="pytanie" id="q-kara-dm" data-typ="zastosuj">
+    <p>Rodzic krzyczy na dziecko za każdą złą ocenę. Dziecko przestaje mówić o ocenach. Wyjaśnij to językiem Dollarda i Millera.</p>
+    <div class="odpowiedz">
+      <p>Krzyk jest karą. Rozmowa o ocenach stała się sygnałem, który budzi wyuczony lęk, czyli popęd wtórny. Gdy dziecko milczy, lęk słabnie, a spadek lęku działa jak nagroda. Utrwala się więc ukrywanie ocen, a nie uczenie się.</p>
+    </div>
+  </div>
+  <div class="pytanie" id="q-nagroda-wtorna" data-typ="definicja">
+    <p>Czym jest nagroda wtórna w teorii Dollarda i Millera? Podaj przykład.</p>
+    <div class="odpowiedz">
+      <p>To zdarzenie początkowo obojętne, które zaczęło nagradzać, bo wiele razy towarzyszyło nagrodzie pierwotnej. Przykład: uśmiech rodzica, który pojawiał się przy karmieniu i opiece.</p>
+    </div>
+  </div>
+</section>
+
+<section id="rozwoj" data-tytul="Rozwój to uczenie się">
+  <p>Skoro osobowość to nawyki, to rozwój osobowości jest <strong>efektem uczenia się</strong>. Dollard i Miller nie potrzebowali do niego żadnych nowych praw. Te same zasady tłumaczą szczura, niemowlę i dorosłego człowieka.</p>
+  <h3>Z czym rodzi się dziecko</h3>
+  <ul>
+    <li>z niewielką liczbą prostych <strong>odruchów</strong>;</li>
+    <li>z <strong>wrodzoną kolejnością reakcji</strong>, np. od bolesnego bodźca najpierw próbuje się odsunąć, a dopiero potem płacze;</li>
+    <li>z <strong>popędami pierwotnymi</strong>, takimi jak głód.</li>
+  </ul>
+  <p>Reszta to nauka. W jej trakcie dziecko przenosi znane reakcje na nowe sytuacje, tworzy nowe reakcje, nabywa popędy wtórne i pozbywa się nawyków, które nie działają.</p>
+  <h3>Skąd biorą się nowe reakcje</h3>
+  <p>W każdej sytuacji jedne reakcje są bardziej prawdopodobne niż inne. Tę kolejność nazywa się <span class="pojecie" data-p="hierarchia-reakcji">hierarchią reakcji</span>. Jeśli pierwsza reakcja działa, nie ma powodu niczego zmieniać. Jeśli zawodzą wszystkie znane sposoby, powstaje <span class="pojecie" data-p="dylemat-uczenia">dylemat skłaniający do uczenia się</span> i trzeba sięgnąć po coś z dalszych miejsc. Zobacz to na przykładzie dziecka, które chce dostać zabawkę kolegi.</p>
+  <figure class="schemat">
+    <svg viewBox="0 0 600 300" role="img" aria-label="Dwie listy reakcji. Przed uczeniem się: 1 płacz, 2 wyrywanie, 3 prośba. Po uczeniu się: 1 prośba, 2 płacz, 3 wyrywanie. Między listami strzałka z podpisem: tylko prośba działa.">
+      <rect class="s-tlo" width="600" height="300"/>
+      <text class="s-tekst" x="104" y="30" font-size="19" text-anchor="middle">hierarchia</text><text class="s-tekst" x="104" y="54" font-size="19" text-anchor="middle">początkowa</text>
+      <rect class="s-pole2" x="6" y="70" width="196" height="62" rx="12"/><text class="s-tekst" x="24" y="108" font-size="19">1. płacz</text>
+      <rect class="s-pole2" x="6" y="142" width="196" height="62" rx="12"/><text class="s-tekst" x="24" y="180" font-size="19">2. wyrywanie</text>
+      <rect class="s-akcent" x="6" y="214" width="196" height="62" rx="12"/><text class="s-tekst-na-akcencie" x="24" y="252" font-size="19">3. prośba</text>
+      <text class="s-tekst" x="300" y="138" font-size="18" text-anchor="middle">tylko prośba</text><text class="s-tekst" x="300" y="162" font-size="18" text-anchor="middle">przynosi zabawkę</text>
+      <path class="s-linia s-strzalka" fill="none" d="M216 186 L382 186"/>
+      <text class="s-tekst" x="496" y="30" font-size="19" text-anchor="middle">hierarchia</text><text class="s-tekst" x="496" y="54" font-size="19" text-anchor="middle">wynikowa</text>
+      <rect class="s-akcent" x="398" y="70" width="196" height="62" rx="12"/><text class="s-tekst-na-akcencie" x="416" y="108" font-size="19">1. prośba</text>
+      <rect class="s-pole2" x="398" y="142" width="196" height="62" rx="12"/><text class="s-tekst" x="416" y="180" font-size="19">2. płacz</text>
+      <rect class="s-pole2" x="398" y="214" width="196" height="62" rx="12"/><text class="s-tekst" x="416" y="252" font-size="19">3. wyrywanie</text>
+    </svg>
+    <figcaption>Na początku prośba była mało prawdopodobna. Po nagrodzie przesunęła się na pierwsze miejsce.</figcaption>
+  </figure>
+  <h3>Język i kultura</h3>
+  <p><strong>Język</strong> przyspiesza uczenie się. Kto nazwie dwie różne sytuacje „groźnymi”, zareaguje na obie podobnie. Kto nazwie jedną osobę przyjacielem, a drugą wrogiem, zachowa się wobec nich inaczej, nawet jeśli są do siebie podobne. Słowa pozwalają też planować, czyli wypróbować pomysł w głowie zamiast w rzeczywistości.</p>
+  <p><strong>Kultura</strong> decyduje, za co się nagradza, a za co karze. Dollard i Miller porównywali ją do labiryntu. Żeby przewidzieć, dokąd pobiegnie szczur, trzeba znać labirynt. Żeby zrozumieć człowieka, trzeba znać środowisko, w którym się uczył.</p>
+  <h3>Pierwsze sześć lat</h3>
+  <p>Podobnie jak Freud, Dollard i Miller uważali, że <strong>pierwsze sześć lat życia</strong> ma decydujące znaczenie. Podkreślali, że małe dziecko jest <strong>bezradne</strong>: nie umie czekać, planować ani powiedzieć sobie, że zaraz będzie lepiej. Silne popędy spadają na nie bez żadnej ochrony. Dlatego radzili, żeby od małego dziecka mało wymagać i szybko łagodzić jego napięcia, dopóki nie rozwinie się mowa.</p>
+  <p>Wymienili cztery sytuacje, w których wymagania dorosłych szczególnie łatwo wywołują konflikt i lęk:</p>
+  <ol>
+    <li><strong>karmienie</strong>,</li>
+    <li><strong>trening czystości</strong>,</li>
+    <li><strong>wczesny trening seksualny</strong>, czyli uczenie, co wolno w sprawach ciała i płci,</li>
+    <li><strong>opanowywanie gniewu i agresji</strong>.</li>
+  </ol>
+  <p>Najdokładniej opisuje się karmienie, bo głód jest jednym z pierwszych silnych popędów w życiu.</p>
+  <table class="porownanie" data-tytul="Czego dziecko może nauczyć się przy karmieniu">
+    <thead><tr><th>Co się dzieje</th><th>Czego uczy się dziecko</th></tr></thead>
+    <tbody>
+      <tr><th>Płacze z głodu i zostaje nakarmione</th><td class="ukryj">aktywności: warto działać, gdy coś jest nie tak</td></tr>
+      <tr><th>Ma „wykrzyczeć się” samo</th><td class="ukryj">bierności i apatii</td></tr>
+      <tr><th>Głód często rośnie do bólu</th><td class="ukryj">przesadnej reakcji nawet na słabe napięcie</td></tr>
+      <tr><th>Długo głoduje w samotności, potem ktoś przychodzi</th><td class="ukryj">strachu przed samotnością</td></tr>
+      <tr><th>Karmienie jest spokojne i przyjemne</th><td class="ukryj">że obecność opiekuna, a potem innych ludzi, jest przyjemna</td></tr>
+    </tbody>
+  </table>
+  <aside class="ramka" data-typ="pamietaj">
+    <p>Nerwica też jest wyuczona. Dollard i Miller pisali: „rodzice uczą swe dzieci konfliktów nerwicowych, a dzieci wyuczają się ich”. Objaw utrwala się jak każdy nawyk, bo na chwilę zmniejsza lęk.</p>
+  </aside>
+  <div class="pytanie" id="q-rozwoj-dm" data-typ="wyjasnij">
+    <p>Jak Dollard i Miller rozumieli rozwój osobowości? Co jest wrodzone, a co wyuczone?</p>
+    <div class="odpowiedz">
+      <p>Rozwój to efekt uczenia się. Wrodzone są proste odruchy, początkowa kolejność reakcji i popędy pierwotne. Wyuczone są nawyki i popędy wtórne, np. lęk. Dziecko przenosi reakcje na nowe sytuacje, tworzy nowe i pozbywa się tych, które nie są nagradzane. O tym, co jest nagradzane, decyduje kultura i rodzice.</p>
+    </div>
+  </div>
+  <div class="pytanie" id="q-cztery-sytuacje" data-typ="definicja">
+    <p>Jakie cztery sytuacje z dzieciństwa Dollard i Miller uznali za krytyczne dla rozwoju?</p>
+    <div class="odpowiedz">
+      <p>Karmienie w niemowlęctwie, trening czystości, wczesny trening seksualny oraz uczenie się panowania nad gniewem i agresją. Wymagania dorosłych szczególnie często wywołują w nich konflikt i lęk.</p>
+    </div>
+  </div>
+  <div class="pytanie" id="q-dylemat" data-typ="wyjasnij">
+    <p>Dlaczego według Dollarda i Millera niepowodzenie może być potrzebne, żeby nauczyć się czegoś nowego?</p>
+    <div class="odpowiedz">
+      <p>Dopóki znane reakcje wystarczają do zmniejszenia popędu, nie ma powodu ich zmieniać. Gdy żadna nie przynosi nagrody, powstaje dylemat skłaniający do uczenia się. Zmusza on do reakcji z dalszych miejsc hierarchii, a jeśli któraś zadziała, przesuwa się wyżej.</p>
+    </div>
+  </div>
+</section>
+
+<section id="konflikty" data-tytul="Trzy rodzaje konfliktu">
+  <p><span class="pojecie" data-p="konflikt-dm">Konflikt</span> pojawia się, gdy działają jednocześnie dwie sprzeczne tendencje. Są tylko dwa kierunki: <strong>dążenie</strong>, czyli zbliżanie się do czegoś, i <strong>unikanie</strong>, czyli oddalanie się od czegoś. Z tych dwóch kierunków powstają trzy rodzaje konfliktu.</p>
+  <div class="eksplorator">
+    <figure class="schemat">
+      <svg viewBox="0 0 600 440" role="img" aria-label="Trzy rzędy. Dążenie–dążenie: osoba w środku, dwa plusy po bokach, strzałki od osoby do obu. Unikanie–unikanie: osoba w środku, dwa minusy po bokach, strzałki od minusów w stronę osoby. Dążenie–unikanie: osoba i jeden cel z plusem i minusem, jedna strzałka do celu, druga od celu.">
+        <rect class="s-tlo" width="600" height="440"/>
+        <g data-pokaz="dd"><rect class="s-pole" x="4" y="4" width="592" height="136" rx="14"/><text class="s-tekst" x="300" y="34" font-size="22" text-anchor="middle">dążenie–dążenie</text><circle class="s-pole2" cx="70" cy="90" r="36"/><text class="s-tekst" x="70" y="103" font-size="38" text-anchor="middle">+</text><circle class="s-pole2" cx="530" cy="90" r="36"/><text class="s-tekst" x="530" y="103" font-size="38" text-anchor="middle">+</text><circle class="s-akcent" cx="300" cy="90" r="30"/><text class="s-tekst-na-akcencie" x="300" y="98" font-size="22" text-anchor="middle">ja</text><path class="s-linia s-strzalka" fill="none" d="M262 90 L122 90"/><path class="s-linia s-strzalka" fill="none" d="M338 90 L478 90"/></g>
+        <g data-pokaz="uu"><rect class="s-pole" x="4" y="152" width="592" height="136" rx="14"/><text class="s-tekst" x="300" y="182" font-size="22" text-anchor="middle">unikanie–unikanie</text><circle class="s-pole2" cx="70" cy="238" r="36"/><text class="s-tekst" x="70" y="250" font-size="38" text-anchor="middle">−</text><circle class="s-pole2" cx="530" cy="238" r="36"/><text class="s-tekst" x="530" y="250" font-size="38" text-anchor="middle">−</text><circle class="s-akcent" cx="300" cy="238" r="30"/><text class="s-tekst-na-akcencie" x="300" y="246" font-size="22" text-anchor="middle">ja</text><path class="s-linia s-strzalka" fill="none" d="M114 238 L254 238"/><path class="s-linia s-strzalka" fill="none" d="M486 238 L346 238"/></g>
+        <g data-pokaz="du"><rect class="s-pole" x="4" y="300" width="592" height="136" rx="14"/><text class="s-tekst" x="300" y="330" font-size="22" text-anchor="middle">dążenie–unikanie</text><circle class="s-pole2" cx="478" cy="386" r="40"/><text class="s-tekst" x="478" y="398" font-size="34" text-anchor="middle">+ −</text><circle class="s-akcent" cx="140" cy="386" r="30"/><text class="s-tekst-na-akcencie" x="140" y="394" font-size="22" text-anchor="middle">ja</text><path class="s-linia s-strzalka" fill="none" d="M182 372 L424 372"/><path class="s-linia s-strzalka" fill="none" d="M430 402 L188 402"/></g>
+      </svg>
+      <figcaption>Plus to coś atrakcyjnego, minus to coś przykrego. W trzecim rzędzie jeden cel jest i taki, i taki.</figcaption>
+    </figure>
+    <div class="eksp-info" data-klucz="start"><p>Kliknij rząd. Zastanów się, w którym konflikcie najłatwiej utknąć.</p></div>
+    <div class="eksp-info" data-klucz="dd" data-etykieta="dążenie–dążenie"><h3>Dążenie–dążenie</h3><p>Dwa atrakcyjne cele, np. dwa dobre filmy w tym samym czasie.</p><p>Wahanie trwa krótko. Wystarczy zrobić krok w jedną stronę, żeby ten cel zaczął przyciągać mocniej. <strong>Dollard i Miller nie uważali tego za prawdziwy dylemat.</strong></p></div>
+    <div class="eksp-info" data-klucz="uu" data-etykieta="unikanie–unikanie"><h3>Unikanie–unikanie</h3><p>Dwie przykre rzeczy, np. chłopiec boi się wspiąć na drzewo, ale boi się też, że koledzy nazwą go tchórzem.</p><p>Gdy oddala się od jednego, zbliża się do drugiego. <strong>Dlatego waha się tam i z powrotem</strong> albo próbuje uciec z całej sytuacji.</p></div>
+    <div class="eksp-info" data-klucz="du" data-etykieta="dążenie–unikanie"><h3>Dążenie–unikanie</h3><p>Jeden cel, który jednocześnie pociąga i odstrasza, np. rozmowa z osobą, która się podoba.</p><p>Z daleka wygrywa ochota, z bliska lęk. <strong>Człowiek podchodzi, zatrzymuje się i cofa.</strong> To jeden z najważniejszych konfliktów w tej teorii.</p></div>
+  </div>
+  <h3>Dlaczego zatrzymujemy się w pół drogi</h3>
+  <p>Miller badał to na szczurach. Na końcu labiryntu było jedzenie, ale czasem także wstrząs. Szczury biegły do celu, po czym w pewnym miejscu stawały. Dollard i Miller opisali to w pięciu założeniach:</p>
+  <ol>
+    <li>Im bliżej celu, tym silniejsze dążenie. To <span class="pojecie" data-p="gradient-dazenia">gradient dążenia</span>.</li>
+    <li>Im bliżej czegoś przykrego, tym silniejsze unikanie. To <span class="pojecie" data-p="gradient-unikania">gradient unikania</span>.</li>
+    <li><strong>Unikanie rośnie szybciej niż dążenie</strong>, czyli jego gradient jest bardziej stromy.</li>
+    <li>Gdy popęd się nasila, cała linia przesuwa się w górę.</li>
+    <li>Gdy dwie reakcje rywalizują, wygrywa silniejsza.</li>
+  </ol>
+  <p>Gradient to po prostu informacja, jak szybko coś rośnie lub maleje wraz z odległością. Na wykresie to nachylenie linii. Przesuń suwaki i zobacz, gdzie osoba się zatrzyma.</p>
+  <div class="interakcja" id="i-gradienty">
+    <figure class="schemat" style="box-shadow:none;padding:0;margin:0 0 12px">
+      <svg viewBox="0 0 600 372" role="img" aria-label="Wykres. W poziomie odległość od celu, cel jest po lewej. Linia ciągła, dążenie, opada łagodnie. Linia przerywana, unikanie, opada stromo. W miejscu przecięcia zatrzymuje się osoba.">
+        <rect class="s-tlo" width="600" height="372"/>
+        <line class="s-linia" x1="60" y1="300" x2="584" y2="300"/><line class="s-linia" x1="60" y1="300" x2="60" y2="44"/>
+        <text class="s-tekst" x="60" y="30" font-size="18">siła tendencji</text>
+        <text class="s-tekst" x="60" y="330" font-size="18">cel</text><text class="s-tekst" x="584" y="330" font-size="18" text-anchor="end">daleko od celu</text>
+        <path class="s-linia ig-d" fill="none" d="M60 160 L580 208"/>
+        <path class="s-linia ig-u" fill="none" stroke-dasharray="11 8" d="M60 92 L431 300"/>
+        <line class="s-linia" x1="262" y1="24" x2="312" y2="24"/><text class="s-tekst" x="322" y="30" font-size="18">dążenie</text>
+        <line class="s-linia" stroke-dasharray="11 8" x1="430" y1="24" x2="482" y2="24"/><text class="s-tekst" x="492" y="30" font-size="18">unikanie</text>
+        <line class="s-linia-cienka ig-l" x1="222" y1="178" x2="222" y2="300"/>
+        <circle class="s-akcent ig-o" cx="222" cy="300" r="13"/>
+        <text class="s-tekst ig-to" x="222" y="356" font-size="18" text-anchor="middle">tu staje</text>
+      </svg>
+    </figure>
+    <label style="display:block;margin:.6em 0 0">Jak mocno pociąga cel<input class="ig-a" type="range" min="40" max="90" step="5" value="60"></label>
+    <label style="display:block;margin:.6em 0 0">Jak silny jest lęk przed celem<input class="ig-v" type="range" min="35" max="100" step="5" value="90"></label>
+    <p class="ig-opis" aria-live="polite" style="margin:1em 0 0">Osoba zatrzymuje się tam, gdzie linie się przecinają. Bliżej celu lęk jest silniejszy niż ochota.</p>
+  </div>
+  <p>Po prawej stronie przecięcia wygrywa dążenie, więc osoba idzie do celu. Po lewej wygrywa unikanie, więc się cofa. <strong>W punkcie przecięcia obie siły są równe i tam konflikt jest najsilniejszy.</strong></p>
+  <aside class="ramka" data-typ="pulapka">
+    <p><strong>Im bliżej celu ktoś się zatrzyma, tym silniejszy jest konflikt</strong>, bo obie tendencje są tam większe. Dlatego sama większa zachęta nie zawsze pomaga: osoba podejdzie bliżej, ale będzie jej trudniej. Przy silniejszym lęku zatrzyma się dalej, a konflikt będzie słabszy. Znika dopiero wtedy, gdy dążenie jest silniejsze od unikania aż do samego celu.</p>
+  </aside>
+  <table class="porownanie" data-tytul="Trzy rodzaje konfliktu">
+    <thead><tr><th></th><th>Na czym polega</th><th>Przykład</th><th>Co się dzieje</th></tr></thead>
+    <tbody>
+      <tr><th>Dążenie–dążenie</th><td class="ukryj">wybór między dwoma atrakcyjnymi celami</td><td class="ukryj">dwa ciekawe wyjazdy w tym samym terminie</td><td class="ukryj">krótkie wahanie, łatwy do rozwiązania</td></tr>
+      <tr><th>Unikanie–unikanie</th><td class="ukryj">wybór między dwiema przykrymi rzeczami</td><td class="ukryj">ból zęba albo wizyta u dentysty</td><td class="ukryj">krążenie między nimi, próby ucieczki</td></tr>
+      <tr><th>Dążenie–unikanie</th><td class="ukryj">jeden cel pociąga i odstrasza</td><td class="ukryj">wymarzona praca w obcym mieście</td><td class="ukryj">zbliżanie się i wycofywanie</td></tr>
+    </tbody>
+  </table>
+  <h3>Ćwiczenie: który to konflikt?</h3>
+  <div class="interakcja" id="i-konflikty">
+    <p class="km-licznik" aria-live="polite"></p>
+    <p class="km-zdanie" aria-live="polite"></p>
+    <div class="km-przyciski">
+      <button class="btn drugi" type="button" data-odp="dd">dążenie–dążenie</button>
+      <button class="btn drugi" type="button" data-odp="uu">unikanie–unikanie</button>
+      <button class="btn drugi" type="button" data-odp="du">dążenie–unikanie</button>
+    </div>
+    <p class="km-wynik" aria-live="polite"></p>
+    <button class="btn km-dalej" type="button" hidden>Dalej</button>
+  </div>
+  <div class="pytanie" id="q-typy-konfliktu" data-typ="porownaj">
+    <p>Wymień i opisz trzy rodzaje konfliktu w teorii Dollarda i Millera. Do każdego podaj przykład.</p>
+    <div class="odpowiedz">
+      <p>Dążenie–dążenie: dwa atrakcyjne cele, np. dwa filmy naraz. Łatwo go rozwiązać. Unikanie–unikanie: dwie przykre rzeczy, np. dentysta albo ból zęba. Osoba krąży między nimi lub próbuje uciec. Dążenie–unikanie: jeden cel jednocześnie pociąga i odstrasza, np. rozmowa z osobą, która się podoba. Osoba podchodzi i się wycofuje.</p>
+    </div>
+  </div>
+  <div class="pytanie" id="q-gradienty" data-typ="wyjasnij">
+    <p>Ktoś zapisał się na skok ze spadochronem i cieszył się na niego przez miesiąc, a przy samolocie zrezygnował. Wyjaśnij to za pomocą gradientów dążenia i unikania.</p>
+    <div class="odpowiedz">
+      <p>I dążenie, i unikanie rosną w miarę zbliżania się do celu, ale unikanie rośnie szybciej. Miesiąc wcześniej silniejsza była ochota. Tuż przed skokiem lęk ją przewyższył, a gdy rywalizują dwie reakcje, wygrywa silniejsza.</p>
+    </div>
+  </div>
+  <div class="pytanie" id="q-dazenie-dazenie" data-typ="wyjasnij">
+    <p>Dlaczego Dollard i Miller nie uważali konfliktu dążenie–dążenie za prawdziwy dylemat?</p>
+    <div class="odpowiedz">
+      <p>Bo rozwiązuje się sam. Wystarczy mały krok w stronę jednego celu, a tendencja do niego rośnie, a do drugiego maleje. Jeśli ktoś długo cierpi z powodu takiego wyboru, to według nich kryje się w nim jakieś unikanie.</p>
+    </div>
+  </div>
+</section>
+
+<section id="frustracja-agresja" data-tytul="Od frustracji do agresji">
+  <aside class="ramka" data-typ="przyklad">
+    <p>Automat połknął monety i nie wydał napoju. Ktoś uderza w niego pięścią. Uderzenie nic nie da, a jednak wiele osób zna ten odruch.</p>
+  </aside>
+  <p data-zrodlo="spoza"><span class="pojecie" data-p="frustracja">Frustracja</span> w tej teorii to nie nastrój. To <strong>sytuacja, w której coś przeszkadza w dojściu do celu</strong>. W 1939 roku Dollard, Miller i trzej inni badacze z Yale wydali książkę <em>Frustracja i agresja</em>. Próbowali w niej opisać za pomocą bodźców i reakcji, co dzieje się po frustracji.</p>
+  <p data-zrodlo="spoza">Pierwotna <span class="pojecie" data-p="hipoteza-frustracji-agresji">hipoteza frustracji-agresji</span> ma dwie części. Po pierwsze, <strong>agresja zawsze zakłada wcześniejszą frustrację</strong>. Po drugie, <strong>frustracja zawsze prowadzi do jakiejś formy agresji</strong>.</p>
+  <p data-zrodlo="spoza">Druga część była myląca, bo brzmiała tak, jakby frustracja prowadziła tylko do agresji. Już w 1941 roku Miller ją poprawił: frustracja wywołuje skłonność do <strong>różnych</strong> reakcji, a <strong>agresja jest tylko jedną z nich</strong>. Ktoś może też na przykład poszukać innej drogi albo zrezygnować.</p>
+  <figure class="schemat" data-zrodlo="spoza">
+    <svg viewBox="0 0 600 330" role="img" aria-label="Dwie wersje hipotezy. W 1939 roku od frustracji prowadzi jedna strzałka do agresji. W 1941 roku od frustracji prowadzą trzy strzałki: do agresji, do szukania innej drogi i do rezygnacji.">
+      <rect class="s-tlo" width="600" height="330"/>
+      <text class="s-tekst" x="10" y="68" font-size="20">1939</text>
+      <rect class="s-pole2" x="90" y="30" width="180" height="64" rx="14"/><text class="s-tekst" x="180" y="69" font-size="19" text-anchor="middle">frustracja</text>
+      <path class="s-linia s-strzalka" fill="none" d="M276 62 L348 62"/><text class="s-tekst" x="312" y="50" font-size="16" text-anchor="middle">zawsze</text>
+      <rect class="s-akcent" x="358" y="30" width="230" height="64" rx="14"/><text class="s-tekst-na-akcencie" x="473" y="69" font-size="19" text-anchor="middle">agresja</text>
+      <line class="s-linia-cienka" x1="10" y1="118" x2="590" y2="118"/>
+      <text class="s-tekst" x="10" y="232" font-size="20">1941</text>
+      <rect class="s-pole2" x="90" y="194" width="180" height="64" rx="14"/><text class="s-tekst" x="180" y="233" font-size="19" text-anchor="middle">frustracja</text>
+      <path class="s-linia s-strzalka" fill="none" d="M276 214 L348 172"/><path class="s-linia s-strzalka" fill="none" d="M276 226 L348 226"/><path class="s-linia s-strzalka" fill="none" d="M276 238 L348 282"/>
+      <rect class="s-akcent" x="358" y="136" width="230" height="54" rx="14"/><text class="s-tekst-na-akcencie" x="473" y="170" font-size="19" text-anchor="middle">agresja</text>
+      <rect class="s-pole" x="358" y="200" width="230" height="54" rx="14"/><text class="s-tekst" x="473" y="234" font-size="19" text-anchor="middle">szukanie innej drogi</text>
+      <rect class="s-pole" x="358" y="264" width="230" height="54" rx="14"/><text class="s-tekst" x="473" y="298" font-size="19" text-anchor="middle">rezygnacja</text>
+    </svg>
+    <figcaption>Dwie dolne reakcje to przykłady. Miller napisał tylko, że reakcji może być wiele, a agresja jest jedną z nich.</figcaption>
+  </figure>
+  <h3>Gdy nie można uderzyć w źródło</h3>
+  <p>Agresji często nie da się pokazać temu, kto ją wywołał, bo to niebezpieczne albo niemożliwe. Wtedy trafia w kogoś innego. To <span class="pojecie" data-p="przemieszczenie">przemieszczenie</span>, pojęcie znane z Freuda. Miller i Bugelski (1948) sprawdzili je w badaniu na chłopcach z obozu wakacyjnego:</p>
+  <ol>
+    <li>Chłopcy wypełnili kwestionariusz o tym, co sądzą o dwóch mniejszościach: Meksykanach i Japończykach.</li>
+    <li>Badacze zmusili ich do rezygnacji z imprezy, na której bardzo im zależało. To była frustracja.</li>
+    <li>Porównano ich postawy sprzed frustracji i po niej.</li>
+  </ol>
+  <p>Wynik: po frustracji <strong>postawy wobec obu mniejszości wyraźnie się pogorszyły</strong>, choć ani Meksykanie, ani Japończycy nie mieli z imprezą nic wspólnego. Wrogość wobec badaczy przeniosła się na kogoś innego.</p>
+  <p>Dollard i Miller tłumaczyli to generalizacją: reakcja na jeden obiekt przechodzi na inny, podobny. Lęk przy tym słabnie szybciej niż złość. Dlatego dziecko wobec groźnego ojca okaże raczej strach, a wobec podobnej do niego lalki raczej gniew.</p>
+  <div class="pytanie" id="q-frustracja-agresja" data-typ="wyjasnij">
+    <p>Na czym polega hipoteza frustracji-agresji i jak zmienił ją Miller w 1941 roku?</p>
+    <div class="odpowiedz">
+      <p>W wersji z 1939 roku: agresja zawsze zakłada wcześniejszą frustrację, a frustracja zawsze prowadzi do jakiejś formy agresji. Frustracja to przeszkoda w dojściu do celu. W 1941 roku Miller poprawił drugą część: frustracja wywołuje skłonność do różnych reakcji, a agresja jest jedną z nich.</p>
+    </div>
+  </div>
+  <div class="pytanie" id="q-miller-bugelski" data-typ="wyjasnij">
+    <p>Opisz badanie Millera i Bugelskiego (1948) z obozu wakacyjnego. Co pokazało?</p>
+    <div class="odpowiedz">
+      <p>Chłopcy wypełnili kwestionariusz o postawach wobec Meksykanów i Japończyków. Potem zmuszono ich do rezygnacji z ważnej dla nich imprezy. Po tej frustracji ich postawy wobec obu mniejszości były bardziej negatywne. To przykład przemieszczenia: wrogość wobec badaczy przeniosła się na kogoś, kto nie był winny.</p>
+    </div>
+  </div>
+</section>
+
+<section id="bezradnosc" data-tytul="Wyuczona bezradność">
+  <aside class="ramka" data-typ="przyklad">
+    <p>Ktoś w pierwszym semestrze uczył się do każdego kolokwium z matematyki i każde oblał. W drugim semestrze kolokwia są łatwiejsze, ale ta osoba już nie otwiera zeszytu. „I tak nie zdam”.</p>
+  </aside>
+  <p><span class="pojecie" data-p="wyuczona-bezradnosc">Wyuczona bezradność</span> to <strong>nabyte oczekiwanie, że własne zachowanie nie ma wpływu na to, co się dzieje</strong>. Pojawia się, gdy ktoś wiele razy doświadcza przykrych zdarzeń, na które nic nie może poradzić. Potem jest bierny także tam, gdzie mógłby coś zrobić.</p>
+  <aside class="ramka" data-typ="pulapka">
+    <p>Na liście zagadnień to hasło stoi przy Dollardzie i Millerze, ale <strong>jest to pojęcie Martina Seligmana</strong>. Podręcznik omawia je w tym samym rozdziale jako rozwinięcie teorii uczenia się. Na kolokwium podaj właściwe nazwisko.</p>
+    <p>Dollard i Miller też pisali o bezradności, lecz o innej: o bezradności małego dziecka, które po prostu jeszcze mało umie.</p>
+  </aside>
+  <h3>Eksperyment z psami (Overmier i Seligman, 1967)</h3>
+  <p>Użyto podobnej skrzynki z przegrodą co u szczurów. Po sygnale dźwiękowym pojawiał się wstrząs, a przeskoczenie przegrody go wyłączało. Psy różniły się tym, co przeżyły dzień wcześniej.</p>
+  <table class="porownanie" data-tytul="Co robiły psy w skrzynce">
+    <thead><tr><th></th><th>Dzień wcześniej</th><th>W skrzynce z przegrodą</th></tr></thead>
+    <tbody>
+      <tr><th>Psy bez wcześniejszych wstrząsów</th><td>nic</td><td class="ukryj">szybko uczą się przeskakiwać i unikać wstrząsu</td></tr>
+      <tr><th>Psy po wstrząsach, na które nie miały wpływu</th><td>były unieruchomione w hamaku, nie mogły uciec</td><td class="ukryj">większość kładzie się, skomli i nie próbuje uciekać, choć teraz jest to możliwe</td></tr>
+    </tbody>
+  </table>
+  <p>Bezradności uczy <strong>brak wpływu na przykre zdarzenia</strong>. Nie muszą one sprawiać bólu, co wykazano u ludzi. Studenci, którym najpierw dano zadania niemożliwe do rozwiązania, potem nie nauczyli się uciekać od przykrego hałasu, choć było to możliwe. Studenci, którzy dostali zadania możliwe do rozwiązania, nauczyli się tego szybko (Hiroto i Seligman, 1975).</p>
+  <h3>Trzy skutki</h3>
+  <ul>
+    <li><strong>Spadek motywacji:</strong> bierność i rezygnacja, brak prób zmiany sytuacji.</li>
+    <li><strong>Zaburzenie myślenia:</strong> trudność w zauważeniu, że teraz zachowanie już coś daje.</li>
+    <li><strong>Zaburzenia emocjonalne:</strong> silniejszy stres niż u tych, którzy mają choć trochę wpływu.</li>
+  </ul>
+  <p>Seligman zauważył, że to samo widać w <strong>depresji</strong>. Uznał wyuczoną bezradność za laboratoryjny model depresji.</p>
+  <div class="pytanie" id="q-bezradnosc" data-typ="definicja">
+    <p>Co to jest wyuczona bezradność i kto wprowadził to pojęcie? Jakie są jej skutki?</p>
+    <div class="odpowiedz">
+      <p>To nabyte oczekiwanie, że własne zachowanie nie wpływa na przykre zdarzenia. Pojęcie wprowadził Martin Seligman. Skutki są trzy: spadek motywacji (bierność), zaburzenie myślenia (trudność w zauważeniu, że zachowanie coś daje) i zaburzenia emocjonalne. Seligman łączył ją z depresją.</p>
+    </div>
+  </div>
+  <div class="pytanie" id="q-psy-hamak" data-typ="wyjasnij">
+    <p>W eksperymencie Overmiera i Seligmana część psów nie próbowała uciec od wstrząsu, choć mogła. Dlaczego?</p>
+    <div class="odpowiedz">
+      <p>Dzień wcześniej dostawały wstrząsy, których nie mogły ani uniknąć, ani przerwać. Nauczyły się, że ich zachowanie nic nie zmienia, i przeniosły to na nową sytuację. Psy bez takiego doświadczenia szybko uczyły się przeskakiwać przegrodę.</p>
+    </div>
+  </div>
+</section>
+
+<section id="metody" data-tytul="Jak się oduczyć">
+  <p>Jeśli problem został wyuczony, to można się go oduczyć. Dollard i Miller napisali to wprost:</p>
+  <blockquote><p>Jeżeli zachowanie nerwicowe jest wyuczone, to musi istnieć możliwość oduczenia się go zgodnie z pewną kombinacją tych samych zasad, które obowiązywały przy uczeniu się tego zachowania.</p><cite>Dollard i Miller, 1950, za: Hall i in., 2006</cite></blockquote>
+  <h3>Modyfikacja zachowania</h3>
+  <p><span class="pojecie" data-p="modyfikacja-zachowania">Modyfikacja zachowania</span> to <strong>zmienianie niepożądanych zachowań za pomocą zasad uczenia się</strong>. Trzeba ustalić, jaki nawyk sprawia kłopot, co go nagradza i czym go zastąpić. Najczęściej kojarzy się ją ze Skinnerem, ale ten sam pomysł jest u Dollarda i Millera: <strong>terapeuta jest nauczycielem, a pacjent uczniem</strong>.</p>
+  <p>Ich własna terapia była rozmową. Przebiegała tak:</p>
+  <ol>
+    <li>Pacjent mówi swobodnie także o tym, o czym boi się myśleć. Czuje przy tym lęk.</li>
+    <li>Terapeuta słucha spokojnie, nie krytykuje i nie karze.</li>
+    <li>Nic złego się nie dzieje, więc lęk <strong>wygasa</strong>, najpierw przy łatwiejszych tematach, potem przy trudniejszych.</li>
+    <li>Pacjent zaczyna rozumieć swój konflikt i uczy się nowych, lepszych nawyków. Nagradzają go ich dobre skutki.</li>
+  </ol>
+  <h3>Desensytyzacja</h3>
+  <aside class="ramka" data-typ="przyklad">
+    <p>Dziecko boi się królika. Dostaje coś pysznego, a klatka stoi daleko, w rogu pokoju. Następnego dnia trochę bliżej. Po jakimś czasie dziecko je przy króliku i już się nie boi.</p>
+  </aside>
+  <p>To <span class="pojecie" data-p="przeciwwarunkowanie">przeciwwarunkowanie</span>: straszny bodziec łączy się z reakcją, której <strong>nie da się pogodzić z lękiem</strong>. Tak pomagała dzieciom Mary Cover Jones już w 1924 roku. Dollard i Miller opisali tę zasadę, a psychiatra <strong>Joseph Wolpe</strong> zbudował na niej metodę dla dorosłych. To <span class="pojecie" data-p="desensytyzacja">desensytyzacja</span>, inaczej <strong>systematyczne odwrażliwianie</strong>. Zamiast jedzenia Wolpe użył głębokiego odprężenia mięśni.</p>
+  <figure class="schemat">
+    <svg viewBox="0 0 600 392" role="img" aria-label="Schody z pięcioma stopniami, od najmniejszego lęku na dole do największego na górze: 1 czytam temat referatu, 2 ćwiczę w domu, 3 mówię przed jedną osobą, 4 wchodzę do pełnej sali, 5 mówię przed całą grupą. Obok strzałka w górę z podpisem: na każdym stopniu odprężenie.">
+      <rect class="s-tlo" width="600" height="392"/>
+      <rect class="s-pole" x="8" y="316" width="330" height="58" rx="12"/><text class="s-tekst" x="26" y="352" font-size="18">1. czytam temat referatu</text>
+      <rect class="s-pole" x="70" y="246" width="330" height="58" rx="12"/><text class="s-tekst" x="88" y="282" font-size="18">2. ćwiczę w domu</text>
+      <rect class="s-pole2" x="132" y="176" width="330" height="58" rx="12"/><text class="s-tekst" x="150" y="212" font-size="18">3. mówię przed jedną osobą</text>
+      <rect class="s-pole2" x="194" y="106" width="330" height="58" rx="12"/><text class="s-tekst" x="212" y="142" font-size="18">4. wchodzę do pełnej sali</text>
+      <rect class="s-akcent" x="256" y="36" width="330" height="58" rx="12"/><text class="s-tekst-na-akcencie" x="274" y="72" font-size="18">5. mówię przed całą grupą</text>
+      <path class="s-linia s-strzalka" fill="none" d="M22 290 L164 58"/>
+      <text class="s-tekst" x="8" y="34" font-size="18">coraz silniejszy lęk</text>
+      <text class="s-tekst" x="592" y="334" font-size="18" text-anchor="end">na każdym stopniu</text><text class="s-tekst" x="592" y="360" font-size="18" text-anchor="end">pełne odprężenie</text>
+    </svg>
+    <figcaption>Przykładowa hierarchia lęku osoby, która boi się wystąpień. Każdy układa własną.</figcaption>
+  </figure>
+  <p>Przebieg desensytyzacji:</p>
+  <ol>
+    <li><strong>Nauka odprężenia.</strong> Pacjent ćwiczy rozluźnianie kolejnych grup mięśni.</li>
+    <li><strong>Hierarchia lęku.</strong> Razem z terapeutą układa listę sytuacji od najmniej do najbardziej strasznej.</li>
+    <li><strong>Wyobrażanie.</strong> Odprężony pacjent wyobraża sobie pierwszą sytuację. Gdy poczuje lęk, przerywa i próbuje jeszcze raz.</li>
+    <li><strong>Krok dalej.</strong> Gdy potrafi wyobrażać ją sobie spokojnie przez kilkanaście sekund, przechodzi do następnej.</li>
+  </ol>
+  <p>Wolpe tłumaczył to tak: <strong>odprężenie i lęk wykluczają się nawzajem</strong>, więc jedno tłumi drugie. Wygaszony słaby lęk ułatwia poradzenie sobie z następnym, trochę silniejszym.</p>
+  <aside class="ramka" data-typ="pulapka">
+    <p>Prowadząca wpisała desensytyzację przy Dollardzie i Millerze, ale <strong>jej autorem jest Wolpe</strong> (książka z 1958 roku). Wolpe odrzucał też psychoanalizę, z której Dollard i Miller chętnie korzystali.</p>
+  </aside>
+  <p data-zakres="podstawa">Swoją teorię Dollard i Miller sprawdzali głównie w <strong>eksperymentach na zwierzętach</strong>, przede wszystkim na szczurach. Potem badali, czy ta sama zasada dotyczy ludzi, jak w badaniu na obozie wakacyjnym.</p>
+  <div class="pytanie" id="q-desensytyzacja" data-typ="definicja">
+    <p>Co to jest desensytyzacja (systematyczne odwrażliwianie)? Podaj autora i kolejne etapy.</p>
+    <div class="odpowiedz">
+      <p>To metoda leczenia lęku opracowana przez Josepha Wolpego. Etapy: nauka głębokiego odprężenia mięśni, ułożenie hierarchii lęku od najsłabszego do najsilniejszego, wyobrażanie sobie kolejnych sytuacji w stanie odprężenia, przejście dalej dopiero wtedy, gdy poprzednia nie budzi lęku. Odprężenia nie da się pogodzić z lękiem, więc lęk słabnie.</p>
+    </div>
+  </div>
+  <div class="pytanie" id="q-terapia-dm" data-typ="wyjasnij">
+    <p>Dlaczego Dollard i Miller porównywali terapeutę do nauczyciela? Co w ich terapii sprawia, że lęk słabnie?</p>
+    <div class="odpowiedz">
+      <p>Bo nerwica jest według nich wyuczona, więc terapia polega na oduczaniu starych nawyków i uczeniu nowych. Pacjent mówi o tym, czego się boi, a terapeuta nie krytykuje i nie karze. Nic przykrego nie następuje, więc lęk stopniowo wygasa.</p>
+    </div>
+  </div>
+  <div class="pytanie" id="q-modyfikacja" data-typ="definicja">
+    <p>Na czym polega modyfikacja zachowania? Jakie założenie za nią stoi?</p>
+    <div class="odpowiedz">
+      <p>Na zmienianiu niepożądanych zachowań za pomocą zasad uczenia się, np. nagradzania, wygaszania i przeciwwarunkowania. Stoi za nią założenie, że zachowanie jest wyuczone, także to zaburzone, więc można się go oduczyć i zastąpić innym.</p>
+    </div>
+  </div>
+</section>
+
+<section id="sciaga" class="sciaga" data-tytul="Ściąga">
+  <ul>
+    <li><strong>Osobowość:</strong> system nawyków ukształtowany przez doświadczenia. Nawyk to wyuczony związek sygnału z reakcją (S–R).</li>
+    <li><strong>Popęd</strong> pobudza, ale nie wskazuje kierunku. <strong>Sygnał</strong> mówi, kiedy, gdzie i jak zareagować. <strong>Reakcja</strong> to zachowanie, myśl lub emocja. <strong>Nagroda</strong> utrwala.</li>
+    <li><strong>Popędy pierwotne:</strong> głód, pragnienie, ból, seks. <strong>Wtórne:</strong> lęk, wstyd, pragnienie akceptacji.</li>
+    <li><strong>Lęk:</strong> wyuczona reakcja (brzęczyk i prąd) i zarazem popęd. Nie wygasa, bo ucieczka przynosi ulgę.</li>
+    <li><strong>Nagroda</strong> to wszystko, co szybko zmniejsza popęd. <strong>Kara</strong> budzi lęk i uczy unikania.</li>
+    <li><strong>Rozwój:</strong> efekt uczenia się. Najważniejsze jest pierwsze sześć lat i cztery sytuacje: karmienie, trening czystości, trening seksualny, opanowanie gniewu.</li>
+    <li><strong>Konflikty:</strong> dążenie–dążenie (łatwy), unikanie–unikanie (wahanie i ucieczka), dążenie–unikanie (zbliżanie i wycofywanie). Unikanie rośnie szybciej niż dążenie.</li>
+    <li><strong>Frustracja-agresja:</strong> 1939, frustracja zawsze prowadzi do agresji. 1941, agresja to jedna z możliwych reakcji. Miller i Bugelski: przemieszczenie wrogości na mniejszości.</li>
+    <li><strong>Wyuczona bezradność:</strong> Seligman. Brak wpływu na przykre zdarzenia uczy bierności. Model depresji.</li>
+    <li><strong>Desensytyzacja:</strong> Wolpe. Odprężenie, hierarchia lęku, wyobrażanie krok po kroku.</li>
+    <li><strong>Modyfikacja zachowania:</strong> co wyuczone, tego można się oduczyć. Terapeuta jest nauczycielem.</li>
+  </ul>
+</section>
+
+<script>
+(() => {
+  const cwiczenia = {
+   "i-elementy": {
+    "przyciski": [
+     [
+      "p",
+      "popęd"
+     ],
+     [
+      "s",
+      "sygnał"
+     ],
+     [
+      "r",
+      "reakcja"
+     ],
+     [
+      "n",
+      "nagroda"
+     ]
+    ],
+    "zdania": [
+     {
+      "t": "Pies biega w kółko, bo od rana nic nie pił. Czym jest pragnienie?",
+      "o": "p",
+      "u": "Pragnienie pobudza do działania, ale samo nie wskazuje, gdzie jest miska."
+     },
+     {
+      "t": "Dziecko słyszy szczęk klucza w drzwiach i biegnie do przedpokoju. Czym jest szczęk klucza?",
+      "o": "s",
+      "u": "Mówi, kiedy i dokąd pobiec."
+     },
+     {
+      "t": "Dziecko słyszy szczęk klucza w drzwiach i biegnie do przedpokoju. Czym jest bieg?",
+      "o": "r",
+      "u": "To zachowanie wywołane przez sygnał."
+     },
+     {
+      "t": "Ktoś boi się rozmowy, odwołuje spotkanie i czuje ulgę. Czym jest ulga?",
+      "o": "n",
+      "u": "Lęk szybko słabnie, a to utrwala odwoływanie spotkań."
+     },
+     {
+      "t": "Ktoś boi się rozmowy, odwołuje spotkanie i czuje ulgę. Czym jest strach przed rozmową?",
+      "o": "p",
+      "u": "Strach pobudza do działania tak samo jak głód. To popęd, tyle że wyuczony."
+     },
+     {
+      "t": "Kierowca widzi czerwone światło i hamuje. Czym jest czerwone światło?",
+      "o": "s",
+      "u": "Wskazuje, co zrobić i kiedy."
+     }
+    ]
+   },
+   "i-konflikty": {
+    "przyciski": [
+     [
+      "dd",
+      "dążenie–dążenie"
+     ],
+     [
+      "uu",
+      "unikanie–unikanie"
+     ],
+     [
+      "du",
+      "dążenie–unikanie"
+     ]
+    ],
+    "zdania": [
+     {
+      "t": "Ola chce zjeść tort, ale boi się, że będzie ją bolał brzuch.",
+      "o": "du",
+      "u": "Jeden cel, czyli tort, pociąga i odstrasza."
+     },
+     {
+      "t": "Bartek może posprzątać piwnicę albo zapłacić karę. Nie ma ochoty na żadne z nich.",
+      "o": "uu",
+      "u": "Obie możliwości są przykre."
+     },
+     {
+      "t": "Ania dostała się na dwa wymarzone kierunki i musi wybrać jeden.",
+      "o": "dd",
+      "u": "Obie możliwości są atrakcyjne."
+     },
+     {
+      "t": "Tomek zgłasza się do konkursu, a dzień przed nim wycofuje zgłoszenie.",
+      "o": "du",
+      "u": "Z daleka wygrywała ochota, a tuż przed celem lęk."
+     },
+     {
+      "t": "Kasia boi się oddać słabą pracę, ale boi się też nie oddać jej wcale.",
+      "o": "uu",
+      "u": "Od jednej przykrej rzeczy ucieka się wprost do drugiej."
+     },
+     {
+      "t": "Piotr chce wyznać komuś uczucia. Kilka razy wybiera numer i odkłada telefon.",
+      "o": "du",
+      "u": "Ten sam cel przyciąga i budzi lęk."
+     }
+    ]
+   }
+  };
+  Object.entries(cwiczenia).forEach(([idc, dane]) => {
+    const el = document.getElementById(idc);
+    if (!el) return;
+    const zdania = dane.zdania, etyk = Object.fromEntries(dane.przyciski);
+    const licz = el.querySelector('.km-licznik'), zd = el.querySelector('.km-zdanie');
+    const wyn = el.querySelector('.km-wynik'), dalej = el.querySelector('.km-dalej');
+    const przyc = el.querySelectorAll('[data-odp]');
+    let i = 0, dobrze = 0;
+    function pokaz() {
+      if (i >= zdania.length) {
+        licz.textContent = '';
+        zd.textContent = 'Wynik: ' + dobrze + ' z ' + zdania.length + '.';
+        wyn.textContent = dobrze === zdania.length ? 'Wszystko trafione.' : 'Możesz zacząć od nowa i spróbować jeszcze raz.';
+        przyc.forEach(b => { b.hidden = true; });
+        dalej.textContent = 'Od nowa';
+        dalej.hidden = false;
+        return;
+      }
+      licz.textContent = 'Przykład ' + (i + 1) + ' z ' + zdania.length;
+      zd.textContent = zdania[i].t;
+      wyn.textContent = '';
+      przyc.forEach(b => { b.hidden = false; b.disabled = false; });
+      dalej.hidden = true;
+    }
+    przyc.forEach(b => b.addEventListener('click', () => {
+      const z = zdania[i], ok = b.dataset.odp === z.o;
+      if (ok) dobrze++;
+      wyn.textContent = (ok ? 'Tak. ' : 'Lepsza odpowiedź: ' + etyk[z.o] + '. ') + z.u;
+      przyc.forEach(x => { x.disabled = true; });
+      dalej.textContent = 'Dalej';
+      dalej.hidden = false;
+      dalej.focus();
+    }));
+    dalej.addEventListener('click', () => {
+      if (i >= zdania.length) { i = 0; dobrze = 0; } else { i++; }
+      pokaz();
+    });
+    pokaz();
+  });
+  const ig = document.getElementById('i-gradienty');
+  if (ig) {
+    const q = s => ig.querySelector(s), X = d => 60 + 5.2 * d, Y = s => 300 - 2.3 * s;
+    const sa = q('.ig-a'), sv = q('.ig-v'), nd = .2, nu = .7;
+    function licz() {
+      const a = +sa.value, v = +sv.value, p = (v - a) / (nu - nd);
+      const zero = Math.min(100, v / nu);
+      q('.ig-d').setAttribute('d', 'M60 ' + Y(a) + ' L580 ' + Y(a - nd * 100));
+      q('.ig-u').setAttribute('d', 'M60 ' + Y(v) + ' L' + X(zero) + ' ' + Y(v - nu * zero));
+      const dojdzie = p <= 0, stoi = p >= 100, d = Math.max(0, Math.min(100, p)), s = a - nd * d;
+      q('.ig-o').setAttribute('cx', X(d));
+      q('.ig-l').setAttribute('x1', X(d)); q('.ig-l').setAttribute('x2', X(d)); q('.ig-l').setAttribute('y1', Y(s));
+      const to = q('.ig-to');
+      to.setAttribute('x', dojdzie ? 48 : d > 92 ? 594 : X(d)); to.setAttribute('text-anchor', dojdzie ? 'start' : d > 92 ? 'end' : 'middle');
+      to.textContent = dojdzie ? 'dochodzi do celu' : stoi ? 'nie rusza' : 'tu staje';
+      let t;
+      if (dojdzie) t = 'Ochota jest silniejsza niż lęk aż do samego celu. Osoba dochodzi do niego i konflikt znika.';
+      else if (stoi) t = 'Lęk jest silniejszy niż ochota już na starcie. Osoba w ogóle nie rusza w stronę celu.';
+      else {
+        const gdzie = d < 30 ? 'blisko celu' : d < 65 ? 'w połowie drogi' : 'daleko od celu';
+        const sila = s >= 62 ? 'bardzo silny, bo obie tendencje są tu wysokie' : s >= 40 ? 'wyraźny' : 'słaby, bo obie tendencje są tu niskie';
+        t = 'Osoba zatrzymuje się ' + gdzie + '. Konflikt jest ' + sila + '.';
+      }
+      q('.ig-opis').textContent = t + ' Nachylenie linii jest umowne.';
+    }
+    [sa, sv].forEach(e => e.addEventListener('input', licz));
+    licz();
+  }
+})();
+</script>
