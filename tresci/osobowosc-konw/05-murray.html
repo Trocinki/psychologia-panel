@@ -1,0 +1,701 @@
+<script type="application/json" id="meta">
+{
+  "tytul": "Henry Murray: personologia i teoria potrzeb",
+  "krotki": "Murray",
+  "nadtytul": "Teorie struktur",
+  "opis": "Wymagania na kolokwium z Murraya: definicja i dynamika osobowości, id, ego, superego i ja idealne, potrzeby, presja i temat, fuzja potrzeb i potrzeba służebna, kompleksy niemowlęce, trzy ery rozwoju oraz trzy metody badawcze.",
+  "czas": 45,
+  "zaktualizowano": "2026-12-21",
+  "zmiany": [
+    {"data": "2026-12-21", "opis": "Pierwsza wersja lekcji, w zakresie z listy zagadnień na kolokwium."}
+  ],
+  "zrodla": [
+    {"typ": "zajecia", "opis": "Omówienie teorii struktur na zajęciach (19.11.2026) i lista zagadnień na kolokwium"},
+    {"typ": "zajecia", "opis": "Materiały z zajęć o teoriach struktur, 2026"},
+    {"typ": "podrecznik", "opis": "Hall, C. S., Lindzey, G., Campbell, J. B. (2006). Teorie osobowości. PWN, rozdz. 6"}
+  ],
+  "pojecia": {
+    "personologia": {"termin": "Personologia", "definicja": "Nazwa, którą Murray nadał całościowemu badaniu pojedynczego człowieka, z udziałem wielu dziedzin nauki."},
+    "ja-idealne-murray": {"termin": "Ja idealne (u Murraya)", "definicja": "Wyidealizowany obraz siebie: zbiór osobistych ambicji, do których człowiek dąży. Wywodzi się z superego, ale może się z nim nie zgadzać."},
+    "potrzeba-murray": {"termin": "Potrzeba (u Murraya)", "definicja": "Siła w mózgu, która kieruje spostrzeganiem, myśleniem i działaniem tak, żeby zmienić niezadowalającą sytuację."},
+    "potrzeby-pierwotne": {"termin": "Potrzeby pierwotne (wiscerogenne)", "definicja": "Potrzeby związane z procesami w organizmie, np. potrzeba powietrza, wody, pokarmu, unikania bólu."},
+    "potrzeby-wtorne": {"termin": "Potrzeby wtórne (psychogenne)", "definicja": "Potrzeby, które wywodzą się z pierwotnych, ale nie są związane z konkretnym procesem w organizmie, np. osiągnięć, dominacji, afiliacji, autonomii."},
+    "potrzeby-jawne": {"termin": "Potrzeby jawne", "definicja": "Potrzeby, które człowiek wyraża mniej więcej wprost, więc widać je w zachowaniu."},
+    "potrzeby-ukryte": {"termin": "Potrzeby ukryte (utajone)", "definicja": "Potrzeby hamowane lub wypierane, zwykle dlatego, że kłócą się z normami. Ujawniają się w snach i fantazji."},
+    "fuzja-potrzeb": {"termin": "Fuzja potrzeb", "definicja": "Kilka różnych potrzeb prowadzi do tego samego zachowania, więc jedno działanie zaspokaja je naraz."},
+    "potrzeba-sluzebna": {"termin": "Potrzeba służebna", "definicja": "Potrzeba, która działa tylko po to, żeby pomóc zaspokoić inną, ważniejszą potrzebę."},
+    "presja-murray": {"termin": "Presja", "definicja": "Właściwość osoby, rzeczy lub sytuacji z otoczenia, która ułatwia albo utrudnia człowiekowi osiągnięcie celu."},
+    "presja-alfa": {"termin": "Presja alfa", "definicja": "Otoczenie takie, jakie jest naprawdę, stwierdzone w obiektywnym badaniu."},
+    "presja-beta": {"termin": "Presja beta", "definicja": "Otoczenie takie, jakim spostrzega je i interpretuje dana osoba. To z nią najściślej wiąże się zachowanie."},
+    "temat-murray": {"termin": "Temat (u Murraya)", "definicja": "Połączenie potrzeby i presji, która ją wzbudza. Podstawowa jednostka opisu zachowania."},
+    "redukcja-napiecia": {"termin": "Redukcja napięcia", "definicja": "Zmniejszanie napięcia, które powstaje, gdy potrzeba zostaje wzbudzona. Według Murraya przyjemność daje samo zmniejszanie napięcia, a nie jego brak."},
+    "kompleks-niemowlecy": {"termin": "Kompleks niemowlęcy", "definicja": "Trwały ślad po przerwaniu jednego z pięciu przyjemnych stanów wczesnego dzieciństwa. Działa nieświadomie i wpływa na dalszy rozwój."},
+    "kompleks-ikara": {"termin": "Kompleks Ikara", "definicja": "Nazwa, którą Murray zaproponował dla kompleksu uretralnego: fascynacja ogniem, moczenie się w dzieciństwie, narcyzm i wielkie ambicje, które nie wytrzymują porażki."},
+    "anabolizm": {"termin": "Anabolizm (u Murraya)", "definicja": "Procesy budowania: powstają nowe struktury i funkcje. Przeważa w pierwszej erze życia."},
+    "katabolizm": {"termin": "Katabolizm (u Murraya)", "definicja": "Procesy rozpadu: istniejące struktury i funkcje zanikają. Przeważa w starości."},
+    "tat": {"termin": "TAT (Test Apercepcji Tematycznej)", "definicja": "Test projekcyjny Murraya i Morgan. Badana osoba opowiada historie do wieloznacznych obrazków, a jej potrzeby odczytuje się z tego, co przeżywa główna postać."},
+    "rada-diagnostyczna": {"termin": "Rada diagnostyczna", "definicja": "Zespół specjalistów, którzy osobno badają tę samą osobę, a potem na wspólnej konferencji uzgadniają jej opis."}
+  }
+}
+</script>
+
+<section id="start" data-tytul="Jedna uwaga, dwie reakcje">
+  <aside class="ramka" data-typ="przyklad">
+    <p>Dwie osoby słyszą na zajęciach to samo zdanie: „Ta praca jest słaba”. Pierwsza wraca do domu i pisze pracę od nowa. Druga przestaje przychodzić na zajęcia.</p>
+  </aside>
+  <p>Sytuacja była taka sama, więc sama sytuacja nie wyjaśnia zachowania. Nie wyjaśnia go też sama osobowość, bo bez tej uwagi nic by się nie wydarzyło. Henry Murray (1893–1988) uważał, że trzeba patrzeć na jedno i drugie naraz: na <strong>potrzebę</strong> człowieka i na <strong>presję</strong> otoczenia. Do tego przykładu wrócimy kilka razy.</p>
+  <p>Murray był najpierw lekarzem i biochemikiem. Psychologią zajął się pod wpływem książki Junga i rozmów z nim. Na zajęciach padło, że spośród autorów teorii struktur jest najbardziej psychoanalityczny.</p>
+  <aside class="ramka" data-typ="kolokwium">
+    <p>Lekcja obejmuje to, czego prowadząca wymaga na kolokwium z Murraya:</p>
+    <ul>
+      <li>personologia i definicja osobowości: <a href="#definicja">Osobowość: cała historia życia</a>;</li>
+      <li>struktura (id, ego, superego, ja idealne): <a href="#struktura">Struktura: cztery części</a>;</li>
+      <li>potrzeby jawne, ukryte, pierwotne i wtórne: <a href="#potrzeba">Potrzeba</a>;</li>
+      <li>fuzja potrzeb i potrzeba służebna: <a href="#relacje-potrzeb">Gdy potrzeb jest kilka</a>;</li>
+      <li>presja, temat i dynamika osobowości: <a href="#presja-i-temat">Presja i temat</a>;</li>
+      <li>kompleksy niemowlęce: <a href="#kompleksy">Pięć kompleksów niemowlęcych</a>;</li>
+      <li>stadia rozwoju i procesy metaboliczne: <a href="#ery">Trzy ery życia</a>;</li>
+      <li>metody badawcze: <a href="#tat">TAT</a>, <a href="#rada-diagnostyczna">rada diagnostyczna</a>, <a href="#badania-biograficzne">badania biograficzne</a>.</li>
+    </ul>
+    <p>Według zapowiedzi z zajęć <strong>nie trzeba</strong> znać całej listy potrzeb ani podziału na proaktywne, reaktywne i skoncentrowane. Schemat wektor-wartość też nie jest wymagany.</p>
+  </aside>
+</section>
+
+<section id="definicja" data-tytul="Osobowość: cała historia życia">
+  <p>Murray nazwał swoje podejście <span class="pojecie" data-p="personologia">personologią</span>. To <strong>całościowe badanie pojedynczego człowieka</strong>, w którym łączy się wiedzę z wielu dziedzin: biologii, medycyny, psychoanalizy, socjologii. Nazwa podkreśla, że w centrum jest pojedynczy człowiek w całej swojej złożoności. Każdy jest niepowtarzalny. Jednego zachowania nie da się zrozumieć w oderwaniu od reszty.</p>
+  <p>Murray podawał w różnych latach różne definicje osobowości. Powtarza się w nich pięć myśli:</p>
+  <ol>
+    <li>Osobowość jest <strong>abstrakcją</strong>, czyli pojęciem ułożonym przez badacza, a nie prostym opisem zachowania.</li>
+    <li>Obejmuje <strong>całe życie</strong>. Murray ujął to tak: „Historia osobowości jest osobowością”.</li>
+    <li>Ma elementy <strong>stałe i powtarzalne</strong>, ale też <strong>nowe i jedyne w swoim rodzaju</strong>.</li>
+    <li><strong>Organizuje i kieruje</strong>: rozwiązuje konflikty, zaspokaja potrzeby, planuje cele.</li>
+    <li>Mieści się <strong>w mózgu</strong>. „Nie ma mózgu, nie ma osobowości”.</li>
+  </ol>
+  <aside class="ramka" data-typ="kolokwium">
+    <p>Definicja w jednym zdaniu: <strong>osobowość to hipotetyczna struktura zlokalizowana w mózgu, która przez całe życie organizuje doświadczenia człowieka i kieruje jego zachowaniem.</strong> Zdanie jest ułożone na podstawie podręcznika i materiałów z zajęć. Na zajęciach szczególnie podkreślano punkt piąty.</p>
+  </aside>
+  <p>Samego słowa „struktura” Murray używał niechętnie, bo kojarzy się z czymś sztywnym. Widział osobowość raczej jako proces, który ciągle się zmienia.</p>
+  <div class="pytanie" id="q-definicja-murray" data-typ="definicja">
+    <p>Co to jest osobowość według Murraya? Podaj definicję i wyjaśnij, co znaczy zdanie „Nie ma mózgu, nie ma osobowości”.</p>
+    <div class="odpowiedz">
+      <p>To hipotetyczna struktura zlokalizowana w mózgu, która przez całe życie organizuje doświadczenia i kieruje zachowaniem. Zdanie o mózgu znaczy, że za każdym procesem psychicznym stoi proces fizjologiczny, więc osobowość ma podłoże biologiczne.</p>
+    </div>
+  </div>
+</section>
+
+<section id="struktura" data-tytul="Struktura: cztery części">
+  <p>Murray wziął z psychoanalizy id, ego i superego, ale każde z nich trochę zmienił. Dodał też osobno <strong>ja idealne</strong>.</p>
+  <figure class="schemat">
+    <svg viewBox="0 0 600 344" role="img" aria-label="Na dole id: zbiór impulsów, część do przyjęcia, część nie do przyjęcia. Strzałka prowadzi od id do ego w środku, a od ego do zachowania na górze. Z lewej na ego wpływa superego, czyli zasady, a z prawej ja idealne, czyli to, kim chcę być.">
+      <rect class="s-tlo" width="600" height="344"/>
+      <rect class="s-pole" x="216" y="10" width="168" height="44" rx="12"/><text class="s-tekst" x="300" y="39" font-size="19" text-anchor="middle">zachowanie</text>
+      <path class="s-linia s-strzalka" fill="none" stroke-width="2.5" d="M300 106 L300 60"/>
+      <rect class="s-akcent" x="196" y="108" width="208" height="78" rx="14"/><text class="s-tekst-na-akcencie" x="300" y="139" font-size="21" text-anchor="middle">ego</text><text class="s-tekst-na-akcencie" x="300" y="166" font-size="17" text-anchor="middle">planuje: kiedy, gdzie, jak</text>
+      <rect class="s-pole2" x="10" y="108" width="142" height="78" rx="14"/><text class="s-tekst" x="81" y="139" font-size="20" text-anchor="middle">superego</text><text class="s-tekst" x="81" y="166" font-size="17" text-anchor="middle">jakie są zasady</text>
+      <rect class="s-pole2" x="448" y="108" width="142" height="78" rx="14"/><text class="s-tekst" x="519" y="139" font-size="20" text-anchor="middle">ja idealne</text><text class="s-tekst" x="519" y="166" font-size="17" text-anchor="middle">kim chcę być</text>
+      <path class="s-linia s-strzalka" fill="none" stroke-width="2.5" d="M154 147 L190 147"/><path class="s-linia s-strzalka" fill="none" stroke-width="2.5" d="M446 147 L410 147"/>
+      <path class="s-linia s-strzalka" fill="none" stroke-width="2.5" d="M300 236 L300 192"/>
+      <rect class="s-pole" x="10" y="238" width="580" height="96" rx="14"/><text class="s-tekst" x="30" y="293" font-size="21">id</text>
+      <circle class="s-akcent" cx="104" cy="270" r="11"/><circle class="s-akcent" cx="138" cy="270" r="11"/><circle class="s-akcent" cx="172" cy="270" r="11"/><circle class="s-akcent" cx="206" cy="270" r="11"/>
+      <circle class="s-pole2" cx="404" cy="270" r="11"/><circle class="s-pole2" cx="438" cy="270" r="11"/><circle class="s-pole2" cx="472" cy="270" r="11"/>
+      <text class="s-tekst" x="156" y="314" font-size="17" text-anchor="middle">impulsy do przyjęcia</text><text class="s-tekst" x="438" y="314" font-size="17" text-anchor="middle">impulsy nie do przyjęcia</text>
+    </svg>
+    <figcaption>Ego zbiera impulsy z id, zasady z superego i ambicje z ja idealnego, a potem szuka sposobu, który da się pogodzić z otoczeniem.</figcaption>
+  </figure>
+  <h3>Id: nie tylko złe impulsy</h3>
+  <p>Id to źródło energii i wrodzonych motywów. U Murraya zawiera impulsy trudne do przyjęcia, ale <strong>także te dobre</strong>, które akceptuje i ego, i społeczeństwo, np. miłość i empatię. Ich siła jest różna u różnych ludzi. Murray porównał to do jazdy konnej: jedno ego siedzi na łagodnym kucu, inne na dzikim mustangu.</p>
+  <h3>Ego: organizator</h3>
+  <p>Skoro id zawiera też dobre impulsy, ego nie musi tylko hamować. Jego główne zadanie to <strong>organizować i planować</strong>: znaleźć taki sposób, czas i miejsce, żeby potrzebę dało się zaspokoić. Tylko część impulsów powstrzymuje.</p>
+  <h3>Superego: rozwija się dalej</h3>
+  <p>Superego to przejęte z zewnątrz normy. Kształtują je rodzice, ale też rówieśnicy, nauczyciele, osoby publiczne, a nawet postacie z książek. Rozwija się <strong>warstwami</strong>, od prostych zakazów małego dziecka po przemyślane zasady etyczne. Nie jest więc zamknięte w dzieciństwie.</p>
+  <h3>Ja idealne: osobiste ambicje</h3>
+  <p><span class="pojecie" data-p="ja-idealne-murray">Ja idealne</span> to <strong>wyidealizowany obraz siebie, czyli to, kim człowiek chce się stać</strong>. Wywodzi się z superego, ale nie musi się z nim zgadzać. Na zajęciach padł skrajny przykład: ktoś chce być „idealnym mordercą”. Superego będzie się temu sprzeciwiać. Zwykle jest łagodniej: ja idealne i normy społeczne mogą prowadzić w tę samą stronę, np. gdy ktoś chce zostać świetnym lekarzem.</p>
+  <p data-zakres="podstawa">Układ sił zmienia się z wiekiem. Najpierw rządzi id, potem rosnącą rolę ma superego, a na końcu ego. W najlepszym przypadku łagodne superego i silne ego razem pozwalają wyrażać impulsy tak, jak dopuszcza to kultura.</p>
+  <table class="porownanie" data-tytul="Struktura osobowości według Murraya">
+    <thead><tr><th></th><th>Czym jest</th><th>Co podkreśla Murray</th></tr></thead>
+    <tbody>
+      <tr><th>Id</th><td class="ukryj">źródło energii i wrodzonych motywów</td><td class="ukryj">zawiera też impulsy dobre</td></tr>
+      <tr><th>Ego</th><td class="ukryj">organizator zachowania</td><td class="ukryj">planuje i ułatwia, a nie tylko hamuje</td></tr>
+      <tr><th>Superego</th><td class="ukryj">przejęte normy kultury</td><td class="ukryj">rozwija się także po dzieciństwie</td></tr>
+      <tr><th>Ja idealne</th><td class="ukryj">obraz siebie, do którego się dąży</td><td class="ukryj">może się nie zgadzać z superego</td></tr>
+    </tbody>
+  </table>
+  <div class="pytanie" id="q-id-murray" data-typ="porownaj">
+    <p>Czym id u Murraya różni się od id u Freuda i jak zmienia to zadanie ego?</p>
+    <div class="odpowiedz">
+      <p>U Murraya id zawiera nie tylko impulsy prymitywne i trudne do przyjęcia, ale także dobre, akceptowane przez społeczeństwo. Dlatego ego nie musi głównie hamować. Organizuje i planuje, żeby impulsy można było wyrazić w odpowiednim miejscu, czasie i formie.</p>
+    </div>
+  </div>
+  <div class="pytanie" id="q-ja-idealne-superego" data-typ="porownaj">
+    <p>Czy u Murraya ja idealne i superego to to samo? Podaj przykład, w którym się kłócą.</p>
+    <div class="odpowiedz">
+      <p>Nie. Superego to normy przejęte od innych, a ja idealne to osobiste ambicje, czyli to, kim chce się być. Są ze sobą związane, ale mogą się rozchodzić. Przykład: ktoś marzy o mistrzostwie w oszukiwaniu, a superego mówi, że oszukiwać nie wolno.</p>
+    </div>
+  </div>
+</section>
+
+<section id="potrzeba" data-tytul="Potrzeba">
+  <aside class="ramka" data-typ="przyklad">
+    <p>Gdy dokucza Ci głód, na tej samej ulicy widzisz same piekarnie. Gdy szukasz mieszkania, zauważasz głównie ogłoszenia na płotach.</p>
+  </aside>
+  <p>Ulica się nie zmieniła. Zmieniło się to, czego Ci brakuje. Brak kieruje uwagą, myślami i krokami. Tę siłę Murray nazwał potrzebą.</p>
+  <p><span class="pojecie" data-p="potrzeba-murray">Potrzeba</span> to <strong>siła w mózgu, która organizuje spostrzeganie, myślenie i działanie tak, żeby zmienić niezadowalającą sytuację</strong>. Może ją wzbudzić coś wewnątrz organizmu albo bodziec z otoczenia. Może być słaba lub silna, chwilowa lub trwała. Murray uważał badanie motywacji za klucz do zrozumienia człowieka, więc potrzeba to najważniejsze pojęcie jego teorii.</p>
+  <h3>Podział pierwszy: skąd pochodzą</h3>
+  <table class="porownanie" data-tytul="Potrzeby pierwotne i wtórne">
+    <thead><tr><th></th><th>Pierwotne (wiscerogenne)</th><th>Wtórne (psychogenne)</th></tr></thead>
+    <tbody>
+      <tr><th>Z czym się wiążą</th><td class="ukryj">z procesami w organizmie</td><td class="ukryj">nie wiążą się z konkretnym procesem w ciele; wywodzą się z pierwotnych</td></tr>
+      <tr><th>Co daje zaspokojenie</th><td class="ukryj">zwykle zadowolenie fizyczne</td><td class="ukryj">zadowolenie, które nie jest fizyczne</td></tr>
+      <tr><th>Przykłady</th><td class="ukryj">powietrze, woda, pokarm, unikanie bólu</td><td class="ukryj">osiągnięcia, dominacja, autonomia, afiliacja</td></tr>
+    </tbody>
+  </table>
+  <p>Nazwa „wiscerogenne” pochodzi od łacińskiego <em>viscera</em>, czyli trzewia, narządy wewnętrzne. <span class="pojecie" data-p="potrzeby-pierwotne">Potrzeby pierwotne</span> wiążą się z ciałem, a <span class="pojecie" data-p="potrzeby-wtorne">wtórne</span> z psychiką.</p>
+  <p>Kilka potrzeb wtórnych warto rozumieć, bo pojawiają się w przykładach:</p>
+  <ul>
+    <li><strong>osiągnięć:</strong> zrobić coś trudnego i zrobić to dobrze;</li>
+    <li><strong>afiliacji:</strong> być blisko kogoś, lubić i być lubianym;</li>
+    <li><strong>dominacji:</strong> wpływać na innych i kierować nimi;</li>
+    <li><strong>autonomii:</strong> być niezależnym, nie podlegać przymusowi;</li>
+    <li><strong>agresji:</strong> pokonać opór siłą, odpłacić za krzywdę;</li>
+    <li><strong>oparcia:</strong> mieć kogoś, kto pomoże i się zaopiekuje.</li>
+  </ul>
+  <h3>Podział drugi: czy je widać</h3>
+  <table class="porownanie" data-tytul="Potrzeby jawne i ukryte">
+    <thead><tr><th></th><th>Jawne</th><th>Ukryte (utajone)</th></tr></thead>
+    <tbody>
+      <tr><th>Jak się wyrażają</th><td class="ukryj">w zachowaniu, mniej więcej wprost</td><td class="ukryj">w snach i fantazjach</td></tr>
+      <tr><th>Świadomość</th><td class="ukryj">można je zauważyć</td><td class="ukryj">zwykle nieświadome, hamowane lub wyparte</td></tr>
+      <tr><th>Skąd ta różnica</th><td class="ukryj">normy na nie pozwalają</td><td class="ukryj">superego uznaje je za niewłaściwe</td></tr>
+    </tbody>
+  </table>
+  <p><span class="pojecie" data-p="potrzeby-jawne">Jawna</span> potrzeba agresji to na przykład gra w rugby. Ta sama potrzeba może być <span class="pojecie" data-p="potrzeby-ukryte">ukryta</span>: ktoś bardzo uprzejmy śni, że wyrzuca szefa przez okno.</p>
+  <aside class="ramka" data-typ="pulapka">
+    <p>To <strong>dwa różne podziały</strong>, a nie jeden. Pierwszy mówi, skąd potrzeba się bierze, drugi, czy ją widać. Potrzeba osiągnięć jest wtórna i może być jawna albo ukryta.</p>
+  </aside>
+  <div class="pytanie" id="q-definicja-potrzeby" data-typ="definicja">
+    <p>Podaj definicję potrzeby według Murraya i jego dwa podziały potrzeb, z przykładami.</p>
+    <div class="odpowiedz">
+      <p>Potrzeba to siła w mózgu, która organizuje spostrzeganie, myślenie i działanie, żeby zmienić niezadowalającą sytuację. Podział pierwszy: pierwotne (biologiczne, np. pokarm, woda) i wtórne (psychogenne, np. osiągnięć, afiliacji). Podział drugi: jawne, które widać w zachowaniu, i ukryte, które ujawniają się w snach i fantazji.</p>
+    </div>
+  </div>
+</section>
+
+<section id="relacje-potrzeb" data-tytul="Gdy potrzeb jest kilka">
+  <p>Rzadko działa jedna potrzeba naraz. Murray opisał, jak mogą się ze sobą łączyć.</p>
+  <figure class="schemat">
+    <svg viewBox="0 0 600 292" role="img" aria-label="Po lewej fuzja: potrzeba oparcia i potrzeba ulegania prowadzą do jednego działania. Po prawej potrzeba służebna: potrzeba agresji służy potrzebie nabywania i dopiero ta druga jest celem.">
+      <rect class="s-tlo" width="600" height="292"/>
+      <text class="s-tekst" x="146" y="30" font-size="21" text-anchor="middle">fuzja</text>
+      <rect class="s-pole2" x="10" y="54" width="128" height="62" rx="31"/><text class="s-tekst" x="74" y="80" font-size="17" text-anchor="middle">potrzeba</text><text class="s-tekst" x="74" y="101" font-size="17" text-anchor="middle">oparcia</text>
+      <rect class="s-pole2" x="154" y="54" width="128" height="62" rx="31"/><text class="s-tekst" x="218" y="80" font-size="17" text-anchor="middle">potrzeba</text><text class="s-tekst" x="218" y="101" font-size="17" text-anchor="middle">ulegania</text>
+      <path class="s-linia s-strzalka" fill="none" stroke-width="2.5" d="M80 120 L122 196"/><path class="s-linia s-strzalka" fill="none" stroke-width="2.5" d="M212 120 L170 196"/>
+      <rect class="s-akcent" x="46" y="202" width="200" height="70" rx="12"/><text class="s-tekst-na-akcencie" x="146" y="231" font-size="17" text-anchor="middle">prosi o radę</text><text class="s-tekst-na-akcencie" x="146" y="254" font-size="17" text-anchor="middle">i się do niej stosuje</text>
+      <line class="s-linia-cienka" x1="300" y1="16" x2="300" y2="276"/>
+      <text class="s-tekst" x="454" y="30" font-size="21" text-anchor="middle">potrzeba służebna</text>
+      <rect class="s-pole2" x="318" y="54" width="118" height="62" rx="31"/><text class="s-tekst" x="377" y="80" font-size="17" text-anchor="middle">potrzeba</text><text class="s-tekst" x="377" y="101" font-size="17" text-anchor="middle">agresji</text>
+      <path class="s-linia s-strzalka" fill="none" stroke-width="2.5" d="M438 85 L466 85"/><text class="s-tekst" x="452" y="140" font-size="17" text-anchor="middle">pomaga zaspokoić</text>
+      <rect class="s-akcent" x="472" y="54" width="118" height="62" rx="31"/><text class="s-tekst-na-akcencie" x="531" y="80" font-size="17" text-anchor="middle">potrzebę</text><text class="s-tekst-na-akcencie" x="531" y="101" font-size="17" text-anchor="middle">nabywania</text>
+      <path class="s-linia s-strzalka" fill="none" stroke-width="2.5" d="M454 152 L454 196"/>
+      <rect class="s-pole" x="354" y="202" width="200" height="70" rx="12"/><text class="s-tekst" x="454" y="231" font-size="17" text-anchor="middle">popycha kolegę,</text><text class="s-tekst" x="454" y="254" font-size="17" text-anchor="middle">żeby zabrać klocki</text>
+    </svg>
+    <figcaption>W fuzji potrzeby są równorzędne. Przy potrzebie służebnej jedna jest tylko narzędziem drugiej.</figcaption>
+  </figure>
+  <p><span class="pojecie" data-p="fuzja-potrzeb">Fuzja potrzeb</span> zachodzi, gdy <strong>różne potrzeby prowadzą do tego samego zachowania i jedno działanie zaspokaja je naraz</strong>.</p>
+  <p><span class="pojecie" data-p="potrzeba-sluzebna">Potrzeba służebna</span> to <strong>potrzeba, która służy zaspokojeniu innej</strong>. Dziecko z rysunku nie popycha kolegi dla samego popychania. Chce klocków. Śledząc, co czemu służy, można dojść do tego, na czym człowiekowi naprawdę zależy.</p>
+  <p data-zakres="podstawa">Potrzeby mogą też być w <strong>konflikcie</strong>, na przykład dominacja i afiliacja: trudno narzucać innym swoje zdanie i jednocześnie być przez wszystkich lubianym. Zwykle wygrywa silniejsza. Pierwszeństwo mają potrzeby, których nie da się odłożyć, takie jak głód czy unikanie bólu.</p>
+  <h3>Ćwiczenie: co się tu dzieje?</h3>
+  <div class="interakcja" id="i-relacje-potrzeb">
+    <p class="km-licznik" aria-live="polite"></p>
+    <p class="km-zdanie" aria-live="polite"></p>
+    <div class="km-przyciski">
+      <button class="btn drugi" type="button" data-odp="f">fuzja</button>
+      <button class="btn drugi" type="button" data-odp="s">potrzeba służebna</button>
+      <button class="btn drugi" type="button" data-odp="k">konflikt</button>
+    </div>
+    <p class="km-wynik" aria-live="polite"></p>
+    <button class="btn km-dalej" type="button" hidden>Dalej</button>
+  </div>
+  <div class="pytanie" id="q-fuzja-sluzebna" data-typ="porownaj">
+    <p>Czym u Murraya różni się fuzja potrzeb od potrzeby służebnej? Podaj po jednym przykładzie.</p>
+    <div class="odpowiedz">
+      <p>W fuzji kilka potrzeb zaspokaja się jednym działaniem i żadna nie jest podporządkowana innej, np. występ na scenie zaspokaja potrzebę pokazania się i zabawy. Potrzeba służebna jest tylko środkiem do zaspokojenia innej, np. agresja pomaga zdobyć jakąś rzecz.</p>
+    </div>
+  </div>
+</section>
+
+<section id="presja-i-temat" data-tytul="Presja i temat">
+  <p>Potrzeba opisuje człowieka. Do pełnego obrazu brakuje jeszcze otoczenia. <span class="pojecie" data-p="presja-murray">Presja</span> to <strong>właściwość osoby, rzeczy lub sytuacji, która ułatwia albo utrudnia człowiekowi osiągnięcie celu</strong>. Mówi, co otoczenie może zrobić dla nas albo przeciwko nam.</p>
+  <aside class="ramka" data-typ="pulapka">
+    <p>Na co dzień „presja” brzmi źle. U Murraya presją może być też coś dobrego, np. wsparcie przyjaciela albo pochwała.</p>
+  </aside>
+  <h3>Presja alfa i beta</h3>
+  <p>Wróćmy do uwagi z początku lekcji. Padło jedno zdanie, a każda z dwóch osób usłyszała coś innego.</p>
+  <ul>
+    <li><span class="pojecie" data-p="presja-alfa">Presja alfa</span> jest <strong>obiektywna</strong>: to, co rzeczywiście się dzieje. Tu: ktoś powiedział „Ta praca jest słaba”.</li>
+    <li><span class="pojecie" data-p="presja-beta">Presja beta</span> jest <strong>subiektywna</strong>: to, jak dana osoba spostrzega i rozumie sytuację. Tu: „Tym razem nie wyszło” albo „Nie chcą mnie tutaj”.</li>
+  </ul>
+  <p><strong>Zachowanie wiąże się przede wszystkim z presją beta.</strong> Reagujemy na to, co naszym zdaniem się dzieje. Jeśli beta mocno odbiega od alfa, warto to zauważyć, bo ktoś reaguje wtedy na coś, czego nie ma.</p>
+  <h3>Temat</h3>
+  <p><span class="pojecie" data-p="temat-murray">Temat</span> to <strong>potrzeba razem z presją, która ją wzbudza</strong>. Dopiero ta para wyjaśnia zachowanie, dlatego temat jest u Murraya podstawową jednostką opisu.</p>
+  <figure class="schemat">
+    <svg viewBox="0 0 600 316" role="img" aria-label="Presja alfa: uwaga, praca jest słaba. Od niej dwie drogi. Pierwsza: presja beta, nie udało się, wzbudza potrzebę osiągnięć i osoba pisze pracę od nowa. Druga: presja beta, nie chcą mnie, wzbudza potrzebę odrzucania i osoba przestaje przychodzić. Presja beta i potrzeba razem tworzą temat.">
+      <rect class="s-tlo" width="600" height="316"/>
+      <text class="s-tekst" x="66" y="24" font-size="17" text-anchor="middle">presja alfa</text><text class="s-tekst" x="232" y="24" font-size="17" text-anchor="middle">presja beta</text><text class="s-tekst" x="378" y="24" font-size="17" text-anchor="middle">potrzeba</text><text class="s-tekst" x="534" y="24" font-size="17" text-anchor="middle">zachowanie</text>
+      <rect class="s-pole" x="6" y="124" width="120" height="82" rx="12"/><text class="s-tekst" x="66" y="150" font-size="17" text-anchor="middle">„Ta praca</text><text class="s-tekst" x="66" y="172" font-size="17" text-anchor="middle">jest</text><text class="s-tekst" x="66" y="194" font-size="17" text-anchor="middle">słaba”</text>
+      <path class="s-linia s-strzalka" fill="none" stroke-width="2.5" d="M128 142 L160 106"/><path class="s-linia s-strzalka" fill="none" stroke-width="2.5" d="M128 188 L160 224"/>
+      <rect class="s-przerywana" fill="none" x="154" y="40" width="298" height="112" rx="14"/><rect class="s-przerywana" fill="none" x="154" y="178" width="298" height="112" rx="14"/>
+      <text class="s-tekst" x="303" y="143" font-size="17" text-anchor="middle">temat pierwszej osoby</text><text class="s-tekst" x="303" y="281" font-size="17" text-anchor="middle">temat drugiej osoby</text>
+      <rect class="s-pole2" x="166" y="50" width="132" height="70" rx="12"/><text class="s-tekst" x="232" y="80" font-size="17" text-anchor="middle">„Tym razem</text><text class="s-tekst" x="232" y="102" font-size="17" text-anchor="middle">nie wyszło”</text>
+      <rect class="s-akcent" x="318" y="50" width="122" height="70" rx="12"/><text class="s-tekst-na-akcencie" x="379" y="80" font-size="17" text-anchor="middle">potrzeba</text><text class="s-tekst-na-akcencie" x="379" y="102" font-size="17" text-anchor="middle">osiągnięć</text>
+      <rect class="s-pole2" x="166" y="188" width="132" height="70" rx="12"/><text class="s-tekst" x="232" y="218" font-size="17" text-anchor="middle">„Nie chcą</text><text class="s-tekst" x="232" y="240" font-size="17" text-anchor="middle">mnie tutaj”</text>
+      <rect class="s-akcent" x="318" y="188" width="122" height="70" rx="12"/><text class="s-tekst-na-akcencie" x="379" y="218" font-size="17" text-anchor="middle">potrzeba</text><text class="s-tekst-na-akcencie" x="379" y="240" font-size="17" text-anchor="middle">odrzucania</text>
+      <path class="s-linia s-strzalka" fill="none" stroke-width="2.5" d="M442 85 L474 85"/><path class="s-linia s-strzalka" fill="none" stroke-width="2.5" d="M442 223 L474 223"/>
+      <rect class="s-pole" x="480" y="50" width="112" height="70" rx="12"/><text class="s-tekst" x="536" y="80" font-size="17" text-anchor="middle">pisze</text><text class="s-tekst" x="536" y="102" font-size="17" text-anchor="middle">od nowa</text>
+      <rect class="s-pole" x="480" y="188" width="112" height="70" rx="12"/><text class="s-tekst" x="536" y="218" font-size="17" text-anchor="middle">przestaje</text><text class="s-tekst" x="536" y="240" font-size="17" text-anchor="middle">przychodzić</text>
+    </svg>
+    <figcaption>To samo zdarzenie, dwa różne tematy. Potrzeba odrzucania to u Murraya dążenie, by odsunąć się od kogoś albo potraktować go obojętnie.</figcaption>
+  </figure>
+  <p>Temat może opisywać jedno zdarzenie, ale może też <strong>powtarzać się przez całe życie</strong>. Jeśli ktoś po każdej porażce próbuje jeszcze raz, to już jego charakterystyczny wzorzec. Na zajęciach padło, że takie tematy mogą mieć źródło w dzieciństwie.</p>
+  <h3>Dynamika: redukcja napięcia</h3>
+  <p>Co to wszystko napędza? Wzbudzona potrzeba wywołuje <strong>napięcie</strong>, a zaspokojenie potrzeby je zmniejsza. To <span class="pojecie" data-p="redukcja-napiecia">redukcja napięcia</span>. Człowiek uczy się zwracać uwagę na to i robić to, co wcześniej pomagało.</p>
+  <p>Murray dodał ważną rzecz: <strong>przyjemność daje samo zmniejszanie napięcia, a nie jego brak</strong>. Dlatego ludzie czasem celowo zwiększają napięcie, żeby potem bardziej cieszyć się ulgą. Tak działa odkładanie najlepszego kawałka ciasta na koniec albo oglądanie thrillera.</p>
+  <h3>Ćwiczenie: co to za pojęcie?</h3>
+  <div class="interakcja" id="i-pojecia-murray">
+    <p class="km-licznik" aria-live="polite"></p>
+    <p class="km-zdanie" aria-live="polite"></p>
+    <div class="km-przyciski">
+      <button class="btn drugi" type="button" data-odp="p">potrzeba</button>
+      <button class="btn drugi" type="button" data-odp="a">presja alfa</button>
+      <button class="btn drugi" type="button" data-odp="b">presja beta</button>
+      <button class="btn drugi" type="button" data-odp="t">temat</button>
+    </div>
+    <p class="km-wynik" aria-live="polite"></p>
+    <button class="btn km-dalej" type="button" hidden>Dalej</button>
+  </div>
+  <div class="pytanie" id="q-alfa-beta" data-typ="zastosuj">
+    <p>Pies sąsiadów jest łagodny, ale ktoś się go boi i przechodzi na drugą stronę ulicy. Co tu jest presją alfa, a co presją beta według Murraya? Która wyjaśnia zachowanie?</p>
+    <div class="odpowiedz">
+      <p>Presja alfa: pies jest łagodny, czyli stan obiektywny. Presja beta: „ten pies jest groźny”, czyli to, jak widzi go ta osoba. Zachowanie wyjaśnia presja beta, bo ludzie reagują na swoją interpretację.</p>
+    </div>
+  </div>
+  <div class="pytanie" id="q-dynamika-murray" data-typ="wyjasnij">
+    <p>Opisz dynamikę osobowości według Murraya. Użyj słów: potrzeba, presja, temat, napięcie.</p>
+    <div class="odpowiedz">
+      <p>Presja, czyli coś z otoczenia, wzbudza potrzebę. Potrzeba i presja razem tworzą temat, który wyjaśnia zachowanie. Wzbudzona potrzeba wywołuje napięcie, a jej zaspokojenie je zmniejsza. Przyjemność daje samo zmniejszanie napięcia, a nie jego brak.</p>
+    </div>
+  </div>
+</section>
+
+<section id="kompleksy" data-tytul="Pięć kompleksów niemowlęcych">
+  <p>Wczesne dzieciństwo jest według Murraya pełne przyjemnych stanów, które ktoś lub coś w końcu przerywa. Niemowlę ssie spokojnie pierś, a pewnego dnia zostaje od niej odstawione. Po takim przerwaniu może zostać ślad.</p>
+  <p><span class="pojecie" data-p="kompleks-niemowlecy">Kompleks niemowlęcy</span> to <strong>trwały ślad po jednym z pięciu takich doświadczeń, który nieświadomie wpływa na dalszy rozwój</strong>. Zdarzeń sprzed nauki mowy nie można sobie przypomnieć, a mimo to mogą być bardzo ważne.</p>
+  <aside class="ramka" data-typ="pulapka">
+    <p>Kompleks u Murraya <strong>nie oznacza choroby</strong>. Kompleksy w różnym nasileniu ma każdy. Nienormalne są tylko skrajne przypadki.</p>
+  </aside>
+  <p>Kliknij kompleks, żeby zobaczyć, jak wygląda w dorosłości.</p>
+  <div class="eksplorator">
+    <figure class="schemat">
+      <svg viewBox="0 0 600 440" role="img" aria-label="Pięć kompleksów i to, co przerwało przyjemny stan. Klaustralny: narodziny. Oralny: odstawienie od piersi. Analny: trening czystości. Uretralny: trening czystości. Kastracyjny: groźba kary.">
+        <rect class="s-tlo" width="600" height="440"/>
+        <text class="s-tekst-mute" x="20" y="30" font-size="21">kompleks</text><text class="s-tekst-mute" x="580" y="30" font-size="21" text-anchor="end">co przerwało przyjemność</text>
+        <g data-pokaz="kl"><rect class="s-pole" x="6" y="46" width="588" height="70" rx="12"/><text class="s-tekst" x="26" y="89" font-size="25">klaustralny</text><text class="s-tekst" x="574" y="89" font-size="22" text-anchor="end">narodziny</text></g>
+        <g data-pokaz="or"><rect class="s-pole" x="6" y="124" width="588" height="70" rx="12"/><text class="s-tekst" x="26" y="167" font-size="25">oralny</text><text class="s-tekst" x="574" y="167" font-size="22" text-anchor="end">odstawienie od piersi</text></g>
+        <g data-pokaz="an"><rect class="s-pole" x="6" y="202" width="588" height="70" rx="12"/><text class="s-tekst" x="26" y="245" font-size="25">analny</text><text class="s-tekst" x="574" y="245" font-size="22" text-anchor="end">trening czystości</text></g>
+        <g data-pokaz="ur"><rect class="s-pole" x="6" y="280" width="588" height="70" rx="12"/><text class="s-tekst" x="26" y="323" font-size="25">uretralny</text><text class="s-tekst" x="574" y="323" font-size="22" text-anchor="end">trening czystości</text></g>
+        <g data-pokaz="ka"><rect class="s-pole" x="6" y="358" width="588" height="70" rx="12"/><text class="s-tekst" x="26" y="401" font-size="25">kastracyjny</text><text class="s-tekst" x="574" y="401" font-size="22" text-anchor="end">groźba kary</text></g>
+      </svg>
+      <figcaption>Kolejność odpowiada kolejności doświadczeń, od życia przed urodzeniem.</figcaption>
+    </figure>
+    <div class="eksp-info" data-klucz="start"><p>Każdy kompleks ma źródło w innym przyjemnym stanie. Zacznij od najwcześniejszego.</p></div>
+    <div class="eksp-info" data-klucz="kl" data-etykieta="klaustralny"><h3>Klaustralny: życie w łonie matki</h3><p>Przyjemny stan: bezpieczeństwo i zależność przed urodzeniem. Trzy odmiany:</p><ul><li><strong>prosty:</strong> tęsknota za tamtym stanem. Lubi miejsca zamknięte, opiekę i przeszłość, unika zmian, jest bierny;</li><li><strong>strachu przed brakiem oparcia:</strong> lęk przed otwartą przestrzenią, upadkiem, utonięciem, pożarem;</li><li><strong>wyjścia:</strong> odwrotność prostego. Lęk przed zamknięciem i uduszeniem (klaustrofobia), potrzeba przestrzeni, podróży i niezależności.</li></ul></div>
+    <div class="eksp-info" data-klucz="or" data-etykieta="oralny"><h3>Oralny: karmienie</h3><p>Przyjemny stan: ssanie w ramionach matki. Trzy odmiany:</p><ul><li><strong>zabiegania o pomoc:</strong> bierność, zależność, łatwowierność. Kompulsywne jedzenie, picie, palenie, obgryzanie paznokci;</li><li><strong>agresji:</strong> gryzienie, zgryźliwość, upodobanie do twardego jedzenia, niechęć do autorytetów;</li><li><strong>odrzucania:</strong> wypluwanie, wstręt do niektórych potraw, lęk przed zakażeniem przez usta, potrzeba niezależności.</li></ul></div>
+    <div class="eksp-info" data-klucz="an" data-etykieta="analny"><h3>Analny: wypróżnianie</h3><p>Przyjemny stan: swobodna defekacja. Dwie odmiany:</p><ul><li><strong>odrzucania:</strong> bałaganienie, brudzenie, niszczenie;</li><li><strong>zatrzymywania:</strong> porządek, czystość, oszczędność i upór, skłonność do perfekcjonizmu.</li></ul></div>
+    <div class="eksp-info" data-klucz="ur" data-etykieta="uretralny"><h3>Uretralny (cewkowy): oddawanie moczu</h3><p>Murray zaproponował nazwę <span class="pojecie" data-p="kompleks-ikara">kompleks Ikara</span>. W micie Ikar wzleciał za blisko słońca, wosk w skrzydłach się stopił i Ikar runął do morza.</p><p>W dorosłości: fascynacja ogniem, silny narcyzm i wielkie ambicje, które rozpadają się przy porażce. W dzieciństwie często moczenie nocne.</p></div>
+    <div class="eksp-info" data-klucz="ka" data-etykieta="kastracyjny"><h3>Kastracyjny: dotykanie narządów płciowych</h3><p>Lęk, że penis mógłby zostać odcięty. Zwykle wynika z fantazji związanych z dziecięcą masturbacją i groźbą kary.</p><p>Murray rozumiał go <strong>dosłownie i wąsko</strong>. Nie zgadzał się, że to źródło wszystkich nerwicowych lęków.</p></div>
+  </div>
+  <table class="porownanie" data-tytul="Pięć kompleksów">
+    <thead><tr><th>Kompleks</th><th>Z czym związany</th><th>Skojarzenie z dorosłości</th></tr></thead>
+    <tbody>
+      <tr><th>klaustralny</th><td class="ukryj">życie płodowe</td><td class="ukryj">zamknięte, przytulne miejsca albo przeciwnie: klaustrofobia i podróże</td></tr>
+      <tr><th>oralny</th><td class="ukryj">karmienie, usta</td><td class="ukryj">zależność, zgryźliwość albo wstręt</td></tr>
+      <tr><th>analny</th><td class="ukryj">wypróżnianie</td><td class="ukryj">bałagan albo przesadny porządek</td></tr>
+      <tr><th>uretralny</th><td class="ukryj">oddawanie moczu</td><td class="ukryj">Ikar: ogień, ambicja, narcyzm</td></tr>
+      <tr><th>kastracyjny</th><td class="ukryj">narządy płciowe, masturbacja</td><td class="ukryj">lęk przed kastracją</td></tr>
+    </tbody>
+  </table>
+  <aside class="ramka" data-typ="kolokwium">
+    <p>Na zajęciach padło, że kompleksy <strong>trzeba znać</strong> i wiedzieć, z czym każdy jest związany. Podkreślono też różnicę: u Freuda jest tylko kompleks analny, a Murray wydzielił z niego osobny uretralny.</p>
+  </aside>
+  <h3>Ćwiczenie: który to kompleks?</h3>
+  <p>Opisy są celowo przerysowane.</p>
+  <div class="interakcja" id="i-kompleksy">
+    <p class="km-licznik" aria-live="polite"></p>
+    <p class="km-zdanie" aria-live="polite"></p>
+    <div class="km-przyciski">
+      <button class="btn drugi" type="button" data-odp="kl">klaustralny</button>
+      <button class="btn drugi" type="button" data-odp="or">oralny</button>
+      <button class="btn drugi" type="button" data-odp="an">analny</button>
+      <button class="btn drugi" type="button" data-odp="ur">uretralny</button>
+      <button class="btn drugi" type="button" data-odp="ka">kastracyjny</button>
+    </div>
+    <p class="km-wynik" aria-live="polite"></p>
+    <button class="btn km-dalej" type="button" hidden>Dalej</button>
+  </div>
+  <div class="pytanie" id="q-wymien-kompleksy" data-typ="definicja">
+    <p>Wymień pięć kompleksów niemowlęcych według Murraya i przy każdym napisz, z czym jest związany.</p>
+    <div class="odpowiedz">
+      <p>Klaustralny (życie w łonie matki), oralny (karmienie), analny (wypróżnianie i trening czystości), uretralny, czyli kompleks Ikara (oddawanie moczu), kastracyjny (lęk przed utratą narządów płciowych, związany z masturbacją).</p>
+    </div>
+  </div>
+</section>
+
+<section id="ery" data-tytul="Trzy ery życia">
+  <p>Kompleksy dotyczą początku życia. Murray opisał też rozwój jako całość i podzielił go na trzy <strong>ery</strong>. Ich kolejność programują geny i dojrzewanie. Porównał je do <strong>przemiany materii</strong>, bo w organizmie też jednocześnie coś się buduje i coś rozpada.</p>
+  <figure class="schemat">
+    <svg viewBox="0 0 600 334" role="img" aria-label="Trzy ery. Era pierwsza, dzieciństwo do młodej dorosłości: słupek anabolizmu wyższy od katabolizmu. Era druga, wiek średni: słupki równe. Era trzecia, starość: katabolizm wyższy.">
+      <rect class="s-tlo" width="600" height="334"/>
+      <text class="s-tekst" x="104" y="28" font-size="20" text-anchor="middle">era 1</text><text class="s-tekst" x="300" y="28" font-size="20" text-anchor="middle">era 2</text><text class="s-tekst" x="496" y="28" font-size="20" text-anchor="middle">era 3</text>
+      <rect class="s-akcent" x="46" y="50" width="54" height="160" rx="6"/><rect class="s-pole2" x="108" y="144" width="54" height="66" rx="6"/>
+      <rect class="s-akcent" x="242" y="98" width="54" height="112" rx="6"/><rect class="s-pole2" x="304" y="98" width="54" height="112" rx="6"/>
+      <rect class="s-akcent" x="438" y="144" width="54" height="66" rx="6"/><rect class="s-pole2" x="500" y="50" width="54" height="160" rx="6"/>
+      <line class="s-linia" x1="20" y1="211" x2="580" y2="211"/>
+      <text class="s-tekst" x="104" y="238" font-size="17" text-anchor="middle">dzieciństwo, dorastanie,</text><text class="s-tekst" x="104" y="260" font-size="17" text-anchor="middle">młoda dorosłość</text>
+      <text class="s-tekst" x="300" y="238" font-size="17" text-anchor="middle">wiek średni</text><text class="s-tekst" x="496" y="238" font-size="17" text-anchor="middle">starość</text>
+      <rect class="s-akcent" x="86" y="294" width="20" height="20" rx="4"/><text class="s-tekst" x="114" y="310" font-size="18">anabolizm: budowanie</text>
+      <rect class="s-pole2" x="340" y="294" width="20" height="20" rx="4"/><text class="s-tekst" x="368" y="310" font-size="18">katabolizm: rozpad</text>
+    </svg>
+    <figcaption>Wysokość słupków jest poglądowa. Liczy się to, który proces przeważa.</figcaption>
+  </figure>
+  <table class="porownanie" data-tytul="Ery i procesy metaboliczne">
+    <thead><tr><th>Era</th><th>Co przeważa</th><th>Co się dzieje</th></tr></thead>
+    <tbody>
+      <tr><th>1. dzieciństwo, dorastanie, młoda dorosłość</th><td class="ukryj">anabolizm</td><td class="ukryj">powstają nowe struktury, umiejętności i doświadczenia</td></tr>
+      <tr><th>2. wiek średni</th><td class="ukryj">równowaga</td><td class="ukryj">człowiek na nowo układa to, co już ma</td></tr>
+      <tr><th>3. starość</th><td class="ukryj">katabolizm</td><td class="ukryj">coraz trudniej o coś nowego, a część funkcji zanika</td></tr>
+    </tbody>
+  </table>
+  <p><span class="pojecie" data-p="anabolizm">Anabolizm</span> to procesy budowania, a <span class="pojecie" data-p="katabolizm">katabolizm</span> procesy rozpadu. Słowa brzmią podobnie, więc pomaga skojarzenie: <strong>kata</strong>bolizm jak <strong>kata</strong>strofa, czyli rozpad.</p>
+  <aside class="ramka" data-typ="pulapka">
+    <p>Na liście zagadnień jest „metabolizm i katabolizm”. Metabolizm to cała przemiana materii, czyli anabolizm i katabolizm razem. Parą przeciwieństw są <strong>anabolizm i katabolizm</strong> i tak omawiano to na zajęciach. Taki sam skrót, „metabolizm góruje nad katabolizmem”, jest w polskim wydaniu podręcznika.</p>
+  </aside>
+  <div class="pytanie" id="q-ery" data-typ="definicja">
+    <p>Wymień trzy ery rozwoju według Murraya i powiedz, który proces metaboliczny przeważa w każdej z nich.</p>
+    <div class="odpowiedz">
+      <p>Era 1, od dzieciństwa do młodej dorosłości: przeważa anabolizm, czyli budowanie nowego. Era 2, wiek średni: anabolizm i katabolizm są w równowadze. Era 3, starość: przeważa katabolizm, czyli zanikanie.</p>
+    </div>
+  </div>
+</section>
+
+<section id="tat" data-tytul="Metody: TAT">
+  <p>Ukrytej potrzeby człowiek sam nie opisze, bo jej nie zna. Jak ją zbadać? Murray i Christiana Morgan (1935) wymyślili obejście: zamiast pytać o potrzeby, prosili o <strong>wymyślenie historii</strong>. Wypróbuj to.</p>
+  <figure class="schemat">
+    <svg viewBox="0 0 600 300" role="img" aria-label="Wieloznaczny rysunek: po lewej ktoś siedzi przy stole z pochyloną głową, po prawej ktoś stoi w otwartych drzwiach z torbą w ręku. Nie widać twarzy.">
+      <rect class="s-tlo" width="600" height="300"/>
+      <line class="s-linia-cienka" x1="0" y1="262" x2="600" y2="262"/>
+      <rect class="s-pole" x="44" y="36" width="92" height="82" rx="4"/><path class="s-linia-cienka" fill="none" d="M90 36 L90 118 M44 77 L136 77"/>
+      <rect class="s-pole2" x="196" y="176" width="150" height="10" rx="3"/><rect class="s-pole2" x="210" y="186" width="8" height="76"/><rect class="s-pole2" x="324" y="186" width="8" height="76"/>
+      <rect class="s-pole2" x="292" y="152" width="22" height="24" rx="4"/>
+      <path class="s-akcent" d="M118 262 L118 206 Q118 158 150 150 Q176 146 196 170 L222 172 L222 182 L188 184 L176 214 L212 214 L212 262 L198 262 L198 228 L150 228 L150 262 Z"/>
+      <circle class="s-akcent" cx="186" cy="140" r="19"/>
+      <rect class="s-pole" x="430" y="40" width="124" height="222"/><path class="s-pole2" d="M554 40 L588 58 L588 278 L554 262 Z"/>
+      <circle class="s-akcent" cx="486" cy="92" r="18"/><path class="s-akcent" d="M464 118 Q486 106 508 118 L514 186 L504 188 L502 262 L488 262 L486 196 L484 262 L470 262 L468 188 L458 186 Z"/>
+      <rect class="s-akcent" x="508" y="190" width="30" height="24" rx="4"/><path class="s-linia" fill="none" d="M514 190 Q523 178 532 190"/>
+    </svg>
+    <figcaption>To rysunek przygotowany do tej lekcji, a nie prawdziwa tablica TAT.</figcaption>
+  </figure>
+  <div class="pytanie" id="q-tat-historia" data-typ="zastosuj" data-powtorka="nie">
+    <p>Wymyśl krótką historię do rysunku. Kim są te osoby? Co myślą i czują? Co wydarzyło się wcześniej? Jak to się skończy?</p>
+    <div class="odpowiedz">
+      <p>Rysunek nie daje odpowiedzi na żadne z tych pytań, więc trzeba je wziąć z siebie. Jedna osoba zobaczy rozstanie, inna powrót z delegacji, a jeszcze inna kłótnię o wyprowadzkę z domu. Psycholog sprawdza, czego chce główna postać (potrzeba), co ją spotyka (presja) i jakie układy wracają w kolejnych historiach (temat). Jedna historia niczego nie dowodzi.</p>
+    </div>
+  </div>
+  <p><span class="pojecie" data-p="tat">TAT</span>, czyli Test Apercepcji Tematycznej, to <strong>test projekcyjny</strong>: badana osoba dostaje wieloznaczny materiał i nieświadomie wkłada w niego to, co dla niej ważne.</p>
+  <ol>
+    <li>Badana osoba ogląda po kolei <strong>wieloznaczne obrazki</strong>.</li>
+    <li>Do każdego opowiada historię: kim są postacie, co myślą i czują, co było wcześniej i jak to się skończy.</li>
+    <li>Psycholog zakłada, że <strong>główna postać reprezentuje osobę, która opowiada</strong>. Potrzeby, presje i tematy bohatera są więc jej potrzebami, presjami i tematami.</li>
+  </ol>
+  <p>Test odsłania zwłaszcza to, co <strong>ukryte</strong>: potrzeby, lęki i konflikty, o których człowiek nie wie. Murray nazwał go rentgenowskim obrazem wewnętrznego ja.</p>
+  <div class="pytanie" id="q-tat" data-typ="wyjasnij">
+    <p>Co bada TAT Murraya i dlaczego obrazki muszą być wieloznaczne?</p>
+    <div class="odpowiedz">
+      <p>Bada głównie ukryte potrzeby, a także lęki, konflikty i sposób widzenia otoczenia. Obrazek wieloznaczny nie podpowiada treści, więc historia musi pochodzić od badanej osoby. Gdyby był jednoznaczny, wszyscy opowiedzieliby to samo i niczego by to o nich nie mówiło.</p>
+    </div>
+  </div>
+</section>
+
+<section id="rada-diagnostyczna" data-tytul="Metody: rada diagnostyczna">
+  <p>Murray wiedział, że najważniejszym narzędziem w badaniu osobowości jest <strong>obserwator</strong>. Każdy obserwator ma jednak swoje słabości i uprzedzenia. Lekarz widzi co innego niż antropolog. Rozwiązanie: niech tę samą osobę bada kilku.</p>
+  <figure class="schemat">
+    <svg viewBox="0 0 600 250" role="img" aria-label="Pięcioro badaczy osobno bada tę samą osobę. Potem spotykają się na konferencji i powstaje wspólny opis.">
+      <rect class="s-tlo" width="600" height="250"/>
+      <circle class="s-akcent" cx="126" cy="112" r="36"/><text class="s-tekst-na-akcencie" x="126" y="109" font-size="16" text-anchor="middle">badana</text><text class="s-tekst-na-akcencie" x="126" y="128" font-size="16" text-anchor="middle">osoba</text>
+      <g><circle class="s-pole2" cx="126" cy="26" r="16"/><circle class="s-pole2" cx="212" cy="86" r="16"/><circle class="s-pole2" cx="180" cy="184" r="16"/><circle class="s-pole2" cx="72" cy="184" r="16"/><circle class="s-pole2" cx="40" cy="86" r="16"/></g>
+      <path class="s-linia" fill="none" stroke-width="2" d="M126 44 L126 72 M194 92 L166 102 M170 168 L150 146 M82 168 L102 146 M58 92 L86 102"/>
+      <text class="s-tekst" x="126" y="234" font-size="17" text-anchor="middle">1. osobne badania</text>
+      <path class="s-linia s-strzalka" fill="none" stroke-width="2.5" d="M242 112 L282 112"/>
+      <rect class="s-pole" x="292" y="76" width="126" height="72" rx="36"/><circle class="s-pole2" cx="312" cy="62" r="14"/><circle class="s-pole2" cx="355" cy="54" r="14"/><circle class="s-pole2" cx="398" cy="62" r="14"/><circle class="s-pole2" cx="328" cy="166" r="14"/><circle class="s-pole2" cx="382" cy="166" r="14"/>
+      <text class="s-tekst" x="355" y="234" font-size="17" text-anchor="middle">2. konferencja</text>
+      <path class="s-linia s-strzalka" fill="none" stroke-width="2.5" d="M430 112 L470 112"/>
+      <rect class="s-akcent" x="484" y="62" width="82" height="102" rx="8"/><path class="s-linia" fill="none" d="M498 88 L552 88 M498 108 L552 108 M498 128 L534 128"/>
+      <text class="s-tekst" x="525" y="234" font-size="17" text-anchor="middle">3. wspólny opis</text>
+    </svg>
+    <figcaption>Rada diagnostyczna: wiele spojrzeń na jedną osobę, jeden uzgodniony wniosek.</figcaption>
+  </figure>
+  <p><span class="pojecie" data-p="rada-diagnostyczna">Rada diagnostyczna</span> działała w trzech krokach:</p>
+  <ol>
+    <li><strong>Osobno.</strong> Specjaliści z różnych dziedzin badają tę samą osobę, każdy swoimi metodami.</li>
+    <li><strong>Razem.</strong> Na konferencji każdy przedstawia dane i wnioski, a reszta je potwierdza albo podważa.</li>
+    <li><strong>Wspólny wynik.</strong> Jedna osoba przygotowuje syntezę, ale każdy może wpłynąć na ostateczny opis. Według materiałów z zajęć przy ustalaniu diagnozy rada głosowała.</li>
+  </ol>
+  <p><strong>Po co?</strong> Uprzedzenia jednego obserwatora poprawiają inni, więc wynik jest bardziej obiektywny i pełniejszy.</p>
+  <div class="pytanie" id="q-rada" data-typ="wyjasnij">
+    <p>Na czym polegała rada diagnostyczna Murraya i jaki problem rozwiązywała?</p>
+    <div class="odpowiedz">
+      <p>Kilku specjalistów osobno badało tę samą osobę własnymi metodami, a potem na wspólnej konferencji uzgadniali jej opis. Rozwiązywało to problem stronniczości: pojedynczy obserwator widzi tylko część i może się mylić, a grupa go koryguje.</p>
+    </div>
+  </div>
+</section>
+
+<section id="badania-biograficzne" data-tytul="Metody: badania biograficzne">
+  <p>Jeśli „historia osobowości jest osobowością”, to jeden test w jeden dzień nie wystarczy. Trzeba poznać <strong>historię życia</strong>.</p>
+  <p>Murray badał więc <strong>niewiele osób, ale bardzo dokładnie i długo</strong>. W badaniach biograficznych łączył:</p>
+  <ul>
+    <li>wywiady, między innymi o dzieciństwie i ważnych wydarzeniach;</li>
+    <li>analizę historii życia i relacji rodzinnych;</li>
+    <li>obserwację, kwestionariusze i testy, w tym TAT.</li>
+  </ul>
+  <p>Badał przy tym osoby <strong>zdrowe</strong>, w możliwie naturalnych warunkach. To było nowe, bo tak dokładnie badano wcześniej głównie pacjentów.</p>
+  <aside class="ramka" data-typ="przyklad" data-zrodlo="podrecznik">
+    <p>Dlaczego nie wystarczą duże grupy? Załóżmy, że jakaś zasada sprawdza się u 80 procent badanych. Murray zapytałby o pozostałe 20 procent: dlaczego u nich jest inaczej? Bez dokładnego poznania tych osób nie da się odpowiedzieć.</p>
+  </aside>
+  <div class="pytanie" id="q-biograficzne" data-typ="wyjasnij">
+    <p>Dlaczego Murray wolał dokładnie zbadać życie kilkudziesięciu osób niż krótko przebadać tysiące?</p>
+    <div class="odpowiedz">
+      <p>Bo osobowość obejmuje całe życie, a każda osoba jest niepowtarzalna. Wyniki dużej grupy mówią o przeciętnych tendencjach, ale nie wyjaśniają pojedynczego człowieka ani wyjątków. Do tego potrzebna jest historia życia, poznana różnymi metodami.</p>
+    </div>
+  </div>
+</section>
+
+<section id="sciaga" class="sciaga" data-tytul="Ściąga">
+  <ul>
+    <li><strong>Personologia:</strong> całościowe badanie pojedynczego, niepowtarzalnego człowieka.</li>
+    <li><strong>Osobowość:</strong> hipotetyczna struktura w mózgu, która przez całe życie organizuje doświadczenia i kieruje zachowaniem. „Nie ma mózgu, nie ma osobowości”.</li>
+    <li><strong>Struktura:</strong> id (także dobre impulsy), ego (organizuje i planuje), superego (normy, rozwija się warstwami), ja idealne (kim chcę być; może się kłócić z superego).</li>
+    <li><strong>Potrzeba:</strong> siła w mózgu, która kieruje spostrzeganiem, myśleniem i działaniem, żeby zmienić niezadowalającą sytuację. Pierwotne (biologiczne) i wtórne (psychogenne); jawne (widoczne w zachowaniu) i ukryte (sny, fantazje).</li>
+    <li><strong>Fuzja:</strong> jedno działanie zaspokaja kilka potrzeb. <strong>Potrzeba służebna:</strong> pomaga zaspokoić inną.</li>
+    <li><strong>Presja:</strong> co otoczenie robi dla nas lub przeciwko nam. Alfa jest obiektywna, beta subiektywna. Reagujemy głównie na betę.</li>
+    <li><strong>Temat:</strong> potrzeba i presja razem.</li>
+    <li><strong>Dynamika:</strong> wzbudzona potrzeba wywołuje napięcie, zaspokojenie je zmniejsza. Przyjemność daje samo zmniejszanie.</li>
+    <li><strong>Kompleksy:</strong> klaustralny (łono matki), oralny (karmienie), analny (wypróżnianie), uretralny, czyli Ikara (oddawanie moczu), kastracyjny (lęk przed utratą narządów płciowych).</li>
+    <li><strong>Ery:</strong> 1. do młodej dorosłości, anabolizm; 2. wiek średni, równowaga; 3. starość, katabolizm.</li>
+    <li><strong>Metody:</strong> TAT (historie do wieloznacznych obrazków), rada diagnostyczna (wielu badaczy, wspólny opis), badania biograficzne (mało osób, cała historia życia).</li>
+  </ul>
+</section>
+
+<script>
+(() => {
+  const cwiczenia = {
+   "i-relacje-potrzeb": {
+    "przyciski": [
+     [
+      "f",
+      "fuzja"
+     ],
+     [
+      "s",
+      "potrzeba służebna"
+     ],
+     [
+      "k",
+      "konflikt"
+     ]
+    ],
+    "zdania": [
+     {
+      "t": "Ktoś prowadzi wieczorki z żartami. Uwielbia być na scenie i świetnie się przy tym bawi.",
+      "o": "f",
+      "u": "Jedno działanie zaspokaja naraz potrzebę pokazania się i potrzebę zabawy."
+     },
+     {
+      "t": "Studentka porządkuje notatki tylko dlatego, że chce mieć najlepszy wynik na roku.",
+      "o": "s",
+      "u": "Potrzeba porządku służy tu potrzebie osiągnięć."
+     },
+     {
+      "t": "Przewodniczący koła chce decydować o wszystkim, ale bardzo mu zależy, żeby wszyscy go lubili.",
+      "o": "k",
+      "u": "Potrzeba dominacji i potrzeba afiliacji ciągną w przeciwne strony."
+     },
+     {
+      "t": "Pracownik chwali szefa, choć go nie podziwia. Liczy na awans.",
+      "o": "s",
+      "u": "Uleganie jest tylko narzędziem. Służy potrzebie osiągnięć."
+     },
+     {
+      "t": "Wolontariuszka lubi się opiekować i lubi być blisko ludzi. W hospicjum ma jedno i drugie naraz.",
+      "o": "f",
+      "u": "Potrzeba opiekowania się i potrzeba afiliacji zaspokajają się w jednym działaniu."
+     },
+     {
+      "t": "Nastolatek chce robić wszystko po swojemu i jednocześnie mieć kogoś, kto rozwiąże za niego problemy.",
+      "o": "k",
+      "u": "Potrzeba autonomii kłóci się z potrzebą oparcia."
+     }
+    ]
+   },
+   "i-pojecia-murray": {
+    "przyciski": [
+     [
+      "p",
+      "potrzeba"
+     ],
+     [
+      "a",
+      "presja alfa"
+     ],
+     [
+      "b",
+      "presja beta"
+     ],
+     [
+      "t",
+      "temat"
+     ]
+    ],
+    "zdania": [
+     {
+      "t": "Egzamin zdało 40 procent osób. Tak jest zapisane w protokole.",
+      "o": "a",
+      "u": "To obiektywny fakt o otoczeniu."
+     },
+     {
+      "t": "„Tego egzaminu nie da się zdać”, myśli ktoś przed salą.",
+      "o": "b",
+      "u": "To interpretacja, czyli otoczenie widziane oczami tej osoby."
+     },
+     {
+      "t": "Ktoś chce zrobić coś trudnego i zrobić to dobrze.",
+      "o": "p",
+      "u": "To potrzeba osiągnięć, siła wewnątrz człowieka."
+     },
+     {
+      "t": "Po każdej porażce ta sama osoba bierze się do pracy ze zdwojoną siłą.",
+      "o": "t",
+      "u": "Mamy i presję (porażka), i potrzebę (osiągnięć). Razem tworzą temat, który się powtarza."
+     },
+     {
+      "t": "Współlokatorka nie odpowiedziała na „cześć”, bo miała słuchawki w uszach.",
+      "o": "a",
+      "u": "Tak było naprawdę."
+     },
+     {
+      "t": "„Nie odpowiedziała, bo mnie nie lubi”.",
+      "o": "b",
+      "u": "To subiektywne odczytanie tej samej sytuacji. Beta odbiega tu od alfa."
+     }
+    ]
+   },
+   "i-kompleksy": {
+    "przyciski": [
+     [
+      "kl",
+      "klaustralny"
+     ],
+     [
+      "or",
+      "oralny"
+     ],
+     [
+      "an",
+      "analny"
+     ],
+     [
+      "ur",
+      "uretralny"
+     ],
+     [
+      "ka",
+      "kastracyjny"
+     ]
+    ],
+    "zdania": [
+     {
+      "t": "Ktoś najlepiej czuje się w najmniejszym pokoju, pod trzema kocami. Nie znosi zmian i często wraca myślami do przeszłości.",
+      "o": "kl",
+      "u": "To prosty kompleks klaustralny: tęsknota za stanem sprzed urodzenia."
+     },
+     {
+      "t": "Ktoś wierzy we wszystko, co usłyszy, stale prosi o pomoc, a w stresie je i pali.",
+      "o": "or",
+      "u": "To odmiana związana z zabieganiem o pomoc."
+     },
+     {
+      "t": "Ktoś w dzieciństwie moczył się w nocy, uwielbia ogniska, marzy o wielkiej sławie, a po pierwszej porażce się załamuje.",
+      "o": "ur",
+      "u": "To kompleks Ikara: ogień, ambicja i upadek."
+     },
+     {
+      "t": "Ktoś w windzie nie może złapać tchu i nie potrafi długo mieszkać w jednym miejscu.",
+      "o": "kl",
+      "u": "To odmiana zwana kompleksem wyjścia: ucieczka z zamknięcia."
+     },
+     {
+      "t": "Ktoś niczego nie wyrzuca, układa wszystko równo i trudno go do czegokolwiek przekonać.",
+      "o": "an",
+      "u": "To odmiana zatrzymywania: porządek, oszczędność, upór."
+     },
+     {
+      "t": "Ktoś mówi zgryźliwie, przeklina i buntuje się przeciw każdej władzy.",
+      "o": "or",
+      "u": "To odmiana agresji oralnej."
+     },
+     {
+      "t": "Ktoś ma nawracający lęk, że w karę za masturbację straci narządy płciowe.",
+      "o": "ka",
+      "u": "Tak wąsko Murray rozumiał ten kompleks."
+     }
+    ]
+   }
+  };
+  Object.entries(cwiczenia).forEach(([idc, dane]) => {
+    const el = document.getElementById(idc);
+    if (!el) return;
+    const zdania = dane.zdania, etyk = Object.fromEntries(dane.przyciski);
+    const licz = el.querySelector('.km-licznik'), zd = el.querySelector('.km-zdanie');
+    const wyn = el.querySelector('.km-wynik'), dalej = el.querySelector('.km-dalej');
+    const przyc = el.querySelectorAll('[data-odp]');
+    let i = 0, dobrze = 0;
+    function pokaz() {
+      if (i >= zdania.length) {
+        licz.textContent = '';
+        zd.textContent = 'Wynik: ' + dobrze + ' z ' + zdania.length + '.';
+        wyn.textContent = dobrze === zdania.length ? 'Wszystko trafione.' : 'Możesz zacząć od nowa i spróbować jeszcze raz.';
+        przyc.forEach(b => { b.hidden = true; });
+        dalej.textContent = 'Od nowa';
+        dalej.hidden = false;
+        return;
+      }
+      licz.textContent = 'Przykład ' + (i + 1) + ' z ' + zdania.length;
+      zd.textContent = zdania[i].t;
+      wyn.textContent = '';
+      przyc.forEach(b => { b.hidden = false; b.disabled = false; });
+      dalej.hidden = true;
+    }
+    przyc.forEach(b => b.addEventListener('click', () => {
+      const z = zdania[i], ok = b.dataset.odp === z.o;
+      if (ok) dobrze++;
+      wyn.textContent = (ok ? 'Tak. ' : 'Lepsza odpowiedź: ' + etyk[z.o] + '. ') + z.u;
+      przyc.forEach(x => { x.disabled = true; });
+      dalej.textContent = 'Dalej';
+      dalej.hidden = false;
+      dalej.focus();
+    }));
+    dalej.addEventListener('click', () => {
+      if (i >= zdania.length) { i = 0; dobrze = 0; } else { i++; }
+      pokaz();
+    });
+    pokaz();
+  });
+})();
+</script>
