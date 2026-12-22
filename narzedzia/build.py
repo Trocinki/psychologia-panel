@@ -564,14 +564,14 @@ class Budowa:
         self.strona('jak-sie-uczyc.html', 'Jak się uczyć', tresc, 'jak', 'jak')
 
     def strona_ustawien(self):
-        # nazwa, opis, krój, tło, pasek górny, przycisk
-        MOT = [('morela', 'Morela', 'Ciepły, domyślny', "'Figtree'", '#fbf6ef', '#fff', '#f0a17c'),
-               ('sliwka', 'Śliwka', 'Miękki, pudrowy', "'Lexend'", '#fffaf6', '#fbebe3', '#8e4a6b'),
-               ('kakao', 'Kakao', 'Stonowany, kawowy', "'Manrope'", '#f4eee6', '#fffdf9', '#3d2b22'),
-               ('szalwia', 'Szałwia', 'Spokojna zieleń', "'Manrope'", '#f5f4ee', '#fff', '#56704f'),
-               ('zatoka', 'Zatoka', 'Piasek i morze', "'Lexend'", '#f7f2ea', '#fff', '#2f6d77'),
-               ('swiateczny', 'Świąteczny', 'Na grudzień', "'Figtree'", '#fbf7f0', '#1f5a3c', '#b3262e')]
-        mot = ''.join(f'<button type="button" class="motyw" data-motyw-wybor="{k}" aria-pressed="false"><span class="mini" style="background:{tlo}" aria-hidden="true"><i style="background:{gora}"></i><i style="background:#fbd6c1"></i><i style="background:#e4ead9"></i><i style="background:#dde8ec"></i><i style="background:{prz}"></i></span><b style="font-family:{f},sans-serif">{n}</b><span class="maly">{o}</span></button>' for k, n, o, f, tlo, gora, prz in MOT)
+        # nazwa, opis, tło, pasek górny, przycisk
+        MOT = [('morela', 'Morela', 'Ciepły, domyślny', '#fbf6ef', '#fff', '#f0a17c'),
+               ('sliwka', 'Śliwka', 'Miękki, pudrowy', '#fffaf6', '#fbebe3', '#8e4a6b'),
+               ('kakao', 'Kakao', 'Stonowany, kawowy', '#f4eee6', '#fffdf9', '#3d2b22'),
+               ('szalwia', 'Szałwia', 'Spokojna zieleń', '#f5f4ee', '#fff', '#56704f'),
+               ('zatoka', 'Zatoka', 'Piasek i morze', '#f7f2ea', '#fff', '#2f6d77'),
+               ('swiateczny', 'Świąteczny', 'Na grudzień', '#fbf7f0', '#1f5a3c', '#b3262e')]
+        mot = ''.join(f'<button type="button" class="motyw" data-motyw-wybor="{k}" aria-pressed="false"><span class="mini" style="background:{tlo}" aria-hidden="true"><i style="background:{gora}"></i><i style="background:#fbd6c1"></i><i style="background:#e4ead9"></i><i style="background:#dde8ec"></i><i style="background:{prz}"></i></span><b>{n}</b><span class="maly">{o}</span></button>' for k, n, o, tlo, gora, prz in MOT)
         tresc = f'''<div class="strona">
 <div class="karta ukryte" id="import-qr"></div>
 {self.okladka('Ustawienia', 'Zapisują się na tym urządzeniu, bez zakładania konta.', klasa='mala neutralna')}
