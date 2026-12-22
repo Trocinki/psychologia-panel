@@ -1,0 +1,719 @@
+<script type="application/json" id="meta">
+{
+  "tytul": "Osobowość: badania leksykalne, Wielka Piątka i HEXACO",
+  "krotki": "Osobowość",
+  "nadtytul": "Osobowość i stres, część 1 z 2",
+  "opis": "Definicja osobowości i różnica między osobowością a temperamentem, badania leksykalne i czynnikowe, model pięcioczynnikowy, model HEXACO i różnice między nimi.",
+  "zaktualizowano": "2026-12-22",
+  "zmiany": [
+    {"data": "2026-12-22", "opis": "Pierwsza wersja."}
+  ],
+  "zrodla": [
+    {"typ": "zajecia", "opis": "Materiały prowadzącej o osobowości (z tabelą badań leksykalnych i czynnikowych) i lista zagadnień na kolokwium"},
+    {"typ": "zajecia", "opis": "Materiały z zajęć o Allporcie, modelu pięcioczynnikowym, modelu HEXACO oraz o różnicach między temperamentem a osobowością, 2026"},
+    {"typ": "podrecznik", "opis": "Strelau, J. (2002). Psychologia różnic indywidualnych. Scholar, s. 166–169, 178–193, 202–203, 248"},
+    {"typ": "spoza", "opis": "Ashton, M. C., Lee, K. (2007). Empirical, theoretical, and practical advantages of the HEXACO model of personality structure. Personality and Social Psychology Review, 11(2), 150–166 (związek HEXACO z altruizmem)"}
+  ],
+  "pojecia": {
+    "osobowosc": {"termin": "Osobowość (Allport)", "definicja": "Dynamiczna organizacja wewnątrz jednostki, obejmująca te układy psychofizyczne, które decydują o specyficznych dla niej sposobach przystosowania do środowiska."},
+    "cecha": {"termin": "Cecha", "definicja": "Względnie stała predyspozycja do reagowania w określony sposób w różnych sytuacjach. Nie widać jej bezpośrednio, wnioskuje się o niej z zachowania."},
+    "hipoteza-leksykalna": {"termin": "Hipoteza leksykalna", "definicja": "Założenie, że najważniejsze różnice między ludźmi zostały utrwalone w języku. Im ważniejsza cecha, tym większa szansa, że ludzie mają na nią słowo."},
+    "badania-leksykalne": {"termin": "Badania leksykalne nad osobowością", "definicja": "Badania, które szukają podstawowych wymiarów osobowości w języku: zbierają słowa opisujące ludzi, a potem poddają je analizie czynnikowej."},
+    "badania-czynnikowe": {"termin": "Badania czynnikowe nad osobowością", "definicja": "Badania, które szukają ukrytych wymiarów osobowości w wynikach testów, kwestionariuszy i obserwacji za pomocą analizy czynnikowej."},
+    "analiza-czynnikowa": {"termin": "Analiza czynnikowa", "definicja": "Statystyczna metoda redukcji danych. Sprawdza, które cechy występują razem, i zastępuje je niewielką liczbą ukrytych wymiarów, czyli czynników."},
+    "wielka-piatka": {"termin": "Wielka Piątka (Big Five)", "definicja": "Pięć czynników osobowości uzyskanych w badaniach leksykalnych. Nazwę nadał Goldberg w 1981 roku."},
+    "pmo": {"termin": "Pięcioczynnikowy model osobowości (PMO)", "definicja": "Model Costy i McCrae’a z tradycji kwestionariuszowej: otwartość na doświadczenie, sumienność, ekstrawersja, ugodowość i neurotyczność. Skrót angielski: OCEAN."},
+    "hexaco": {"termin": "HEXACO", "definicja": "Sześcioczynnikowy model osobowości Ashtona i Lee: uczciwość–pokora, emocjonalność, ekstrawersja, ugodowość, sumienność i otwartość na doświadczenie."},
+    "uczciwosc-pokora": {"termin": "Uczciwość–pokora (H)", "definicja": "Szósty wymiar w modelu HEXACO. Dotyczy moralnej strony osobowości: szczerości, prawości, unikania chciwości i skromności."},
+    "emocjonalnosc-hexaco": {"termin": "Emocjonalność (HEXACO)", "definicja": "Wymiar obejmujący lęk, wrażliwość, przywiązanie i potrzebę wsparcia. Różni się od neurotyczności, bo nie zawiera złości i drażliwości."},
+    "mroczna-triada": {"termin": "Mroczna triada", "definicja": "Trzy cechy: psychopatia, makiawelizm i narcyzm. Wszystkie wiążą się z niską uczciwością–pokorą."}
+  }
+}
+</script>
+
+<section id="start" data-tytul="Jak opisać człowieka kilkoma słowami">
+  <aside class="ramka" data-typ="przyklad">
+    <p>Ktoś pyta: „jaka jest twoja nowa współlokatorka?”. Odpowiadasz: „<strong>Towarzyska</strong>, trochę <strong>niechlujna</strong>, szybko się <strong>obraża</strong>, ale jest <strong>uczciwa</strong>, nigdy cię nie oszuka”.</p>
+  </aside>
+  <p>Cztery słowa wystarczyły, żeby druga osoba wiedziała, czego się spodziewać. Na tym pomyśle wyrosły modele z tej lekcji: skoro ludzie od wieków opisują się nawzajem słowami, to może w słowach są już zapisane najważniejsze wymiary osobowości.</p>
+  <p>Został jeszcze jeden problem. Ile jest tych wymiarów? Model pięcioczynnikowy odpowiada, że pięć, a model HEXACO, że sześć. Spór dotyczy między innymi ostatniego słowa z przykładu, czyli <strong>uczciwości</strong>.</p>
+  <aside class="ramka" data-typ="kolokwium">
+    <p>Z listy zagadnień prowadzącej ta lekcja obejmuje:</p>
+    <ul>
+      <li><a href="#definicja">definicję osobowości</a> i to, <a href="#osobowosc-a-temperament">czym osobowość różni się od temperamentu</a>;</li>
+      <li><a href="#leksykalne-a-czynnikowe">badania leksykalne a czynnikowe</a>, razem z tabelą z zajęć, a przed nią <a href="#badania-leksykalne">jak przebiegały badania leksykalne</a>;</li>
+      <li><a href="#model-piecioczynnikowy">model pięcioczynnikowy</a>;</li>
+      <li><a href="#hexaco">model HEXACO</a> i <a href="#roznice">różnice między oboma modelami</a>.</li>
+    </ul>
+    <p>Stres i style radzenia sobie są w następnej lekcji.</p>
+  </aside>
+</section>
+
+<section id="definicja" data-tytul="Czym jest osobowość">
+  <p>Na zajęciach główną definicją jest definicja <strong>Gordona Allporta</strong> z 1937 roku:</p>
+  <p><span class="pojecie" data-p="osobowosc">Osobowość</span> to „dynamiczna organizacja wewnątrz jednostki, obejmująca te układy psychofizyczne, które decydują o specyficznych dla niej sposobach przystosowania do środowiska”.</p>
+  <p>Zdanie jest gęste, bo każdy fragment coś znaczy. Kliknij po kolei.</p>
+  <div class="eksplorator">
+    <figure class="schemat">
+      <svg viewBox="0 0 440 330" role="img" aria-label="Definicja osobowości Allporta podzielona na pięć części, jedna pod drugą: dynamiczna organizacja, wewnątrz jednostki, układy psychofizyczne, specyficzne dla niej sposoby, przystosowania do środowiska.">
+        <rect class="s-tlo" x="0" y="0" width="440" height="330" rx="10"/>
+        <g data-pokaz="d1"><rect class="s-pole" x="20" y="12" width="400" height="54" rx="10"/><text class="s-tekst" x="220" y="45" font-size="18" text-anchor="middle">dynamiczna organizacja</text></g>
+        <g data-pokaz="d2"><rect class="s-pole" x="20" y="75" width="400" height="54" rx="10"/><text class="s-tekst" x="220" y="108" font-size="18" text-anchor="middle">wewnątrz jednostki</text></g>
+        <g data-pokaz="d3"><rect class="s-pole" x="20" y="138" width="400" height="54" rx="10"/><text class="s-tekst" x="220" y="171" font-size="18" text-anchor="middle">układy psychofizyczne</text></g>
+        <g data-pokaz="d4"><rect class="s-pole" x="20" y="201" width="400" height="54" rx="10"/><text class="s-tekst" x="220" y="234" font-size="18" text-anchor="middle">specyficzne dla niej sposoby</text></g>
+        <g data-pokaz="d5"><rect class="s-pole2" x="20" y="264" width="400" height="54" rx="10"/><text class="s-tekst" x="220" y="297" font-size="18" text-anchor="middle">przystosowania do środowiska</text></g>
+      </svg>
+      <figcaption>Definicja Allporta w pięciu częściach.</figcaption>
+    </figure>
+    <div class="eksp-info" data-klucz="start"><p>Wybierz fragment definicji.</p></div>
+    <div class="eksp-info" data-klucz="d1" data-etykieta="dynamiczna organizacja"><h3>Dynamiczna organizacja</h3><p><strong>Dynamiczna</strong>, czyli podlegająca zmianie. <strong>Organizacja</strong>, czyli uporządkowana całość, a nie przypadkowy zbiór cech.</p><p>Dwie osoby mogą być tak samo ambitne, a mimo to zupełnie inne, bo u jednej ambicja łączy się z ciepłem, a u drugiej z chłodem.</p></div>
+    <div class="eksp-info" data-klucz="d2" data-etykieta="wewnątrz jednostki"><h3>Wewnątrz jednostki</h3><p>Osobowość jest czymś, co człowiek ma w sobie. Nie jest tylko wrażeniem, które robi na innych.</p></div>
+    <div class="eksp-info" data-klucz="d3" data-etykieta="układy psychofizyczne"><h3>Układy psychofizyczne</h3><p>Chodzi o <strong>cechy</strong>. Allport uważał, że naprawdę istnieją i łączą to, co psychiczne, z tym, co biologiczne.</p></div>
+    <div class="eksp-info" data-klucz="d4" data-etykieta="specyficzne dla niej"><h3>Specyficzne dla niej sposoby</h3><p>Każdy ma niepowtarzalną strukturę cech, dlatego w tej samej sytuacji różni ludzie zachowują się po swojemu.</p></div>
+    <div class="eksp-info" data-klucz="d5" data-etykieta="przystosowanie"><h3>Przystosowania do środowiska</h3><p>Cechy mają funkcję adaptacyjną: do czegoś służą. Pomagają radzić sobie w świecie, w którym żyje dana osoba.</p></div>
+  </div>
+  <p data-zakres="podstawa"><span class="pojecie" data-p="cecha">Cecha</span> to względnie stała predyspozycja do reagowania w określony sposób. Samej cechy nie widać. Wnioskujemy o niej z tego, że ktoś w różnych sytuacjach zachowuje się podobnie: osoba towarzyska szuka towarzystwa w pracy, na wakacjach i w kolejce do lekarza.</p>
+  <p>Nowsza definicja Larsena i Bussa (2017) brzmi podobnie: osobowość to zespół cech i mechanizmów psychologicznych, zorganizowanych i względnie trwałych, które wpływają na to, jak człowiek wchodzi w interakcje z otoczeniem i jak się do niego przystosowuje.</p>
+  <aside class="ramka" data-typ="pamietaj">
+    <p>Definicję łatwiej odtworzyć, gdy pamięta się cztery rzeczy: osobowość jest <strong>zorganizowana</strong>, <strong>zmienia się</strong>, u każdego jest <strong>inna</strong> i służy <strong>przystosowaniu</strong>.</p>
+  </aside>
+  <div class="pytanie" id="q-definicja-osobowosci" data-typ="definicja">
+    <p>Podaj definicję osobowości według Allporta i wyjaśnij, co znaczy w niej słowo „dynamiczna”.</p>
+    <div class="odpowiedz">
+      <p>Osobowość to dynamiczna organizacja wewnątrz jednostki, obejmująca te układy psychofizyczne, które decydują o specyficznych dla niej sposobach przystosowania do środowiska.</p>
+      <p>„Dynamiczna” znaczy, że podlega zmianie. Definicja podkreśla też, że osobowość jest uporządkowaną całością, że u każdego jest inna i że cechy pomagają przystosować się do otoczenia.</p>
+    </div>
+  </div>
+</section>
+
+<section id="osobowosc-a-temperament" data-tytul="Osobowość a temperament">
+  <p>Dawniej oba słowa bywały używane zamiennie. Dziś większość badaczy uważa, że <span class="pojecie" data-p="temperament">temperament</span> jest <strong>częścią osobowości</strong>. Pytanie, czym się różnią, znaczy więc: czym temperament wyróżnia się spośród innych cech osobowości.</p>
+  <aside class="ramka" data-typ="przyklad">
+    <p>Marta i Kuba zostali wolontariuszami w schronisku. Marta działa szybko, głośno i bierze trzy zadania naraz. Kuba pracuje powoli i po kolei. To jest <strong>temperament</strong>: mówi, <strong>jak</strong> ktoś działa.</p>
+    <p>Oboje przychodzą co sobotę, bo są przekonani, że słabszym trzeba pomagać. Tego temperament nie wyjaśni. Odpowiedź na pytanie, <strong>dlaczego</strong> i po co ktoś coś robi, dają inne składniki osobowości: wartości, motywacja, cele.</p>
+  </aside>
+  <p>Allport uważał, że genetycznie zdeterminowane są pewne zadatki fizyczne i temperamentalne. Pozostałe cechy kształtują się w ciągu życia: przez dojrzewanie i wpływ środowiska, ale zgodnie z tym, w co wyposażyła człowieka biologia.</p>
+  <table class="porownanie" data-tytul="Temperament a osobowość">
+    <thead><tr><th>Pytanie</th><th>Temperament</th><th>Osobowość</th></tr></thead>
+    <tbody>
+      <tr><th>Co obejmuje?</th><td class="ukryj">część osobowości: siłę, tempo i styl reakcji</td><td class="ukryj">całość: temperament, a oprócz niego m.in. motywację, wartości i przekonania</td></tr>
+      <tr><th>Skąd się bierze?</th><td class="ukryj">głównie z biologii i genów</td><td class="ukryj">dużą rolę odgrywają też doświadczenie, kultura i socjalizacja</td></tr>
+      <tr><th>Od kiedy widać?</th><td class="ukryj">od niemowlęctwa</td><td class="ukryj">kształtuje się w toku rozwoju, także w dorosłości</td></tr>
+      <tr><th>Czy się zmienia?</th><td class="ukryj">względnie stały, zmienia się powoli</td><td class="ukryj">bardziej podatna na zmiany</td></tr>
+      <tr><th>Czego dotyczy?</th><td class="ukryj">formy zachowania: <strong>jak?</strong></td><td class="ukryj">także treści i kierunku: <strong>co? dlaczego?</strong></td></tr>
+      <tr><th>Czy występuje u zwierząt?</th><td class="ukryj">tak, cechy temperamentu mają u nich odpowiedniki</td><td class="ukryj">w tym ujęciu nie, osobowość przypisuje się ludziom</td></tr>
+    </tbody>
+  </table>
+  <aside class="ramka" data-typ="pulapka">
+    <p>Nie pisz, że temperament jest <strong>niezmienny</strong>. Jest względnie stały: pod wpływem dojrzewania i środowiska zmienia się, tylko wolniej niż inne właściwości.</p>
+    <p>Nie pisz też, że temperament to jedno, a osobowość drugie. Temperament należy do osobowości.</p>
+  </aside>
+  <h3>Temperament czy inny składnik osobowości?</h3>
+  <div class="interakcja" id="i-temperament-osobowosc"></div>
+  <div class="pytanie" id="q-osobowosc-temperament" data-typ="porownaj">
+    <p>Czym osobowość różni się od temperamentu? Podaj co najmniej trzy różnice.</p>
+    <div class="odpowiedz">
+      <p>Temperament jest częścią osobowości, a osobowość pojęciem szerszym.</p>
+      <ul>
+        <li>Źródło: temperament ma głównie podłoże biologiczne i genetyczne, na osobowość silnie wpływają też doświadczenie, kultura i socjalizacja.</li>
+        <li>Początek: temperament widać już u niemowląt, osobowość kształtuje się w toku rozwoju.</li>
+        <li>Trwałość: temperament jest względnie stały, osobowość bardziej podatna na zmiany.</li>
+        <li>Treść: temperament mówi, jak ktoś się zachowuje (siła, tempo), a osobowość także, dlaczego (motywacja, wartości, cele).</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="badania-leksykalne" data-tytul="Badania leksykalne: osobowość zapisana w języku">
+  <p>Wróćmy do współlokatorki. Skoro ludzie od dawna muszą się nawzajem oceniać, to na każdą ważną różnicę prędzej czy później powstaje słowo. To założenie nazywa się <strong><span class="pojecie" data-p="hipoteza-leksykalna">hipotezą leksykalną</span></strong>. Pomysł pochodzi od Francisa Galtona z lat 80. XIX wieku, a później sformułowali go po swojemu Raymond Cattell i Lewis Goldberg.</p>
+  <p>Żeby poznać podstawowe wymiary osobowości, można więc zacząć od <strong>słownika</strong>. Tak robią <strong><span class="pojecie" data-p="badania-leksykalne">badania leksykalne</span></strong>.</p>
+  <h3>Allport i Odbert: 17 953 słowa</h3>
+  <p>W 1936 roku Gordon Allport i Henry Odbert wypisali ze słownika <em>Webster’s New International Dictionary</em> 17 953 wyrazy opisujące człowieka. Podzielili je na cztery kategorie:</p>
+  <ol>
+    <li><strong>stałe tendencje w zachowaniu</strong>, czyli neutralne nazwy cech osobowości, na przykład „dokładny”;</li>
+    <li><strong>aktualne stany i zachowania</strong>, na przykład „zawstydzony”;</li>
+    <li><strong>oceny postępowania i wpływ na innych</strong>, na przykład „anormalny”;</li>
+    <li><strong>ciało, zdolności i rozwój</strong>, na przykład „zdolny”.</li>
+  </ol>
+  <p>Do dalszych badań weszła tylko pierwsza kategoria: <strong>4504 słowa</strong>. Osobowość opisują przecież cechy, które się powtarzają, a nie chwilowy wstyd.</p>
+  <h3>Od tysięcy słów do pięciu czynników</h3>
+  <p data-zakres="podstawa">Kilku tysięcy słów nie da się używać jako modelu. Pomaga <span class="pojecie" data-p="analiza-czynnikowa">analiza czynnikowa</span>: statystyczna metoda, która sprawdza, które cechy występują u ludzi razem, i zastępuje je jednym ukrytym wymiarem, czyli <strong>czynnikiem</strong>.</p>
+  <figure class="schemat" data-zakres="podstawa">
+    <svg viewBox="0 0 400 300" style="max-width:500px" role="img" aria-label="Sześć zachowań po lewej łączy się w dwa czynniki po prawej. Zagaduje obcych, dużo mówi i lubi imprezy prowadzą do ekstrawersji. Robi listy zadań, oddaje na czas i sprząta biurko prowadzą do sumienności.">
+      <rect class="s-tlo" x="0" y="0" width="400" height="300" rx="10"/>
+      <g class="s-tekst" font-size="16">
+        <text class="s-tekst" x="16" y="45">zagaduje obcych</text>
+        <text class="s-tekst" x="16" y="80">dużo mówi</text>
+        <text class="s-tekst" x="16" y="115">lubi imprezy</text>
+        <text class="s-tekst" x="16" y="190">robi listy zadań</text>
+        <text class="s-tekst" x="16" y="225">oddaje na czas</text>
+        <text class="s-tekst" x="16" y="260">sprząta biurko</text>
+      </g>
+      <path class="s-linia" d="M148 40 L240 70 M148 75 L240 75 M148 110 L240 80" fill="none"/>
+      <path class="s-linia" d="M148 185 L240 215 M148 220 L240 220 M148 255 L240 225" fill="none"/>
+      <rect class="s-pole2" x="242" y="46" width="144" height="58" rx="10"/>
+      <text class="s-tekst" x="314" y="81" font-size="17" text-anchor="middle">ekstrawersja</text>
+      <rect class="s-pole2" x="242" y="191" width="144" height="58" rx="10"/>
+      <text class="s-tekst" x="314" y="226" font-size="17" text-anchor="middle">sumienność</text>
+    </svg>
+    <figcaption>Osoby, które zagadują obcych, zwykle też dużo mówią i lubią imprezy. Zamiast trzech opisów wystarczy jeden wymiar.</figcaption>
+  </figure>
+  <p>Lista Allporta i Odberta stała się punktem wyjścia dla kolejnych badaczy:</p>
+  <ol class="os-czasu">
+    <li><b>1936</b> Allport i Odbert wypisują ze słownika 17 953 wyrazy.</li>
+    <li><b>1943</b> Raymond Cattell zaczyna pracę na tej liście. Z czasem, dzięki analizie czynnikowej, dochodzi do 16 czynników.</li>
+    <li><b>1961</b> Ernest Tupes i Raymond Christal ogłaszają, że w ośmiu próbach stale otrzymywali pięć czynników.</li>
+    <li><b>1963</b> Warren Norman powtarza ten wynik i porządkuje nazwy czynników.</li>
+    <li><b>1981</b> Lewis Goldberg nadaje im nazwę „Wielka Piątka”.</li>
+  </ol>
+  <p>Podobne wyniki uzyskano w języku angielskim, niemieckim i holenderskim. W innych językach powtórzyć Wielką Piątkę było trudniej. Niektórzy otrzymywali sześć, siedem albo więcej czynników. Z tych kłopotów wyrośnie <a href="#hexaco">model HEXACO</a>.</p>
+  <div class="pytanie" id="q-hipoteza-leksykalna" data-typ="wyjasnij">
+    <p>Na czym polega hipoteza leksykalna i jak wykorzystali ją Allport i Odbert?</p>
+    <div class="odpowiedz">
+      <p>Hipoteza leksykalna zakłada, że najważniejsze różnice między ludźmi są utrwalone w języku: im ważniejsza cecha, tym większa szansa, że istnieje na nią słowo. Dlatego osobowość można badać, zaczynając od słownika.</p>
+      <p>Allport i Odbert (1936) wypisali ze słownika Webstera 17 953 wyrazy opisujące człowieka i podzielili je na cztery kategorie. Do badań weszły 4504 słowa z pierwszej, czyli nazwy stałych tendencji w zachowaniu. Tak zaczęły się badania leksykalne.</p>
+    </div>
+  </div>
+</section>
+
+<section id="leksykalne-a-czynnikowe" data-tytul="Badania leksykalne a czynnikowe">
+  <p>Drugi sposób to <strong><span class="pojecie" data-p="badania-czynnikowe">badania czynnikowe</span></strong>. Tu badacze nie zaczynają od słownika, tylko od tego, jak ludzie wypadają w testach, kwestionariuszach i obserwacjach. W tych wynikach szukają ukrytych wymiarów.</p>
+  <figure class="schemat">
+    <svg viewBox="0 0 400 390" style="max-width:500px" role="img" aria-label="Dwie drogi do modelu osobowości. Leksykalna: słownik, potem przymiotniki. Czynnikowa: testy i kwestionariusze, potem wyniki badanych. Obie przechodzą przez analizę czynnikową. Leksykalna prowadzi do pięciu czynników, czynnikowa na przykład do 16 czynników Cattella i 3 Eysencka.">
+      <rect class="s-tlo" x="0" y="0" width="400" height="390" rx="10"/>
+      <text class="s-tekst" font-weight="700" x="102" y="30" font-size="17" text-anchor="middle">leksykalne</text>
+      <text class="s-tekst" font-weight="700" x="298" y="30" font-size="17" text-anchor="middle">czynnikowe</text>
+      <rect class="s-pole" x="14" y="44" width="176" height="50" rx="10"/><text class="s-tekst" x="102" y="75" font-size="16" text-anchor="middle">słownik</text>
+      <rect class="s-pole" x="210" y="44" width="176" height="50" rx="10"/><text class="s-tekst" x="298" y="75" font-size="16" text-anchor="middle">testy, obserwacje</text>
+      <line class="s-strzalka" x1="102" y1="98" x2="102" y2="122"/><line class="s-strzalka" x1="298" y1="98" x2="298" y2="122"/>
+      <rect class="s-pole" x="14" y="124" width="176" height="50" rx="10"/><text class="s-tekst" x="102" y="155" font-size="16" text-anchor="middle">przymiotniki</text>
+      <rect class="s-pole" x="210" y="124" width="176" height="50" rx="10"/><text class="s-tekst" x="298" y="155" font-size="16" text-anchor="middle">wyniki badanych</text>
+      <line class="s-strzalka" x1="102" y1="178" x2="102" y2="206"/><line class="s-strzalka" x1="298" y1="178" x2="298" y2="206"/>
+      <rect class="s-pole2" x="14" y="208" width="372" height="54" rx="10"/><text class="s-tekst" x="200" y="241" font-size="18" text-anchor="middle">analiza czynnikowa</text>
+      <line class="s-strzalka" x1="102" y1="266" x2="102" y2="294"/><line class="s-strzalka" x1="298" y1="266" x2="298" y2="294"/>
+      <rect class="s-pole" x="14" y="296" width="176" height="78" rx="10"/><text class="s-tekst" x="102" y="330" font-size="16" text-anchor="middle">pięć czynników</text><text class="s-tekst-mute" x="102" y="354" font-size="16" text-anchor="middle">Wielka Piątka</text>
+      <rect class="s-pole" x="210" y="296" width="176" height="78" rx="10"/><text class="s-tekst" x="298" y="330" font-size="16" text-anchor="middle">np. 16 (Cattell)</text><text class="s-tekst" x="298" y="354" font-size="16" text-anchor="middle">albo 3 (Eysenck)</text>
+    </svg>
+    <figcaption>Obie drogi przechodzą przez analizę czynnikową. Różni je to, co się do niej wkłada: słowa albo wyniki badań.</figcaption>
+  </figure>
+  <p>Lista zagadnień odsyła przy tym punkcie do tabeli z materiałów z zajęć. Oto jej treść, zapisana własnymi słowami.</p>
+  <table class="porownanie" data-tytul="Badania leksykalne a czynnikowe">
+    <thead><tr><th>Aspekt</th><th>Badania leksykalne</th><th>Badania czynnikowe</th></tr></thead>
+    <tbody>
+      <tr><th>Punkt wyjścia</th><td class="ukryj">język naturalny: przymiotniki i określenia, którymi opisujemy ludzi</td><td class="ukryj">dane empiryczne: wyniki testów, kwestionariuszy i obserwacji zachowania</td></tr>
+      <tr><th>Cel</th><td class="ukryj">znaleźć podstawowe wymiary osobowości zawarte w języku</td><td class="ukryj">wykryć ukryte (latentne) wymiary osobowości za pomocą statystyki</td></tr>
+      <tr><th>Metoda</th><td class="ukryj">wybór tysięcy przymiotników, potem analiza czynnikowa materiału językowego</td><td class="ukryj">analiza czynnikowa wyników testów i kwestionariuszy</td></tr>
+      <tr><th>Badacze</th><td class="ukryj">Allport, Odbert, Cattell na początku pracy, potem Norman i Goldberg</td><td class="ukryj">Cattell, Eysenck, Costa i McCrae (kwestionariusz NEO-PI-R)</td></tr>
+      <tr><th>Rezultat</th><td class="ukryj">Wielka Piątka, czyli czynniki I–V, punkt wyjścia dla modelu OCEAN</td><td class="ukryj">modele czynnikowe, np. 16 czynników Cattella i 3 czynniki Eysencka</td></tr>
+      <tr><th>Założenie</th><td class="ukryj">język odzwierciedla najważniejsze różnice między ludźmi</td><td class="ukryj">cechy to konstrukty psychologiczne, o których wnioskuje się z zachowania i testów</td></tr>
+    </tbody>
+  </table>
+  <p>Trzy czynniki Eysencka to ekstrawersja, neurotyczność i psychotyzm.</p>
+  <aside class="ramka" data-typ="pulapka">
+    <p>Nazwy są mylące. Badania leksykalne <strong>też korzystają z analizy czynnikowej</strong>. Różnica leży w materiale: słowa albo wyniki testów.</p>
+    <p><strong>Cattell jest w obu kolumnach.</strong> Zaczął od słów z listy Allporta i Odberta, a potem budował kwestionariusze.</p>
+    <p><strong>Allport zapoczątkował badania leksykalne, ale analizy czynnikowej nie chciał.</strong> Interesowała go niepowtarzalna osobowość konkretnego człowieka, a porównywanie ludzi na wspólnych wymiarach jej nie pokazuje.</p>
+  </aside>
+  <h3>Które to badania?</h3>
+  <div class="interakcja" id="i-badania"></div>
+  <div class="pytanie" id="q-leksykalne-czynnikowe" data-typ="porownaj">
+    <p>Porównaj badania leksykalne i czynnikowe nad osobowością: punkt wyjścia, metoda, badacze, rezultat.</p>
+    <div class="odpowiedz">
+      <p><strong>Leksykalne</strong> wychodzą od języka naturalnego. Badacze wybierają przymiotniki opisujące ludzi i poddają je analizie czynnikowej. Przedstawiciele: Allport i Odbert, początkowo Cattell, potem Norman i Goldberg. Rezultat: Wielka Piątka.</p>
+      <p><strong>Czynnikowe</strong> wychodzą od danych empirycznych: wyników testów, kwestionariuszy i obserwacji. Analizie czynnikowej poddają te wyniki. Przedstawiciele: Cattell, Eysenck, Costa i McCrae. Rezultat: na przykład 16 czynników Cattella i 3 czynniki Eysencka.</p>
+      <p>Wspólna jest metoda statystyczna, a różny materiał, na którym się jej używa.</p>
+    </div>
+  </div>
+</section>
+
+<section id="model-piecioczynnikowy" data-tytul="Model pięcioczynnikowy">
+  <p><span class="pojecie" data-p="wielka-piatka">Wielka Piątka</span> to w potocznym użyciu skrót myślowy. Kryją się pod nim dwie tradycje, które doszły do bardzo podobnego wyniku:</p>
+  <ul>
+    <li><strong>leksykalna: model Wielkiej Piątki (Big Five).</strong> Goldberg pracował na przymiotnikach. Czynniki mają numery od I do V.</li>
+    <li><strong>psychometryczna: <span class="pojecie" data-p="pmo">pięcioczynnikowy model osobowości</span> (PMO, Five Factor Model, OCEAN).</strong> Paul Costa i Robert McCrae pracowali na kwestionariuszach, czyli na zdaniach, a nie pojedynczych słowach.</li>
+  </ul>
+  <p>Costa i McCrae zaczęli od trzech czynników: neurotyczności, ekstrawersji i otwartości. Stąd nazwa ich kwestionariusza, <strong>NEO</strong>. Dwa następne, ugodowość i sumienność, dodali pod wpływem badań leksykalnych.</p>
+  <h3>Pięć wymiarów</h3>
+  <p>Od pierwszych liter angielskich nazw powstał skrót <strong>OCEAN</strong>.</p>
+  <table class="porownanie" data-tytul="Pięć wymiarów osobowości">
+    <thead><tr><th>Wymiar</th><th>Wysoki wynik</th><th>Niski wynik</th></tr></thead>
+    <tbody>
+      <tr><th>O: otwartość na doświadczenie</th><td class="ukryj">wyobraźnia, ciekawość, szukanie nowości, wrażliwość na sztukę</td><td class="ukryj">trzymanie się tego, co znane i konwencjonalne</td></tr>
+      <tr><th>C: sumienność</th><td class="ukryj">porządek, dyscyplina, wytrwałość, dążenie do osiągnięć</td><td class="ukryj">niedbałość, spontaniczność, brak jasnych celów</td></tr>
+      <tr><th>E: ekstrawersja</th><td class="ukryj">towarzyskość, asertywność, energia, optymizm</td><td class="ukryj">powściągliwość, potrzeba bycia samemu</td></tr>
+      <tr><th>A: ugodowość</th><td class="ukryj">życzliwość, zaufanie, współpraca, skromność</td><td class="ukryj">chłód, podejrzliwość, rywalizacja, skłonność do konfrontacji</td></tr>
+      <tr><th>N: neurotyczność</th><td class="ukryj">lęk, gniew, napięcie, trudność w znoszeniu stresu</td><td class="ukryj">spokój, opanowanie, odporność na stres</td></tr>
+    </tbody>
+  </table>
+  <h3>Jak czytać wyniki</h3>
+  <ul>
+    <li><strong>Każdy ma wszystkie pięć wymiarów</strong>, tylko w różnym nasileniu. Wynik może być niski, średni albo wysoki. To pozycja na skali, a nie typ człowieka.</li>
+    <li>Pięć wyników razem tworzy <strong>profil osobowości</strong>. Na przykład ktoś jest ciekawy świata i towarzyski, a przy tym mało zorganizowany i skłonny do zamartwiania się.</li>
+    <li>Model jest <strong>hierarchiczny</strong>: każdy z pięciu wymiarów ma sześć węższych składników, razem 30. W skład ekstrawersji wchodzi na przykład towarzyskość, aktywność i asertywność.</li>
+  </ul>
+  <p>Składniki mierzy pełny kwestionariusz <strong>NEO-PI-R</strong> (240 pozycji). Krótszy <strong>NEO-FFI</strong> (60 pozycji) daje tylko pięć wyników ogólnych.</p>
+  <aside class="ramka" data-typ="polacz">
+    <p>Tu spotykają się osobowość i temperament. Strelau i Zawadzki doszli do wniosku, że <strong>ekstrawersja i neurotyczność</strong> należą do temperamentu, a otwartość, ugodowość i sumienność do <strong>charakteru</strong>.</p>
+  </aside>
+  <h3>Który to wymiar?</h3>
+  <div class="interakcja" id="i-ocean"></div>
+  <div class="pytanie" id="q-piec-wymiarow" data-typ="definicja">
+    <p>Wymień pięć wymiarów osobowości w modelu Costy i McCrae’a (OCEAN) i przy każdym napisz, czym wyróżnia się osoba z wysokim wynikiem.</p>
+    <div class="odpowiedz">
+      <ul>
+        <li>Otwartość na doświadczenie: ciekawość, wyobraźnia, szukanie nowości.</li>
+        <li>Sumienność: porządek, dyscyplina, wytrwałość.</li>
+        <li>Ekstrawersja: towarzyskość, asertywność, energia.</li>
+        <li>Ugodowość: życzliwość, zaufanie, współpraca.</li>
+        <li>Neurotyczność: lęk, gniew, mała odporność na stres.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="pytanie" id="q-big-five-pmo" data-typ="porownaj">
+    <p>Czym różni się Wielka Piątka Goldberga od pięcioczynnikowego modelu osobowości Costy i McCrae’a?</p>
+    <div class="odpowiedz">
+      <p>Pochodzą z dwóch tradycji. Wielka Piątka Goldberga jest z tradycji leksykalnej, opiera się na przymiotnikach, a czynniki mają numery I–V. Model Costy i McCrae’a (Five Factor Model, OCEAN) jest z tradycji psychometrycznej i opiera się na kwestionariuszach, takich jak NEO-PI-R. Liczba i sens wymiarów są bardzo podobne, dlatego na co dzień oba nazywa się Wielką Piątką.</p>
+    </div>
+  </div>
+</section>
+
+<section id="hexaco" data-tytul="Model HEXACO">
+  <p>Na początku XXI wieku Michael Ashton i Kibeom Lee jeszcze raz przeanalizowali badania leksykalne z różnych języków. Zauważyli, że w części z nich, między innymi we włoskim, węgierskim, francuskim i koreańskim, wynik jest inny niż Wielka Piątka: pojawia się sześć czynników albo miejsce piątego zajmuje coś nowego.</p>
+  <p>Tym czymś był zestaw słów, który nie pasował do żadnego z pięciu znanych wymiarów: szczery, uczciwy, skromny, bezinteresowny. Układał się w osobny czynnik, <strong><span class="pojecie" data-p="uczciwosc-pokora">uczciwość–pokorę</span></strong>. Najtrudniej było go znaleźć w języku angielskim, ale w końcu i tam się udało. W Polsce pierwsze badanie, Piotra Szaroty, dopuszczało zarówno pięć, jak i sześć czynników, a późniejsze, Gorbaniuka i współpracowników, wyraźnie poparło HEXACO.</p>
+  <p>Tak powstał model sześcioczynnikowy <strong><span class="pojecie" data-p="hexaco">HEXACO</span></strong>, dziś najpoważniejsza alternatywa dla Wielkiej Piątki. Nazwa to litery z angielskich nazw wymiarów. Przy ekstrawersji użyto drugiej litery (e<strong>X</strong>traversion), a „E” oznacza tu emocjonalność. Kliknij litery.</p>
+  <div class="eksplorator">
+    <figure class="schemat">
+      <svg viewBox="0 0 440 300" role="img" aria-label="Sześć pól z literami H, E, X, A, C, O. H to uczciwość–pokora, E emocjonalność, X ekstrawersja, A ugodowość, C sumienność, O otwartość.">
+        <rect class="s-tlo" x="0" y="0" width="440" height="300" rx="10"/>
+        <g data-pokaz="h"><rect class="s-pole2" x="12" y="14" width="202" height="84" rx="10"/><text class="s-tekst" font-weight="700" x="113" y="50" font-size="26" text-anchor="middle">H</text><text class="s-tekst" x="113" y="80" font-size="17" text-anchor="middle">uczciwość–pokora</text></g>
+        <g data-pokaz="e"><rect class="s-pole" x="226" y="14" width="202" height="84" rx="10"/><text class="s-tekst" font-weight="700" x="327" y="50" font-size="26" text-anchor="middle">E</text><text class="s-tekst" x="327" y="80" font-size="17" text-anchor="middle">emocjonalność</text></g>
+        <g data-pokaz="x"><rect class="s-pole" x="12" y="108" width="202" height="84" rx="10"/><text class="s-tekst" font-weight="700" x="113" y="144" font-size="26" text-anchor="middle">X</text><text class="s-tekst" x="113" y="174" font-size="17" text-anchor="middle">ekstrawersja</text></g>
+        <g data-pokaz="a"><rect class="s-pole" x="226" y="108" width="202" height="84" rx="10"/><text class="s-tekst" font-weight="700" x="327" y="144" font-size="26" text-anchor="middle">A</text><text class="s-tekst" x="327" y="174" font-size="17" text-anchor="middle">ugodowość</text></g>
+        <g data-pokaz="c"><rect class="s-pole" x="12" y="202" width="202" height="84" rx="10"/><text class="s-tekst" font-weight="700" x="113" y="238" font-size="26" text-anchor="middle">C</text><text class="s-tekst" x="113" y="268" font-size="17" text-anchor="middle">sumienność</text></g>
+        <g data-pokaz="o"><rect class="s-pole" x="226" y="202" width="202" height="84" rx="10"/><text class="s-tekst" font-weight="700" x="327" y="238" font-size="26" text-anchor="middle">O</text><text class="s-tekst" x="327" y="268" font-size="17" text-anchor="middle">otwartość</text></g>
+      </svg>
+      <figcaption>Sześć wymiarów HEXACO. Uczciwości–pokory nie ma jako osobnego wymiaru w modelu pięcioczynnikowym.</figcaption>
+    </figure>
+    <div class="eksp-info" data-klucz="start"><p>Wybierz jedną z sześciu liter.</p></div>
+    <div class="eksp-info" data-klucz="h" data-etykieta="H: uczciwość–pokora"><h3>H: uczciwość–pokora</h3><p>Moralna strona osobowości.</p><p><strong>Wysoki wynik:</strong> szczerość, uczciwość, skromność. Taka osoba nie wykorzystuje innych i nie zabiega o luksus ani status.</p><p><strong>Niski wynik:</strong> manipulowanie, łamanie zasad, gdy się to opłaca, i przekonanie, że należy się szczególne traktowanie.</p></div>
+    <div class="eksp-info" data-klucz="e" data-etykieta="E: emocjonalność"><h3>E: emocjonalność</h3><p><strong>Wysoki wynik:</strong> silny lęk w obliczu zagrożenia, potrzeba wsparcia, łatwe przywiązywanie się, empatia i wrażliwość.</p><p><strong>Niski wynik:</strong> mała podatność na strach, rzadka potrzeba wsparcia, większy dystans do innych.</p></div>
+    <div class="eksp-info" data-klucz="x" data-etykieta="X: ekstrawersja"><h3>X: ekstrawersja</h3><p><strong>Wysoki wynik:</strong> pewność siebie, energia, pozytywne nastawienie, swoboda w kontaktach i w centrum uwagi.</p><p><strong>Niski wynik:</strong> skrępowanie w centrum uwagi, mniejsza potrzeba życia towarzyskiego, mniej energii.</p></div>
+    <div class="eksp-info" data-klucz="a" data-etykieta="A: ugodowość"><h3>A: ugodowość (przeciwieństwo złości)</h3><p><strong>Wysoki wynik:</strong> cierpliwość, wyrozumiałość, wybaczanie, skłonność do kompromisu, panowanie nad złością.</p><p><strong>Niski wynik:</strong> chowanie urazy, surowe ocenianie innych, upór, łatwe wpadanie w złość.</p></div>
+    <div class="eksp-info" data-klucz="c" data-etykieta="C: sumienność"><h3>C: sumienność</h3><p><strong>Wysoki wynik:</strong> organizacja, dyscyplina, dokładność, rozważne decyzje.</p><p><strong>Niski wynik:</strong> mała dbałość o porządek i plan, unikanie wymagających zadań, impulsywne decyzje.</p></div>
+    <div class="eksp-info" data-klucz="o" data-etykieta="O: otwartość"><h3>O: otwartość na doświadczenie</h3><p><strong>Wysoki wynik:</strong> ciekawość świata, kreatywność, zainteresowanie sztuką, przyrodą i nietypowymi pomysłami.</p><p><strong>Niski wynik:</strong> mniejsza ciekawość, słabe zainteresowanie sztuką, ostrożność wobec niekonwencjonalnych pomysłów.</p></div>
+  </div>
+  <p>HEXACO także jest modelem <strong>hierarchicznym</strong>: każdy z sześciu wymiarów ma cztery węższe aspekty. W uczciwości–pokorze są to <strong>szczerość, prawość, unikanie chciwości i skromność</strong>. Do pomiaru służy kwestionariusz <strong>HEXACO-PI</strong> i jego poprawiona wersja HEXACO-PI-R. Osoba badana zaznacza, jak bardzo zgadza się z kolejnymi zdaniami o sobie.</p>
+  <h3>Który to wymiar HEXACO?</h3>
+  <div class="interakcja" id="i-hexaco"></div>
+  <div class="pytanie" id="q-hexaco" data-typ="definicja">
+    <p>Scharakteryzuj model HEXACO: kto go stworzył, na jakiej podstawie i jakie ma wymiary?</p>
+    <div class="odpowiedz">
+      <p>Autorami są Michael Ashton i Kibeom Lee. Na początku XXI wieku ponownie przeanalizowali badania leksykalne z wielu języków i znaleźli szósty czynnik.</p>
+      <p>Wymiary: uczciwość–pokora (H), emocjonalność (E), ekstrawersja (X), ugodowość (A), sumienność (C), otwartość na doświadczenie (O). Model jest hierarchiczny, bo każdy wymiar ma cztery węższe aspekty. Mierzy je kwestionariusz HEXACO-PI.</p>
+    </div>
+  </div>
+</section>
+
+<section id="roznice" data-tytul="HEXACO a model pięcioczynnikowy: różnice">
+  <p>Najprostsza odpowiedź brzmi: sześć wymiarów zamiast pięciu. HEXACO nie jest jednak Wielką Piątką z dopisaną uczciwością. Zmieniła się też treść dwóch „starych” wymiarów. Przełącz model i zobacz, gdzie trafiają te same opisy.</p>
+  <div class="interakcja" id="i-przenosiny"></div>
+  <h3>Trzy zmiany</h3>
+  <ol>
+    <li><strong>Uczciwość–pokora jest osobno.</strong> W modelu pięcioczynnikowym te treści są rozproszone, głównie w ugodowości, częściowo w sumienności.</li>
+    <li><strong>Złość zmieniła miejsce.</strong> W modelu pięcioczynnikowym drażliwość i gniew należą do neurotyczności. W HEXACO są niskim biegunem ugodowości.</li>
+    <li><strong>Zamiast neurotyczności jest <span class="pojecie" data-p="emocjonalnosc-hexaco">emocjonalność</span>.</strong> Został lęk, a doszły wrażliwość, przywiązanie i potrzeba wsparcia. Złości już w niej nie ma.</li>
+  </ol>
+  <table class="porownanie" data-tytul="Model pięcioczynnikowy a HEXACO">
+    <thead><tr><th>Co porównujemy</th><th>Model pięcioczynnikowy</th><th>HEXACO</th></tr></thead>
+    <tbody>
+      <tr><th>Autorzy</th><td class="ukryj">Costa i McCrae; w tradycji leksykalnej Goldberg</td><td class="ukryj">Ashton i Lee</td></tr>
+      <tr><th>Liczba wymiarów</th><td class="ukryj">5, każdy z 6 składnikami</td><td class="ukryj">6, każdy z 4 aspektami</td></tr>
+      <tr><th>Uczciwość, skromność</th><td class="ukryj">brak osobnego wymiaru, treść w ugodowości i częściowo w sumienności</td><td class="ukryj">osobny wymiar: uczciwość–pokora</td></tr>
+      <tr><th>Lęk</th><td class="ukryj">w neurotyczności, razem z napięciem, drażliwością i podatnością na stres</td><td class="ukryj">w emocjonalności, razem z wrażliwością, przywiązaniem i potrzebą wsparcia</td></tr>
+      <tr><th>Złość</th><td class="ukryj">w neurotyczności</td><td class="ukryj">niski biegun ugodowości</td></tr>
+      <tr><th>Ugodowość</th><td class="ukryj">życzliwość, zaufanie, współpraca, troska o innych</td><td class="ukryj">cierpliwość, wyrozumiałość, wybaczanie, panowanie nad złością</td></tr>
+      <tr><th>Co prawie bez zmian</th><td class="ukryj" colspan="2">ekstrawersja, sumienność, otwartość na doświadczenie</td></tr>
+    </tbody>
+  </table>
+  <aside class="ramka" data-typ="pulapka">
+    <p><strong>Uczciwość–pokora a ugodowość w HEXACO.</strong> Obie sprzyjają dobrym relacjom, ale w innych chwilach.</p>
+    <p>Uczciwość–pokora: masz okazję zyskać <strong>cudzym kosztem</strong> i z niej nie korzystasz. Ugodowość: to <strong>ktoś inny</strong> zawinił albo cię prowokuje, a ty reagujesz cierpliwie i wybaczasz.</p>
+  </aside>
+  <h3>Po co szósty wymiar</h3>
+  <p>Ashton i Lee uważają, że ich model lepiej wyjaśnia pewne zjawiska. Najważniejszy przykład to <strong><span class="pojecie" data-p="mroczna-triada">mroczna triada</span></strong>: psychopatia, makiawelizm i narcyzm. Wszystkie trzy silnie i <strong>ujemnie</strong> wiążą się z uczciwością–pokorą. Im niższa uczciwość–pokora, tym więcej tych cech. Model bez osobnego wymiaru moralnego nie pokazuje tego tak wyraźnie.</p>
+  <p>Trzy wymiary HEXACO autorzy powiązali też z dwoma rodzajami <strong>altruizmu</strong>, które opisują biolodzy ewolucyjni:</p>
+  <ul>
+    <li><strong>altruizm odwzajemniony</strong>: pomagam komuś, kto prawdopodobnie kiedyś pomoże mnie;</li>
+    <li><strong>altruizm krewniaczy</strong>: pomagam krewnym, bo mamy część wspólnych genów.</li>
+  </ul>
+  <p data-zrodlo="spoza">Z altruizmem odwzajemnionym łączą się uczciwość–pokora i ugodowość, a z krewniaczym emocjonalność.</p>
+  <div class="pytanie" id="q-hexaco-a-piatka" data-typ="porownaj">
+    <p>Jakie są różnice między modelem HEXACO a modelem pięcioczynnikowym? Podaj co najmniej trzy.</p>
+    <div class="odpowiedz">
+      <ul>
+        <li>HEXACO ma sześć wymiarów, model pięcioczynnikowy pięć.</li>
+        <li>Uczciwość–pokora jest w HEXACO osobnym wymiarem. W modelu pięcioczynnikowym jej treść mieści się w ugodowości i częściowo w sumienności.</li>
+        <li>Złość i drażliwość w modelu pięcioczynnikowym należą do neurotyczności, a w HEXACO do niskiej ugodowości.</li>
+        <li>Zamiast neurotyczności jest emocjonalność: lęk, wrażliwość, przywiązanie i potrzeba wsparcia.</li>
+        <li>HEXACO lepiej wyjaśnia mroczną triadę, bo jej cechy wiążą się z niską uczciwością–pokorą.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="pytanie" id="q-h-czy-a" data-typ="zastosuj">
+    <p>Kolega pożyczył od Leny notatki i je zgubił. Lena nie robi mu wyrzutów. Na tym samym kolokwium może niezauważenie ściągnąć, ale tego nie robi. Które wymiary HEXACO widać w tych zachowaniach?</p>
+    <div class="odpowiedz">
+      <p>Brak wyrzutów wobec kolegi to wysoka <strong>ugodowość</strong>: cierpliwość i wybaczanie, gdy zawinił ktoś inny.</p>
+      <p>Rezygnacja ze ściągania to wysoka <strong>uczciwość–pokora</strong>: Lena mogłaby zyskać nieuczciwie i tego nie robi.</p>
+    </div>
+  </div>
+</section>
+
+<section id="sciaga" class="sciaga" data-tytul="Ściąga">
+  <ul>
+    <li><strong>Osobowość (Allport, 1937):</strong> dynamiczna organizacja wewnątrz jednostki, obejmująca te układy psychofizyczne, które decydują o specyficznych dla niej sposobach przystosowania do środowiska.</li>
+    <li><strong>Temperament a osobowość:</strong> temperament to część osobowości. Głównie biologia, od niemowlęctwa, względnie stały, mówi „jak”. Osobowość: także doświadczenie i kultura, kształtuje się przez całe życie, mówi też „dlaczego”.</li>
+    <li><strong>Hipoteza leksykalna:</strong> ważne różnice między ludźmi są zapisane w języku. Allport i Odbert (1936): 17 953 słowa, 4 kategorie, do badań 4504 nazwy stałych cech.</li>
+    <li><strong>Leksykalne:</strong> od języka, analiza czynnikowa przymiotników, Norman i Goldberg, Wielka Piątka.</li>
+    <li><strong>Czynnikowe:</strong> od wyników testów i kwestionariuszy, analiza czynnikowa wyników, Cattell (16), Eysenck (3), Costa i McCrae.</li>
+    <li><strong>Model pięcioczynnikowy (OCEAN):</strong> otwartość, sumienność, ekstrawersja, ugodowość, neurotyczność. Pozycja na skali, nie typ. Kwestionariusze: NEO-PI-R i NEO-FFI.</li>
+    <li><strong>HEXACO (Ashton i Lee):</strong> uczciwość–pokora, emocjonalność, ekstrawersja, ugodowość, sumienność, otwartość. Sześć wymiarów po cztery aspekty.</li>
+    <li><strong>Różnice:</strong> osobna uczciwość–pokora; złość przeniesiona z neurotyczności do niskiej ugodowości; emocjonalność zamiast neurotyczności; lepsze wyjaśnienie mrocznej triady.</li>
+  </ul>
+</section>
+
+<script>
+(() => {
+  const cwiczenia = {
+    "i-temperament-osobowosc": {
+      "opcje": [
+        [
+          "t",
+          "temperament"
+        ],
+        [
+          "o",
+          "inny składnik osobowości"
+        ]
+      ],
+      "zdania": [
+        {
+          "t": "Niemowlę od pierwszych tygodni gwałtownie płacze przy każdym nagłym dźwięku. Jego siostra w tym wieku prawie nie reagowała.",
+          "o": "t",
+          "u": "Chodzi o siłę reakcji, a różnicę widać już u niemowląt."
+        },
+        {
+          "t": "Ktoś odrzuca lepiej płatną pracę, bo firma oszukuje klientów.",
+          "o": "o",
+          "u": "O decyzji zdecydowały wartości. To odpowiedź na pytanie „dlaczego?”."
+        },
+        {
+          "t": "Ktoś mówi szybko i bez trudu przeskakuje z jednej czynności na drugą.",
+          "o": "t",
+          "u": "To tempo zachowania, czyli jego forma: „jak?”, a nie „dlaczego?”."
+        },
+        {
+          "t": "Po roku wolontariatu ktoś nabiera przekonania, że starszym sąsiadom trzeba pomagać.",
+          "o": "o",
+          "u": "To przekonanie, które ukształtowało się przez doświadczenie."
+        },
+        {
+          "t": "Jeden pies kuli się przy każdym hałasie, drugi spokojnie śpi.",
+          "o": "t",
+          "u": "Różnice w sile reakcji występują także u zwierząt."
+        },
+        {
+          "t": "Ktoś uczy się po nocach, bo chce jako pierwsza osoba w rodzinie skończyć studia.",
+          "o": "o",
+          "u": "To cel i motywacja, a one wykraczają poza temperament."
+        }
+      ]
+    },
+    "i-badania": {
+      "opcje": [
+        [
+          "l",
+          "leksykalne"
+        ],
+        [
+          "c",
+          "czynnikowe"
+        ]
+      ],
+      "zdania": [
+        {
+          "t": "Praca zaczyna się od wypisania ze słownika przymiotników, którymi można opisać człowieka.",
+          "o": "l",
+          "u": "Punktem wyjścia jest język. Tak zrobili Allport i Odbert."
+        },
+        {
+          "t": "Setki osób wypełniają kwestionariusz. Badacze sprawdzają, które odpowiedzi idą ze sobą w parze.",
+          "o": "c",
+          "u": "Punktem wyjścia są wyniki kwestionariusza, czyli dane empiryczne."
+        },
+        {
+          "t": "Założenie: jeśli jakaś różnica między ludźmi jest ważna, istnieje na nią słowo.",
+          "o": "l",
+          "u": "To hipoteza leksykalna."
+        },
+        {
+          "t": "Założenie: cecha to konstrukt, o którym wnioskujemy z zachowania i testów.",
+          "o": "c",
+          "u": "Tak rozumie cechę podejście czynnikowe."
+        },
+        {
+          "t": "Rezultatem są trzy wymiary: ekstrawersja, neurotyczność i psychotyzm.",
+          "o": "c",
+          "u": "To model Eysencka, przykład wyniku badań czynnikowych."
+        },
+        {
+          "t": "Przedstawicielami są Norman i Goldberg, a rezultatem Wielka Piątka.",
+          "o": "l",
+          "u": "Oba nazwiska należą do tradycji leksykalnej."
+        }
+      ]
+    },
+    "i-ocean": {
+      "opcje": [
+        [
+          "O",
+          "otwartość"
+        ],
+        [
+          "C",
+          "sumienność"
+        ],
+        [
+          "E",
+          "ekstrawersja"
+        ],
+        [
+          "A",
+          "ugodowość"
+        ],
+        [
+          "N",
+          "neurotyczność"
+        ]
+      ],
+      "zdania": [
+        {
+          "t": "Ktoś zapisuje się na ceramikę, chodzi na wystawy i zamawia w restauracji potrawy, których nie zna.",
+          "o": "O",
+          "u": "Wysoka otwartość: ciekawość, szukanie nowości, wrażliwość na sztukę."
+        },
+        {
+          "t": "Ktoś oddaje pracę tydzień przed terminem, a notatki trzyma w opisanych segregatorach.",
+          "o": "C",
+          "u": "Wysoka sumienność: porządek i dyscyplina."
+        },
+        {
+          "t": "Po całym dniu na uczelni ktoś chce posiedzieć w ciszy. Na imprezie mówi mało i wychodzi wcześnie.",
+          "o": "E",
+          "u": "Niska ekstrawersja: powściągliwość i potrzeba bycia samemu."
+        },
+        {
+          "t": "Ktoś ufa ludziom, chętnie pomaga i woli współpracować niż rywalizować.",
+          "o": "A",
+          "u": "Wysoka ugodowość: zaufanie, życzliwość, współpraca."
+        },
+        {
+          "t": "Drobny błąd w mailu nie daje komuś spokoju przez trzy dni. Każdy egzamin to silny lęk.",
+          "o": "N",
+          "u": "Wysoka neurotyczność: lęk, zamartwianie się, trudność w znoszeniu stresu."
+        },
+        {
+          "t": "Podczas awarii wszyscy panikują, a jedna osoba zachowuje spokój i nie traci głowy.",
+          "o": "N",
+          "u": "Niska neurotyczność: opanowanie i odporność na stres."
+        }
+      ]
+    },
+    "i-hexaco": {
+      "opcje": [
+        [
+          "H",
+          "H: uczciwość–pokora"
+        ],
+        [
+          "E",
+          "E: emocjonalność"
+        ],
+        [
+          "X",
+          "X: ekstrawersja"
+        ],
+        [
+          "A",
+          "A: ugodowość"
+        ],
+        [
+          "C",
+          "C: sumienność"
+        ],
+        [
+          "O",
+          "O: otwartość"
+        ]
+      ],
+      "zdania": [
+        {
+          "t": "W sklepie wydano komuś sto złotych za dużo. Nikt tego nie zauważył, ale ta osoba wraca i oddaje pieniądze.",
+          "o": "H",
+          "u": "Rezygnacja z zysku cudzym kosztem to wysoka uczciwość–pokora."
+        },
+        {
+          "t": "Współlokator po raz trzeci zalał łazienkę. Ktoś mówi: „zdarza się”, i nie chowa urazy.",
+          "o": "A",
+          "u": "Wyrozumiałość i wybaczanie cudzych błędów to wysoka ugodowość."
+        },
+        {
+          "t": "Przed operacją ktoś bardzo się boi i prosi bliskich, żeby przy nim byli.",
+          "o": "E",
+          "u": "Lęk w obliczu zagrożenia i potrzeba wsparcia to wysoka emocjonalność."
+        },
+        {
+          "t": "Ktoś słyszy krytykę, natychmiast wybucha złością i miesiącami to wypomina.",
+          "o": "A",
+          "u": "Złość i chowanie urazy to w HEXACO niska ugodowość. W modelu pięcioczynnikowym gniew należałby do neurotyczności."
+        },
+        {
+          "t": "Ktoś prawi komplementy osobie, której nie lubi, bo liczy na przysługę.",
+          "o": "H",
+          "u": "Udawana sympatia dla korzyści to manipulacja, czyli niska uczciwość–pokora."
+        },
+        {
+          "t": "Ktoś ma dużo energii, chętnie poznaje ludzi i swobodnie czuje się w centrum uwagi.",
+          "o": "X",
+          "u": "To wysoka ekstrawersja."
+        }
+      ]
+    }
+  };
+  for (const [id, c] of Object.entries(cwiczenia)) {
+    const el = document.getElementById(id);
+    if (!el) continue;
+    const licz = document.createElement('p');
+    const opis = document.createElement('p');
+    const rzad = document.createElement('div');
+    const wyn = document.createElement('p');
+    const dalej = document.createElement('button');
+    licz.style.cssText = 'margin:0 0 6px;font-size:15px;color:var(--mute)';
+    opis.style.cssText = 'margin:0 0 14px;min-height:3.2em';
+    rzad.style.cssText = 'display:flex;flex-wrap:wrap;gap:10px';
+    wyn.style.cssText = 'margin:14px 0';
+    wyn.setAttribute('aria-live', 'polite');
+    opis.setAttribute('aria-live', 'polite');
+    dalej.type = 'button';
+    dalej.className = 'btn';
+    el.append(licz, opis, rzad, wyn);
+    let i = 0, dobrze = 0;
+    const nazwa = k => (c.opcje.find(o => o[0] === k) || [k, k])[1];
+    function pokaz() {
+      rzad.textContent = '';
+      wyn.textContent = '';
+      if (i >= c.zdania.length) {
+        licz.textContent = '';
+        opis.textContent = 'Wynik: ' + dobrze + ' z ' + c.zdania.length + '.';
+        wyn.textContent = dobrze === c.zdania.length ? 'Wszystko trafione.' : 'Możesz zacząć od nowa i spróbować jeszcze raz.';
+        dalej.textContent = 'Od nowa';
+        el.append(dalej);
+        return;
+      }
+      const z = c.zdania[i];
+      licz.textContent = 'Opis ' + (i + 1) + ' z ' + c.zdania.length;
+      opis.textContent = z.t;
+      dalej.remove();
+      const klucze = z.w || c.opcje.map(o => o[0]);
+      for (const k of klucze) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'btn drugi';
+        b.textContent = nazwa(k);
+        b.addEventListener('click', () => {
+          const ok = k === z.o;
+          if (ok) dobrze++;
+          wyn.textContent = (ok ? 'Tak. ' : 'Nie tym razem. Prawidłowa odpowiedź: ' + nazwa(z.o) + '. ') + z.u;
+          rzad.querySelectorAll('button').forEach(x => { x.disabled = true; });
+          dalej.textContent = i + 1 < c.zdania.length ? 'Dalej' : 'Pokaż wynik';
+          el.append(dalej);
+          dalej.focus({preventScroll: true});
+        });
+        rzad.append(b);
+      }
+    }
+    dalej.addEventListener('click', () => {
+      if (i >= c.zdania.length) { i = 0; dobrze = 0; } else { i++; }
+      pokaz();
+    });
+    pokaz();
+  }
+})();
+(() => {
+  const el = document.getElementById('i-przenosiny');
+  if (!el) return;
+  const modele = {
+    p: {nazwa: 'model pięcioczynnikowy', wymiary: [['O', 'otwartość'], ['C', 'sumienność'], ['E', 'ekstrawersja'], ['A', 'ugodowość'], ['N', 'neurotyczność']]},
+    h: {nazwa: 'HEXACO', wymiary: [['H', 'uczciwość–pokora'], ['E', 'emocjonalność'], ['X', 'ekstrawersja'], ['A', 'ugodowość'], ['C', 'sumienność'], ['O', 'otwartość']]}
+  };
+  const opisy = [
+    {t: 'jest szczera i nie manipuluje', p: 'A', h: 'H', z: true},
+    {t: 'jest skromna', p: 'A', h: 'H', z: true},
+    {t: 'chętnie idzie na kompromis', p: 'A', h: 'A'},
+    {t: 'łatwo wpada w złość', p: 'N', h: 'A', z: true, n: 'niski wynik'},
+    {t: 'mocno się boi i martwi', p: 'N', h: 'E', z: true},
+    {t: 'lubi być wśród ludzi', p: 'E', h: 'X'},
+    {t: 'trzyma porządek', p: 'C', h: 'C'},
+    {t: 'interesuje się sztuką', p: 'O', h: 'O'}
+  ];
+  const rzad = document.createElement('div');
+  rzad.style.cssText = 'display:flex;flex-wrap:wrap;gap:10px;margin:0 0 14px';
+  const siatka = document.createElement('div');
+  siatka.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px';
+  const opis = document.createElement('p');
+  opis.style.cssText = 'margin:14px 0 0';
+  opis.setAttribute('aria-live', 'polite');
+  const guziki = {};
+  function pokaz(m) {
+    for (const k in guziki) {
+      guziki[k].className = k === m ? 'btn' : 'btn drugi';
+      guziki[k].setAttribute('aria-pressed', String(k === m));
+    }
+    siatka.textContent = '';
+    for (const [k, nazwa] of modele[m].wymiary) {
+      const pole = document.createElement('div');
+      pole.style.cssText = 'background:var(--pole);border-radius:12px;padding:10px 12px';
+      const tyt = document.createElement('p');
+      tyt.style.cssText = 'margin:0 0 6px;font-weight:700';
+      tyt.textContent = k + ': ' + nazwa;
+      const lista = document.createElement('ul');
+      lista.style.cssText = 'margin:0;padding-left:1.1em';
+      for (const o of opisy.filter(x => x[m] === k)) {
+        const li = document.createElement('li');
+        if (m === 'h' && o.z) {
+          const mk = document.createElement('mark');
+          mk.style.cssText = 'color:inherit;background:color-mix(in srgb,var(--wyroznienie) 35%,transparent);border-radius:6px;padding:1px 5px';
+          mk.textContent = o.t;
+          li.append(mk);
+        } else li.append(o.t);
+        if (m === 'h' && o.n) li.append(' (' + o.n + ')');
+        lista.append(li);
+      }
+      pole.append(tyt, lista);
+      siatka.append(pole);
+    }
+    opis.textContent = m === 'h'
+      ? 'Wyróżnione opisy zmieniły wymiar. Szczerość i skromność mają teraz własny wymiar, złość przeszła do ugodowości, a lęk do emocjonalności.'
+      : 'Te same opisy w modelu pięcioczynnikowym. Szczerość i skromność leżą w ugodowości, a złość razem z lękiem w neurotyczności.';
+  }
+  for (const m of ['p', 'h']) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = m === 'p' ? 'Model pięcioczynnikowy' : 'HEXACO';
+    b.addEventListener('click', () => pokaz(m));
+    guziki[m] = b;
+    rzad.append(b);
+  }
+  el.append(rzad, siatka, opis);
+  pokaz('p');
+})();
+</script>
