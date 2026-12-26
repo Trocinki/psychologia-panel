@@ -731,7 +731,7 @@ class Budowa:
 <dl class="karta co-jest">{"".join(f'<div>{ik(IK[i])}<dt>{E(a)}</dt><dd>{E(b)}</dd></div>' for i, a, b in jak)}</dl>
 <div class="wazne" style="margin-top:30px"><h2>Twój postęp jest tylko w tej przeglądarce</h2>
 <p>Strona nie ma kont ani logowania i nic nie wysyła na serwer. Przerobione sekcje, oznaczenia i oceny pytań zapisują się wyłącznie w przeglądarce, w której się uczysz.</p>
-<ul><li>Na telefonie i na komputerze postęp jest osobny, dopóki go nie przeniesiesz.</li><li>Wyczyszczenie danych przeglądarki albo tryb prywatny (incognito) kasuje postęp.</li></ul>
+<ul><li>Każde urządzenie i każda przeglądarka ma osobny postęp, dopóki go nie przeniesiesz.</li><li>Wyczyszczenie danych przeglądarki albo tryb prywatny (incognito) kasuje postęp.</li></ul>
 <a class="btn drugi" href="ustawienia.html#przenies-postep">Przenieś postęp na inne urządzenie</a></div>
 <div class="wiersz" style="margin-top:22px"><a class="btn" id="zaczynam" href="index.html">Rozumiem, zaczynam</a>{f'<a class="btn drugi" href="p/wzor/{wzor["lekcje"][0]["slug"]}.html">Zobacz przykładową lekcję</a>' if wzor else ''}</div>
 </div>'''
@@ -759,13 +759,14 @@ class Budowa:
 <label class="przelacznik"><input type="checkbox" id="odliczanie"><span>Pokazuj odliczanie dni do kolokwiów i egzaminów<br><span class="maly">Domyślnie wyłączone. Daty są zawsze widoczne, a licznik dni dla części osób bywa stresujący.</span></span></label></section>
 <section class="karta" id="aplikacja"><h2>Aplikacja na telefon i komputer</h2><div data-instalacja></div></section>
 <section class="karta" id="przenies-postep"><h2>Twój postęp</h2>
-<p><b>Postęp i ustawienia są zapisane tylko w tej przeglądarce.</b> Na telefonie i na komputerze są osobno, a wyczyszczenie danych przeglądarki je kasuje. Żeby mieć je na drugim urządzeniu albo zrobić kopię, wybierz jeden z dwóch sposobów. Nic nie trafia na żaden serwer.</p>
+<p><b>Postęp i ustawienia są zapisane tylko w tej przeglądarce.</b> Inne urządzenie, a także inna przeglądarka na tym samym urządzeniu, ma osobny postęp. Wyczyszczenie danych przeglądarki go kasuje. Żeby mieć go w drugim miejscu albo zrobić kopię, wybierz jeden z dwóch sposobów. Nic nie trafia na żaden serwer.</p>
 <p class="ukryte" data-tylko-ios>Safari na iPhonie i iPadzie potrafi usunąć zapisany postęp, jeśli przez tydzień nie otwierasz strony. Aplikacji dodanej do ekranu początkowego to nie dotyczy, ale ma ona osobny postęp, więc najlepiej uczyć się od razu w niej albo przenieść postęp plikiem.</p>
 <div class="przenies">
-<details><summary>{ik(IK['telefon'])}<span><b>Kodem QR</b>najprościej, z komputera na telefon</span></summary><div>
-<ol><li>Na komputerze kliknij „Pokaż kod”.</li><li>Na telefonie otwórz aparat i skieruj go na kod.</li><li>Stuknij link, który pojawi się na ekranie telefonu.</li><li>Strona zapyta, czy wczytać postęp. Potwierdź.</li></ol>
+<details><summary>{ik(IK['telefon'])}<span><b>Kodem QR</b>najprościej, z ekranu na ekran</span></summary><div>
+<ol><li>Tu, gdzie masz postęp, kliknij „Pokaż kod”.</li><li>Na drugim urządzeniu otwórz tę stronę <b>dokładnie tam, gdzie chcesz się uczyć</b>: w aplikacji albo w wybranej przeglądarce.</li><li>Wejdź tam w Ustawienia, w ten sam dział, i kliknij „Zeskanuj kod”.</li><li>Skieruj aparat na kod i potwierdź.</li></ol>
+<p class="qr-uwaga"><b>Nie skanuj zwykłym aparatem.</b> Kod może się wtedy otworzyć w innej przeglądarce niż ta, w której się uczysz, a każda ma osobny postęp.</p>
 <div id="qr-box" class="ukryte"></div>
-<button type="button" class="btn" id="pokaz-qr">Pokaż kod</button></div></details>
+<div class="wiersz"><button type="button" class="btn" id="pokaz-qr">Pokaż kod</button><button type="button" class="btn drugi ukryte" id="skanuj-qr">Zeskanuj kod</button></div></div></details>
 <details><summary>{ik(IK['plik'])}<span><b>Plikiem</b>między dowolnymi urządzeniami</span></summary><div>
 <ol><li>Kliknij „Eksportuj postęp”. Pobierze się mały plik <b>psychologia-panel-postep.json</b>.</li><li>Przenieś go na drugie urządzenie, na przykład wyślij sobie mailem albo wrzuć na Dysk Google.</li><li>Na drugim urządzeniu wejdź w Ustawienia i kliknij „Importuj z pliku”.</li><li>Wybierz ten plik i potwierdź.</li></ol>
 <div class="wiersz"><button type="button" class="btn" id="eksport">Eksportuj postęp</button><button type="button" class="btn drugi" id="import">Importuj z pliku</button></div>

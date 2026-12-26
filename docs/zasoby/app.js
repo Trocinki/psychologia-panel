@@ -98,8 +98,8 @@ function toast(tekst, przycisk, fn, czas = 6000) {
 }
 
 /* ---------- service worker (offline) ---------- */
+let odswiezam = false;
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
-  let odswiezam = false;
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (odswiezam) location.reload(); });
   window.addEventListener('load', () => {
     navigator.serviceWorker.register(ROOT + 'sw.js').then(reg => {
@@ -119,6 +119,17 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   });
 }
 
+/* Kod QR mógł powstać na nowszej wersji strony niż ta, którą trzyma pamięć offline: wtedy pobierz nową i przeładuj z tym samym kodem. */
+async function wczytajNowszaWersje() {
+  if (!navigator.serviceWorker || !navigator.serviceWorker.controller || sessionStorage.getItem('pp-qr-nowsza')) return false;
+  const reg = await navigator.serviceWorker.getRegistration(); if (!reg) return false;
+  await reg.update();
+  const w = reg.installing || reg.waiting; if (!w) return false;
+  if (w.state !== 'installed') await new Promise((ok, zle) => { w.addEventListener('statechange', () => w.state === 'installed' ? ok() : w.state === 'redundant' && zle(new Error('instalacja'))); setTimeout(zle, 20000); });
+  sessionStorage.setItem('pp-qr-nowsza', '1'); odswiezam = true; w.postMessage('skipWaiting');
+  return true;
+}
+
 /* ---------- instalacja aplikacji ---------- */
 const ua = navigator.userAgent;
 const IOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -127,6 +138,13 @@ const FIREFOX = /Firefox\//.test(ua);
 const W_APCE = /FBAN|FBAV|FB_IAB|Instagram|Line\/|Snapchat|TikTok/.test(ua);
 const CHROME = /Chrome\//.test(ua) && !/Firefox|FxiOS|OPR\/|wv\)/.test(ua);
 const SAFARI_MAC = !IOS && /Macintosh/.test(ua) && /Version\/[\d.]+.*Safari/.test(ua);
+/* gdzie jesteśmy, słowami: postęp jest osobny w każdej przeglądarce, więc przy przenoszeniu trzeba to nazwać */
+const MIEJSCE = () => {
+  if (zainstalowana()) return 'w tej aplikacji';
+  if (W_APCE || /; wv\)/.test(ua)) return 'w oknie otwartym wewnątrz innej aplikacji';
+  const n = [[/Firefox\/|FxiOS/, 'Firefox'], [/SamsungBrowser/, 'Samsung Internet'], [/Edg/, 'Edge'], [/OPR\/|OPT\//, 'Opera'], [/Chrome\/|CriOS/, 'Chrome'], [/Safari\//, 'Safari']].find(x => x[0].test(ua));
+  return n ? `w przeglądarce ${n[1]}` : 'w tej przeglądarce';
+};
 const zainstalowana = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 let odroczony = window.__ppInstalacja || null;
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); odroczony = e; rysujInstalacje(); });
@@ -1274,15 +1292,16 @@ function stronaUstawien() {
     if (!qrBox.classList.contains('ukryte')) { qrBox.classList.add('ukryte'); $('#pokaz-qr').textContent = 'Pokaż kod'; return; }
     P = czytajP();
     const adres = new URL(ROOT + 'ustawienia.html', location.href).href.split('#')[0] + '#przenies=';
-    let url = adres + await spakuj(kompakt());
-    if (url.length > 1200) url = adres + zakodujZwarte();
-    if (url.length > 2300 || typeof qrcode !== 'function') {
-      qrBox.innerHTML = '<p class="info">Postępu jest już za dużo, żeby zmieścił się w kodzie QR. Użyj przenoszenia plikiem.</p>';
-    } else {
-      const q = qrcode(0, 'L'); q.addData(url); q.make();
+    const kod = zakodujPostep();
+    /* adres zwykłymi znakami, reszta w trybie alfanumerycznym: kod ma wtedy o jedną czwartą mniej kratek */
+    const q = qrcode(0, kod.length < 700 ? 'M' : 'L'); q.addData(adres + 'm'); q.addData(kod.slice(1), 'Alphanumeric');
+    try {
+      q.make();
       const n = q.getModuleCount(); let d = '';
       for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) d += `M${x + 4},${y + 4}h1v1h-1z`;
-      qrBox.innerHTML = `<svg class="qr" style="width:min(100%,${Math.max(260, Math.round(n * 2.6))}px)" viewBox="0 0 ${n + 8} ${n + 8}" role="img" aria-label="Kod QR z postępem" shape-rendering="crispEdges"><rect width="${n + 8}" height="${n + 8}" fill="#fff"/><path d="${d}" fill="#111"/></svg><p class="maly">Kod zawiera tylko postęp i ustawienia, bez treści wpisanych odpowiedzi.</p>`;
+      qrBox.innerHTML = `<svg class="qr" style="width:min(100%,${Math.max(280, (n + 8) * 4 + 24)}px)" viewBox="0 0 ${n + 8} ${n + 8}" role="img" aria-label="Kod QR z postępem" shape-rendering="crispEdges"><rect width="${n + 8}" height="${n + 8}" fill="#fff"/><path d="${d}" fill="#111"/></svg><p class="maly">Kod zawiera tylko postęp i ustawienia, bez treści wpisanych odpowiedzi.</p>`;
+    } catch (e) {
+      qrBox.innerHTML = '<p class="info">Postępu jest już za dużo, żeby zmieścił się w kodzie QR. Użyj przenoszenia plikiem.</p>';
     }
     qrBox.classList.remove('ukryte'); $('#pokaz-qr').textContent = 'Ukryj kod';
   });
@@ -1308,17 +1327,27 @@ function stronaUstawien() {
     } catch (e) { plikInfo.innerHTML = '<p class="info">To nie jest plik z postępem tej strony. Wybierz plik <b>psychologia-panel-postep.json</b>.</p>'; }
   });
 
-  /* wejście z kodu QR */
-  const m = location.hash.match(/^#przenies=(.+)$/);
-  if (m) {
-    const box = $('#import-qr');
-    (async () => {
-      const d = m[1][0] === 'k' ? odkodujZwarte(ub64(m[1].slice(1))) : rozwin(await rozpakuj(m[1]));
-      box.classList.remove('ukryte');
-      box.scrollIntoView();
-      potwierdzImport(box, d, d.u, null, true);
-    })().catch(() => { box.classList.remove('ukryte'); box.innerHTML = '<p>Nie udało się odczytać kodu. Spróbuj zeskanować go jeszcze raz albo użyj przenoszenia plikiem.</p>'; });
+  /* wejście z kodu QR: link z aparatu (także gdy ustawienia były już otwarte) albo skanowanie na tej stronie */
+  const importQR = $('#import-qr');
+  async function wczytajKod(kod) {
+    const pokazImport = () => { importQR.classList.remove('ukryte'); importQR.scrollIntoView(); };
+    let d = null;
+    try { d = kod[0] === 'm' ? odkodujPostep(kod) : kod[0] === 'k' ? odkodujZwarte(ub64(kod.slice(1))) : rozwin(await rozpakuj(kod)); } catch (e) {}
+    if (!d || d.nieznane) {
+      importQR.innerHTML = '<p>Sprawdzam, czy jest nowsza wersja strony…</p>'; pokazImport();
+      if (location.hash !== '#przenies=' + kod) history.replaceState(null, '', '#przenies=' + kod);
+      try { if (await wczytajNowszaWersje()) return; } catch (e) {}
+    }
+    try { sessionStorage.removeItem('pp-qr-nowsza'); } catch (e) {}
+    if (d) potwierdzImport(importQR, d, d.u, null, true);
+    else importQR.innerHTML = '<p>Nie udało się odczytać kodu. Odśwież stronę na obu urządzeniach i zeskanuj kod jeszcze raz albo użyj przenoszenia plikiem.</p>';
+    pokazImport();
   }
+  const kodZ = t => (t.match(/#przenies=(.+)$/) || [])[1];
+  const zAdresu = () => { const k = kodZ(location.hash); if (k) wczytajKod(k); };
+  addEventListener('hashchange', zAdresu); zAdresu();
+  const skan = $('#skanuj-qr');
+  if (skan && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) { skan.classList.remove('ukryte'); skan.addEventListener('click', () => skanuj(kodZ, wczytajKod)); }
 
   $('#wyczysc')?.addEventListener('click', () => {
     const dlg = el(`<dialog aria-label="Wyczyść postęp"><h2>Wyczyścić postęp?</h2><p>Znikną przerobione sekcje, oznaczenia, oceny pytań i wpisane odpowiedzi na tym urządzeniu. Ustawienia wyglądu zostaną. Tego nie da się cofnąć, chyba że wcześniej wyeksportowano plik.</p><div class="wiersz"><button class="btn" type="button" data-t>Tak, wyczyść</button><button class="btn drugi" type="button" data-n>Anuluj</button></div></dialog>`);
@@ -1329,19 +1358,71 @@ function stronaUstawien() {
     dlg.showModal();
   });
 }
+/* skaner kodu QR na stronie: postęp trafia dokładnie tu, gdzie ktoś go szuka, bez pośrednictwa domyślnej przeglądarki */
+function skanuj(kodZ, gotowe) {
+  const dlg = el(`<dialog aria-label="Zeskanuj kod" class="skaner"><h2>Zeskanuj kod</h2><div class="kadr"><video playsinline muted></video></div><p role="status">Włączam aparat…</p><div class="wiersz"><button type="button" class="btn drugi" data-n>Anuluj</button></div></dialog>`);
+  const film = dlg.querySelector('video'), stan = dlg.querySelector('[role=status]');
+  let obraz = null, koniec = false;
+  dlg.querySelector('[data-n]').onclick = () => dlg.close();
+  dlg.addEventListener('close', () => { koniec = true; if (obraz) obraz.getTracks().forEach(t => t.stop()); dlg.remove(); });
+  document.body.append(dlg); dlg.showModal();
+  (async () => {
+    obraz = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: 'environment', width: { ideal: 1920 }, height: { ideal: 1080 } } });
+    if (koniec) return obraz.getTracks().forEach(t => t.stop());
+    film.srcObject = obraz; await film.play();
+    const czytaj = await czytnikQR();
+    stan.textContent = 'Skieruj aparat na kod tak, żeby wypełnił ramkę.';
+    while (!koniec) {
+      const t = film.videoWidth ? await czytaj(film) : '';
+      if (koniec) return;
+      if (t) {
+        const k = kodZ(t);
+        if (k) { dlg.close(); return gotowe(k); }
+        stan.textContent = 'To inny kod QR. Pokaż na drugim urządzeniu kod z Ustawień tej strony.';
+      }
+      await new Promise(r => setTimeout(r, 120));
+    }
+  })().catch(e => {
+    if (koniec) return;
+    dlg.querySelector('.kadr').remove();
+    stan.textContent = e && e.name === 'NotAllowedError' ? 'Strona nie ma zgody na aparat. Zezwól na niego w ustawieniach przeglądarki i spróbuj jeszcze raz albo przenieś postęp plikiem.' : 'Nie udało się włączyć aparatu. Przenieś postęp plikiem.';
+  });
+}
+/* wbudowany czytnik ma Chrome na Androidzie; w innych przeglądarkach biblioteka jsQR, pobierana dopiero tutaj */
+async function czytnikQR() {
+  try {
+    if ('BarcodeDetector' in window && (await BarcodeDetector.getSupportedFormats()).includes('qr_code')) {
+      const b = new BarcodeDetector({ formats: ['qr_code'] });
+      return async film => { try { const w = await b.detect(film); return w.length ? w[0].rawValue : ''; } catch (e) { return ''; } };
+    }
+  } catch (e) {}
+  if (!window.jsQR) await new Promise((ok, zle) => { const s = document.createElement('script'); s.src = ROOT + 'zasoby/jsqr.js'; s.onload = ok; s.onerror = zle; document.head.append(s); });
+  const p = document.createElement('canvas'), c = p.getContext('2d', { willReadFrequently: true });
+  return async film => {
+    const a = Math.min(film.videoWidth, film.videoHeight), b = Math.min(a, 1000);
+    p.width = p.height = b;
+    c.drawImage(film, (film.videoWidth - a) / 2, (film.videoHeight - a) / 2, a, a, 0, 0, b, b);
+    const w = jsQR(c.getImageData(0, 0, b, b).data, b, b, { inversionAttempts: 'dontInvert' });
+    return w ? w.data : '';
+  };
+}
 function potwierdzImport(box, postep, ustawienia, odpowiedzi, zQR, zamkniete) {
   const ileSek = pp => Object.values(pp.l || {}).reduce((a, l) => a + Object.keys(l.s || {}).length, 0);
-  box.innerHTML = `<div class="info"><p style="margin:0 0 8px"><b>Wczytać postęp z drugiego urządzenia?</b> Przerobione sekcje: ${ileSek(postep)}, ocenione pytania: ${Object.keys(postep.q || {}).length}. Zostanie połączony z postępem zapisanym tutaj, nic nie zniknie.</p>${postep.nieznane ? '<p style="margin:0 0 8px">Część zapisów dotyczy lekcji, których ta wersja strony jeszcze nie zna. Odśwież stronę i zeskanuj kod jeszcze raz, żeby wczytać wszystko.</p>' : ''}<div class="wiersz" style="margin:0"><button class="btn" type="button" data-t>Tak, wczytaj</button><button class="btn drugi" type="button" data-n>Anuluj</button></div></div>`;
-  box.querySelector('[data-n]').onclick = () => { box.innerHTML = ''; if (zQR) { box.classList.add('ukryte'); history.replaceState(null, '', location.pathname); } };
+  const gdzie = MIEJSCE(), zamknij = () => { if (zQR) { box.classList.add('ukryte'); history.replaceState(null, '', location.pathname); } };
+  box.innerHTML = `<div class="info"><p><b>Wczytać postęp ${gdzie}?</b></p><p>Przerobione sekcje: ${ileSek(postep)}, ocenione pytania: ${Object.keys(postep.q || {}).length}. Połączy się z tym, co już tu jest, nic nie zniknie.</p>${zQR ? '<p>Jeśli uczysz się gdzie indziej na tym urządzeniu, na przykład w innej przeglądarce, anuluj. Otwórz tam Ustawienia i użyj przycisku „Zeskanuj kod”.</p>' : ''}${postep.nieznane ? '<p>Część zapisów dotyczy lekcji, które na drugim urządzeniu są w innej wersji. Żeby wczytać wszystko, odśwież stronę na obu urządzeniach i zeskanuj kod jeszcze raz.</p>' : ''}<div class="wiersz"><button class="btn" type="button" data-t>Tak, wczytaj</button><button class="btn drugi" type="button" data-n>Anuluj</button></div></div>`;
+  box.querySelector('[data-n]').onclick = () => { box.innerHTML = ''; zamknij(); };
   box.querySelector('[data-t]').onclick = () => {
     polacz(postep);
     if (ustawienia) { U = poprawneU(ustawienia); zapiszU(); }
     if (odpowiedzi) zapisz('pp-odpowiedzi', Object.assign(wczytaj('pp-odpowiedzi', {}), odpowiedzi));
     if (zamkniete) zapisz('pp-zamkniete', Object.assign(wczytaj('pp-zamkniete', {}), zamkniete));
     try { localStorage.setItem('pp-wprowadzenie', '1'); } catch (e) {}
-    box.innerHTML = `<p class="info">Gotowe. Na tym urządzeniu jest teraz ${ileSek(P)} przerobionych sekcji i ${Object.keys(P.q).length} ocenionych pytań. <a href="${ROOT}index.html">Przejdź do przedmiotów</a></p>`;
+    const jest = ileSek(czytajP()) >= ileSek(postep);
     if (zQR) history.replaceState(null, '', location.pathname);
-    setTimeout(() => location.reload(), zQR ? 2500 : 1500);
+    box.innerHTML = jest ? `<div class="info" role="status"><p><b>Gotowe. Postęp jest teraz ${gdzie}.</b></p><p>Przerobione sekcje: ${ileSek(P)}, ocenione pytania: ${Object.keys(P.q).length}. W innej przeglądarce na tym urządzeniu może go nie być, bo każda zapisuje postęp osobno.</p><div class="wiersz"><a class="btn" href="${ROOT}index.html">Przejdź do przedmiotów</a></div></div>`
+      : '<p class="info">Ta przeglądarka nie pozwala zapisać postępu. Tak bywa w trybie prywatnym. Otwórz stronę w zwykłym oknie i spróbuj jeszcze raz.</p>';
+    if (poZmianie) poZmianie();
+    if (zQR) box.scrollIntoView();
   };
 }
 function polacz(inny) {
@@ -1357,15 +1438,6 @@ function polacz(inny) {
   if (inny.ost && tOst(inny.ost) >= tOst(P.ost)) P.ost = inny.ost;
   zapiszP();
 }
-function kompakt() {
-  const l = {};
-  Object.entries(P.l).forEach(([k, v]) => {
-    const s = Object.keys(v.s || {}), z = Object.keys(v.z || {});
-    if (s.length || z.length || v.o) l[k] = [s, z, v.o || '', Math.floor((v.t || 0) / 1000)];
-  });
-  const q = {}; Object.entries(P.q).forEach(([k, r]) => q[k] = [r[0], Math.floor((r[1] || 0) / 1000), odstepZapisany(r)]);
-  return { v: 1, u: U, l, q, o: P.ost || '' };
-}
 function rozwin(d) {
   const l = {};
   Object.entries(d.l || {}).forEach(([k, [s, z, o, t]]) => {
@@ -1374,28 +1446,50 @@ function rozwin(d) {
   const q = {}; Object.entries(d.q || {}).forEach(([k, r]) => q[k] = [r[0], r[1] * 1000, r[2] || odstepZapisany(r)]);
   return { v: 1, l, q, ost: d.o, u: d.u };
 }
-/* Zwarty zapis postępu do kodu QR: zamiast identyfikatorów ich krótkie skróty, zamiast dat „ile temu”.
-   Drugie urządzenie odtwarza identyfikatory z listy lekcji na stronie ustawień. Czas zaokrąglamy wstecz,
-   żeby wczytana kopia nigdy nie wygrała z nowszym zapisem. */
+/* Zapis postępu do kodu QR (typ „m”): strumień bitów, w którym sekcje i pytania są zaznaczone na liście z lekcji,
+   a nie wypisane z nazwy. Obie strony biorą listę ze strony ustawień; skrót listy pilnuje, że jest ta sama.
+   Zamiast dat jest „ile temu”, zaokrąglone wstecz, żeby wczytana kopia nigdy nie wygrała z nowszym zapisem.
+   Na końcu zamiana na znaki, które mieszczą się w trybie alfanumerycznym QR i nie wymagają kodowania w adresie.
+   Starsze typy (k, z, j) tylko odczytujemy, bo może je pokazać nieodświeżona strona. */
+const ZNAKI = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ-./:+';
+const listyLekcji = () => { const Q = daneJSON('pytania-id') || {}, w = []; INDEKS.przedmioty.forEach(p => p.lekcje.forEach(l => { const k = p.id + '/' + l.slug, sek = l.sekcje.map(s => s[0]), pyt = Q[k] || []; w.push({ k, sek, pyt, znak: skrot([...sek, '', ...pyt].join('|'), 16) }); })); return w; };
+function zakodujPostep() {
+  let bity = ''; const u = (x, n) => { bity += Math.max(0, Math.min(2 ** n - 1, Math.floor(x))).toString(2).padStart(n, '0'); };
+  const teraz = Math.floor(Date.now() / 6e4);
+  const lek = listyLekcji().filter(l => { const v = P.l[l.k] || {}; return v.o || l.sek.some(s => (v.s || {})[s] || (v.z || {})[s]) || l.pyt.some(q => P.q[l.k + '#' + q]); });
+  u(KODY_MOTYWOW.indexOf(U.motyw), 5); u(MOZLIWE.tryb.indexOf(U.tryb), 2); u(MOZLIWE.rozmiar.indexOf(U.rozmiar), 2); u(U.odliczanie ? 1 : 0, 1);
+  u(teraz, 32); u(lek.findIndex(l => l.k === P.ost) + 1, 8); u(lek.length, 8);
+  lek.forEach(l => {
+    const v = P.l[l.k] || {}, ma = l.pyt.map(q => P.q[l.k + '#' + q]);
+    u(skrot(l.k, 24), 24); u(l.znak, 16); u(l.sek.length, 8); u(l.pyt.length, 8);
+    u(v.t ? Math.min(2 ** 24 - 2, Math.ceil(teraz - v.t / 6e4)) : 2 ** 24 - 1, 24); u(l.sek.indexOf(v.o) + 1, 8);
+    l.sek.forEach(s => u((v.s || {})[s] ? 1 : 0, 1)); l.sek.forEach(s => u((v.z || {})[s] ? 1 : 0, 1));
+    ma.forEach(r => u(r ? 1 : 0, 1));
+    ma.forEach(r => { if (r) { u(r[0], 2); u(Math.ceil((teraz - r[1] / 6e4) / 60), 12); u(odstepZapisany(r), 6); } });
+  });
+  bity = bity.padEnd(Math.ceil(bity.length / 16) * 16, '0');
+  let t = 'm';
+  for (let i = 0; i < bity.length; i += 16) { const x = parseInt(bity.slice(i, i + 16), 2); t += ZNAKI[Math.floor(x / 1681)] + ZNAKI[Math.floor(x / 41) % 41] + ZNAKI[x % 41]; }
+  return t + 'Z'; // zwykła litera na końcu: skanery potrafią uciąć z linku kończącą go kropkę
+}
+function odkodujPostep(t) {
+  if (!/^m[0-9A-Z.\/:+-]+Z$/.test(t) || (t.length - 2) % 3) throw new Error('uszkodzony kod');
+  let bity = '', i = 0;
+  for (let j = 1; j < t.length - 1; j += 3) bity += (ZNAKI.indexOf(t[j]) * 1681 + ZNAKI.indexOf(t[j + 1]) * 41 + ZNAKI.indexOf(t[j + 2])).toString(2).padStart(16, '0');
+  const u = n => { if (i + n > bity.length) throw new Error('za krótkie'); return parseInt(bity.slice(i, i += n), 2); };
+  const wynik = { v: 1, l: {}, q: {}, ost: '', nieznane: 0, u: poprawneU({ motyw: KODY_MOTYWOW[u(5)], tryb: MOZLIWE.tryb[u(2)], rozmiar: MOZLIWE.rozmiar[u(2)], odliczanie: !!u(1) }) };
+  const teraz = u(32), ost = u(8), ile = u(8), znane = Object.fromEntries(listyLekcji().map(l => [skrot(l.k, 24), l]));
+  for (let n = 1; n <= ile; n++) {
+    let l = znane[u(24)]; if (u(16) !== (l && l.znak)) l = null;
+    const ns = u(8), nq = u(8), temu = u(24), o = u(8), tak = m => Array.from({ length: m }, () => u(1)), s = tak(ns), z = tak(ns), ma = tak(nq);
+    const czas = temu === 2 ** 24 - 1 ? 0 : (teraz - temu) * 6e4, wez = b => Object.fromEntries(l.sek.filter((x, j) => b[j]).map(x => [x, czas || 1]));
+    if (l) { wynik.l[l.k] = { s: wez(s), z: wez(z), o: l.sek[o - 1] || '', t: czas }; if (n === ost) wynik.ost = l.k; } else wynik.nieznane++;
+    ma.forEach((jest, j) => { if (!jest) return; const ocena = u(2), godz = u(12), odst = u(6); if (l) wynik.q[l.k + '#' + l.pyt[j]] = [ocena, (teraz - godz * 60) * 6e4, odst]; });
+  }
+  return wynik;
+}
 const skrot = (t, bity) => { let h = 0x811c9dc5; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 0x01000193); } h ^= h >>> 15; return (h >>> 0) % (2 ** bity - 1) + 1; };
 const poLekcjach = q => { const w = {}; Object.keys(q).forEach(k => { const [l, id] = k.split('#'); (w[l] = w[l] || []).push(id); }); return w; };
-function zakodujZwarte() {
-  const b = [], u = (x, n) => { while (n--) b.push(Math.floor(x / 256 ** n) & 255); };
-  const teraz = Math.floor(Date.now() / 6e4), pyt = poLekcjach(P.q);
-  const klucze = [...new Set([...Object.keys(P.l), ...Object.keys(pyt)])].filter(k => {
-    const v = P.l[k] || {}; return pyt[k] || v.o || Object.keys(v.s || {}).length || Object.keys(v.z || {}).length;
-  });
-  u(2, 1); u(KODY_MOTYWOW.indexOf(U.motyw), 1); u(MOZLIWE.tryb.indexOf(U.tryb) + 4 * MOZLIWE.rozmiar.indexOf(U.rozmiar) + 16 * U.odliczanie, 1);
-  u(teraz, 4); u(klucze.indexOf(P.ost) + 1, 2); u(klucze.length, 2);
-  klucze.forEach(k => {
-    const v = P.l[k] || {}, s = Object.keys(v.s || {}).slice(0, 255), z = Object.keys(v.z || {}).slice(0, 255), q = (pyt[k] || []).slice(0, 255);
-    u(skrot(k, 24), 3); u(v.t ? Math.min(2 ** 24 - 2, Math.max(0, Math.ceil(teraz - v.t / 6e4))) : 2 ** 24 - 1, 3); u(v.o ? skrot(v.o, 16) : 0, 2);
-    u(s.length, 1); s.forEach(x => u(skrot(x, 16), 2));
-    u(z.length, 1); z.forEach(x => u(skrot(x, 16), 2));
-    u(q.length, 1); q.forEach(x => { const r = P.q[k + '#' + x]; u(skrot(x, 16), 2); u(r[0] * 16384 + Math.min(16383, Math.max(0, Math.ceil((teraz - r[1] / 6e4) / 60))), 2); u(odstepZapisany(r), 1); });
-  });
-  return 'k' + b64u(Uint8Array.from(b));
-}
 function odkodujZwarte(b) {
   let i = 0; const u = n => { let x = 0; while (n--) { if (i >= b.length) throw new Error('za krótkie'); x = x * 256 + b[i++]; } return x; };
   const wersja = u(1); // 1 = bez odstępów powtórek
@@ -1415,16 +1509,7 @@ function odkodujZwarte(b) {
   function pomin(bajty) { const n = u(1); i += n * bajty; wynik.nieznane += n; return {}; }
   return wynik;
 }
-const b64u = u8 => { let s = ''; u8.forEach(b => s += String.fromCharCode(b)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
 const ub64 = s => { s = s.replace(/-/g, '+').replace(/_/g, '/'); const b = atob(s); return Uint8Array.from(b, c => c.charCodeAt(0)); };
-async function spakuj(obj) {
-  const bajty = new TextEncoder().encode(JSON.stringify(obj));
-  if ('CompressionStream' in window) {
-    const st = new Blob([bajty]).stream().pipeThrough(new CompressionStream('deflate-raw'));
-    return 'z' + b64u(new Uint8Array(await new Response(st).arrayBuffer()));
-  }
-  return 'j' + b64u(bajty);
-}
 async function rozpakuj(s) {
   const typ = s[0], b = ub64(s.slice(1));
   let bajty = b;
