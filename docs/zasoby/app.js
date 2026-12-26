@@ -3,6 +3,7 @@
    pp-ustawienia  {motyw, tryb, rozmiar, odliczanie}
    pp-postep      {v, l:{"przedmiot/slug":{s:{sekcja:ts}, z:{sekcja:ts}, o:"sekcja", t:ts}}, q:{"przedmiot/slug#q-id":[ocena, ts, odstęp w dniach]}, ost:"przedmiot/slug"}
    pp-odpowiedzi  {"przedmiot/slug#q-id": "tekst"}
+   pp-zamkniete   {"przedmiot/slug#z-id": 1 dobrze, 0 źle} – ostatni wynik pytań zamkniętych
                   (w postępie lekcji także n:{sekcja:1} – sekcje odznaczone ręcznie)
    pp-powtorka    {d:"RRRR-MM-DD", n: ile pytań zrobiono dziś w „Powtórce na dziś”, wiecej: o ile powiększono porcję}
    pp-wprowadzenie "1" po przeczytaniu „Jak się uczyć”
@@ -25,6 +26,7 @@ const wczytaj = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k));
 const zapisz = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
 const ICO = {
   flaga: '<svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v16l-5-4-5 4z"/></svg>',
+  krzyzyk: '<svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>',
   ok: '<svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
   pytanie: '<svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.500 9a3.500 3.500 0 1 1 5 3.200c-1 .5-1.500 1.100-1.500 2.300M12 18h.01"/></svg>',
   udostepnij: '<svg class="ikona-ios" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4M6 11H5v10h14V11h-1"/></svg>'
@@ -713,6 +715,9 @@ function stronaLekcji() {
     dlg.showModal();
   }
 
+  /* pytania zamknięte */
+  $$('.tresc .zamkniete').forEach(d => przygotujZamkniete(d, K));
+
   /* pytania */
   const ODP = wczytaj('pp-odpowiedzi', {});
   $$('.tresc .pytanie').forEach(q => przygotujPytanie(q, K + '#' + q.id, ODP, () => rysujPowtorke()));
@@ -793,6 +798,76 @@ function przygotujPytanie(q, klucz, ODP, poOcenie, miejsce) {
   q.addEventListener('click', klik);
   if (miejsce) miejsce.addEventListener('click', klik);
   stan('pytaj');
+}
+
+/* pytania zamknięte: zwinięty pasek, po otwarciu jedno pytanie naraz, po wyborze od razu wynik z wyjaśnieniem.
+   Nie wchodzą do postępu ani powtórek; pamiętany jest tylko ostatni wynik, żeby pasek pokazywał, co już zrobiono */
+function przygotujZamkniete(d, K) {
+  const wszystkie = [...d.querySelectorAll('.zamk')].map(z => ({
+    id: z.id, pyt: z.querySelector('.pyt').innerHTML, wyj: z.querySelector('.wyjasnienie').innerHTML, stala: 'stala' in z.dataset,
+    odp: [...z.querySelectorAll('li')].map(l => ({ t: l.innerHTML, dobra: 'dobra' in l.dataset, czemu: l.dataset.czemu || '' }))
+  }));
+  const pole = d.querySelector('.zamk-w'), opis = d.querySelector('[data-stan]'), ile = wszystkie.length;
+  const wyniki = () => { const w = wczytaj('pp-zamkniete', {}); return wszystkie.map(q => w[K + '#' + q.id]); };
+  const zapiszWynik = (q, x) => { const w = wczytaj('pp-zamkniete', {}); w[K + '#' + q.id] = x; zapisz('pp-zamkniete', w); pasek(); };
+  const poczatek = opis.textContent;
+  function pasek() {
+    const w = wyniki(), zrob = w.filter(x => x !== undefined).length, dobrze = w.filter(Boolean).length;
+    opis.textContent = !zrob ? poczatek : zrob < ile ? `zrobione ${zrob} z ${ile}` : `dobrze ${dobrze} z ${ile}`;
+    d.classList.toggle('komplet', dobrze === ile);
+  }
+  let kolejka = [], i = 0;
+  const start = lista => { kolejka = lista; i = 0; pokaz(); };
+  function pokaz(fokus) {
+    const q = kolejka[i];
+    if (!q) return koniec(fokus);
+    const odp = q.stala ? q.odp : potasuj([...q.odp]);
+    pole.innerHTML = `<div class="zamk" role="group" aria-labelledby="${esc(q.id)}-t"><p class="maly zamk-nr">Pytanie ${i + 1} z ${kolejka.length}</p>
+      <div class="pyt" id="${esc(q.id)}-t" tabindex="-1">${q.pyt}</div>
+      <ul class="zamk-odp">${odp.map((o, n) => `<li><button type="button" data-n="${n}"><span class="zn" aria-hidden="true"></span><span>${o.t}</span></button></li>`).join('')}</ul>
+      <div class="zamk-wynik" role="status"></div></div>`;
+    const przyc = [...pole.querySelectorAll('[data-n]')];
+    przyc.forEach(b => b.addEventListener('click', () => {
+      if (pole.querySelector('.wybrane')) return;
+      const o = odp[+b.dataset.n];
+      b.classList.add('wybrane');
+      przyc.forEach((x, n) => {
+        x.setAttribute('aria-disabled', 'true');
+        if (!odp[n].dobra && x !== b) return;
+        x.classList.add(odp[n].dobra ? 'dobra' : 'zla');
+        x.querySelector('.zn').innerHTML = odp[n].dobra ? ICO.ok : ICO.krzyzyk;
+        x.append(el(`<span class="sr">${odp[n].dobra ? '(dobra odpowiedź)' : '(zła odpowiedź)'}</span>`));
+      });
+      zapiszWynik(q, o.dobra ? 1 : 0);
+      const reszta = odp.filter(x => !x.dobra && x !== o);
+      pole.querySelector('.zamk-wynik').innerHTML = `<p><b>${o.dobra ? 'Dobrze.' : 'Nie tym razem.'}</b> ${o.dobra ? '' : esc(o.czemu)}</p>${q.wyj}`;
+      pole.querySelector('.zamk').append(el(`<div class="wiersz"><button type="button" class="btn" data-dalej>${i + 1 < kolejka.length ? 'Następne pytanie' : 'Zakończ'}</button><button type="button" class="link" data-reszta>Dlaczego nie pozostałe?</button></div>`));
+      pole.querySelector('[data-dalej]').onclick = () => { i++; pokaz(true); };
+      pole.querySelector('[data-reszta]').onclick = e => {
+        e.target.remove();
+        pole.querySelector('.zamk-wynik').append(el(`<dl class="zamk-reszta">${reszta.map(x => `<dt>${x.t}</dt><dd>${esc(x.czemu)}</dd>`).join('')}</dl>`));
+        pole.querySelector('[data-dalej]').focus({ preventScroll: true });
+      };
+      pole.querySelector('[data-dalej]').focus({ preventScroll: true });
+    }));
+    if (fokus) { pole.querySelector('.pyt').focus({ preventScroll: true }); widoczne(); }
+  }
+  /* po przejściu dalej początek pytania ma być na ekranie */
+  const widoczne = () => { const zapas = parseFloat(getComputedStyle(d).scrollMarginTop) || 0; if (d.getBoundingClientRect().top < zapas) d.scrollIntoView({ behavior: RUCH() ? 'smooth' : 'auto' }); };
+  function koniec(fokus) {
+    const w = wyniki(), dobrze = w.filter(Boolean).length, zle = wszystkie.filter((q, n) => !w[n]);
+    pole.innerHTML = `<div class="zamk"><p class="pyt" tabindex="-1">Dobrze: ${dobrze} z ${ile}</p><div class="wiersz">${zle.length ? `<button type="button" class="btn" data-zle>${zle.length === 1 ? 'Powtórz błędne pytanie' : 'Powtórz błędne pytania'}</button>` : ''}<button type="button" class="btn drugi" data-od-nowa>Od początku</button></div></div>`;
+    pole.querySelector('[data-od-nowa]').onclick = () => { start(wszystkie); pole.querySelector('.pyt').focus({ preventScroll: true }); widoczne(); };
+    const z = pole.querySelector('[data-zle]'); if (z) z.onclick = () => { start(zle); pole.querySelector('.pyt').focus({ preventScroll: true }); widoczne(); };
+    if (fokus) { pole.querySelector('.pyt').focus({ preventScroll: true }); widoczne(); }
+  }
+  pole.innerHTML = '';
+  d.addEventListener('toggle', () => {
+    if (!d.open || pole.firstChild) return;
+    const w = wyniki(), nowe = wszystkie.filter((q, n) => w[n] === undefined);
+    if (nowe.length) start(nowe); else koniec();
+  });
+  pasek();
 }
 
 /* dymki z definicjami pojęć */
@@ -977,7 +1052,7 @@ function podswietlSzukane() {
   const sek = D && location.hash === '#' + D.s && document.getElementById(D.s);
   if (!sek || !window.Highlight || !CSS.highlights) return;
   const slowa = new Set(D.w), zakresy = [];
-  const it = document.createTreeWalker(sek, NodeFilter.SHOW_TEXT, n => n.parentElement.closest('.ukryj,.odpowiedz,script,button,svg,textarea,.interakcja,.etk,.nr,.sek-stopka') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT);
+  const it = document.createTreeWalker(sek, NodeFilter.SHOW_TEXT, n => n.parentElement.closest('.ukryj,.odpowiedz,script,button,svg,textarea,.interakcja,.etk,.nr,.sek-stopka,.zamkniete') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT);
   while (it.nextNode()) {
     const n = it.currentNode;
     for (const m of normuj(n.data).matchAll(/\p{L}+|\p{N}+/gu)) if (slowa.has(m[0])) { const r = new Range(); r.setStart(n, m.index); r.setEnd(n, m.index + m[0].length); zakresy.push(r); }
@@ -1213,7 +1288,7 @@ function stronaUstawien() {
   });
   $('#eksport')?.addEventListener('click', () => {
     P = czytajP();
-    const dane = { aplikacja: 'psychologia-panel', wersja: 1, zapisano: new Date().toISOString(), ustawienia: U, postep: P, odpowiedzi: wczytaj('pp-odpowiedzi', {}), wprowadzenie: true };
+    const dane = { aplikacja: 'psychologia-panel', wersja: 1, zapisano: new Date().toISOString(), ustawienia: U, postep: P, odpowiedzi: wczytaj('pp-odpowiedzi', {}), zamkniete: wczytaj('pp-zamkniete', {}), wprowadzenie: true };
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([JSON.stringify(dane)], { type: 'application/json' }));
     a.download = 'psychologia-panel-postep.json';
@@ -1229,7 +1304,7 @@ function stronaUstawien() {
     try {
       const d = JSON.parse(await f.text());
       if (d.aplikacja !== 'psychologia-panel' || !d.postep) throw 0;
-      potwierdzImport(plikInfo, d.postep, d.ustawienia, d.odpowiedzi);
+      potwierdzImport(plikInfo, d.postep, d.ustawienia, d.odpowiedzi, false, d.zamkniete);
     } catch (e) { plikInfo.innerHTML = '<p class="info">To nie jest plik z postępem tej strony. Wybierz plik <b>psychologia-panel-postep.json</b>.</p>'; }
   });
 
@@ -1249,12 +1324,12 @@ function stronaUstawien() {
     const dlg = el(`<dialog aria-label="Wyczyść postęp"><h2>Wyczyścić postęp?</h2><p>Znikną przerobione sekcje, oznaczenia, oceny pytań i wpisane odpowiedzi na tym urządzeniu. Ustawienia wyglądu zostaną. Tego nie da się cofnąć, chyba że wcześniej wyeksportowano plik.</p><div class="wiersz"><button class="btn" type="button" data-t>Tak, wyczyść</button><button class="btn drugi" type="button" data-n>Anuluj</button></div></dialog>`);
     document.body.append(dlg);
     dlg.querySelector('[data-n]').onclick = () => dlg.close();
-    dlg.querySelector('[data-t]').onclick = () => { P = { v: 1, l: {}, q: {} }; zapiszP(); zapisz('pp-odpowiedzi', {}); zapisz('pp-powtorka', {}); zapisz('pp-nagrody', {}); dlg.close(); toast('Postęp wyczyszczony.'); };
+    dlg.querySelector('[data-t]').onclick = () => { P = { v: 1, l: {}, q: {} }; zapiszP(); zapisz('pp-odpowiedzi', {}); zapisz('pp-powtorka', {}); zapisz('pp-nagrody', {}); zapisz('pp-zamkniete', {}); dlg.close(); toast('Postęp wyczyszczony.'); };
     dlg.addEventListener('close', () => dlg.remove());
     dlg.showModal();
   });
 }
-function potwierdzImport(box, postep, ustawienia, odpowiedzi, zQR) {
+function potwierdzImport(box, postep, ustawienia, odpowiedzi, zQR, zamkniete) {
   const ileSek = pp => Object.values(pp.l || {}).reduce((a, l) => a + Object.keys(l.s || {}).length, 0);
   box.innerHTML = `<div class="info"><p style="margin:0 0 8px"><b>Wczytać postęp z drugiego urządzenia?</b> Przerobione sekcje: ${ileSek(postep)}, ocenione pytania: ${Object.keys(postep.q || {}).length}. Zostanie połączony z postępem zapisanym tutaj, nic nie zniknie.</p>${postep.nieznane ? '<p style="margin:0 0 8px">Część zapisów dotyczy lekcji, których ta wersja strony jeszcze nie zna. Odśwież stronę i zeskanuj kod jeszcze raz, żeby wczytać wszystko.</p>' : ''}<div class="wiersz" style="margin:0"><button class="btn" type="button" data-t>Tak, wczytaj</button><button class="btn drugi" type="button" data-n>Anuluj</button></div></div>`;
   box.querySelector('[data-n]').onclick = () => { box.innerHTML = ''; if (zQR) { box.classList.add('ukryte'); history.replaceState(null, '', location.pathname); } };
@@ -1262,6 +1337,7 @@ function potwierdzImport(box, postep, ustawienia, odpowiedzi, zQR) {
     polacz(postep);
     if (ustawienia) { U = poprawneU(ustawienia); zapiszU(); }
     if (odpowiedzi) zapisz('pp-odpowiedzi', Object.assign(wczytaj('pp-odpowiedzi', {}), odpowiedzi));
+    if (zamkniete) zapisz('pp-zamkniete', Object.assign(wczytaj('pp-zamkniete', {}), zamkniete));
     try { localStorage.setItem('pp-wprowadzenie', '1'); } catch (e) {}
     box.innerHTML = `<p class="info">Gotowe. Na tym urządzeniu jest teraz ${ileSek(P)} przerobionych sekcji i ${Object.keys(P.q).length} ocenionych pytań. <a href="${ROOT}index.html">Przejdź do przedmiotów</a></p>`;
     if (zQR) history.replaceState(null, '', location.pathname);

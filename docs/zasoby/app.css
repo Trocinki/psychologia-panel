@@ -450,6 +450,42 @@ section[data-zrodlo]::before,figure[data-zrodlo]::before,aside[data-zrodlo]:not(
 .ostrzezenie p{margin:0}
 @media (max-width:600px){.pytanie{padding:18px}}
 
+/* pytania zamknięte: zwinięty pasek na końcu sekcji */
+.zamkniete{border-radius:22px;background:var(--k1);margin:1.6em 0;scroll-margin-top:140px}
+.zamkniete summary{display:flex;align-items:center;gap:14px;min-height:64px;padding:12px 24px;cursor:pointer;list-style:none;border-radius:22px;line-height:1.35}
+.zamkniete summary::-webkit-details-marker{display:none}
+.zamkniete summary:hover{background:var(--k2)}
+.zamkniete summary .ik{width:26px;height:26px;flex:none;color:var(--ki)}
+.zamkniete summary::after{content:"";width:10px;height:10px;flex:none;margin:0 4px 0 auto;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-3px) rotate(45deg);transition:transform .2s}
+.zamkniete[open] summary::after{transform:translateY(3px) rotate(-135deg)}
+.zamk-t b{display:block;font-family:var(--fh);font-weight:var(--fw);font-size:1.06em}
+.zamk-w{padding:4px 24px 24px}
+.zamk+.zamk{margin-top:28px}
+.zamk-nr{margin:0 0 6px}
+.zamk .pyt{font-family:var(--fh);font-weight:var(--fw);font-size:1.14em;line-height:1.35;margin:0 0 14px;outline-offset:6px}
+.zamk .pyt:focus{outline:none}
+.zamk .pyt p{margin:0}
+.zamk .pyt p:not(:last-child){font-family:var(--fb);font-weight:400;font-size:.88em;line-height:1.55;margin-bottom:.6em}
+.tresc .zamk-odp{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.tresc .zamk-odp li{margin:0;padding:0}
+.zamk-odp button{display:flex;gap:12px;align-items:center;width:100%;min-height:52px;padding:10px 16px;border:0;border-radius:var(--rb);background:var(--karta);color:var(--tekst);text-align:left;line-height:1.4;cursor:pointer;box-shadow:0 0 0 1.5px color-mix(in srgb,var(--tekst) 14%,transparent)}
+.zamk-odp button:hover:not([aria-disabled]){box-shadow:0 0 0 2px var(--ki)}
+.zamk-odp button[aria-disabled]{cursor:default}
+.zamk-odp .zn{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--tekst) 45%,transparent)}
+.zamk-odp .zn .ik{width:18px;height:18px}
+.zamk-odp .dobra{font-weight:700;box-shadow:0 0 0 2.5px var(--ki)}
+.zamk-odp .dobra .zn{background:var(--ki);color:var(--nki);box-shadow:none}
+.zamk-odp .zla{box-shadow:0 0 0 2px color-mix(in srgb,var(--tekst) 55%,transparent)}
+.zamk-odp .zla .zn{box-shadow:inset 0 0 0 2px var(--tekst)}
+.zamk-wynik:not(:empty){margin-top:16px}
+.zamk-wynik p{margin:0 0 .5em}
+.zamk-reszta{margin:14px 0 0;font-size:.95em}
+.zamk-reszta dt{font-weight:700}
+.zamk-reszta dd{margin:0 0 10px}
+.zamk .wiersz{align-items:center}
+@media (max-width:600px){.zamkniete summary{padding:12px 18px}.zamk-w{padding:4px 18px 18px}}
+@media (prefers-reduced-motion:no-preference){.zamkniete[open] .zamk-w{animation:odslon .32s cubic-bezier(.2,.7,.2,1)}}
+
 /* tabele */
 .tabela{overflow-x:auto;margin:1.3em 0;border-radius:22px;box-shadow:var(--cien);background:var(--karta)}
 .tabela table{margin:0;box-shadow:none;border-radius:0}

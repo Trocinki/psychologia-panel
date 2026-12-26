@@ -1,6 +1,6 @@
 # Format lekcji – psychologia-panel
 
-Wersja 1 (2026-12-21). Ten plik opisuje, jak napisać lekcję, żeby strona ją poprawnie wyświetliła.
+Wersja 1.1 (2026-12-26: pytania zamknięte, p. 4.15, i zasady jasnych pytań, p. 4.4). Ten plik opisuje, jak napisać lekcję, żeby strona ją poprawnie wyświetliła.
 Wątek budujący stronę (szkielet, motywy, PWA) i wątki piszące treści pracują równolegle: **treści piszesz tylko według tego pliku, bez własnego CSS i bez własnego szablonu strony.**
 
 ## 1. Gdzie zapisać
@@ -128,6 +128,17 @@ Zasada dydaktyczna: **najpierw przykład z życia, potem pojęcie.**
 - Strona dodaje: pole na odpowiedź, „Sprawdź”, „Pomiń” z pytaniem „czy na pewno?” i samoocenę.
 - 1–2 pytania na sekcję, na końcu sekcji. Pytaj o zrozumienie („dlaczego”, „czym się różni”, „co by przewidział X”), nie tylko o definicję. Odpowiedź pełna, ale zwięzła.
 - Opcjonalnie `data-typ="definicja|wyjasnij|porownaj|zastosuj"` (na razie tylko informacyjnie).
+
+**Pytanie musi być jednoznaczne.** Osoba, która zna materiał, ma od razu wiedzieć, o co chodzi i jak długa ma być odpowiedź. Dotyczy to pytań otwartych i zamkniętych:
+
+- Jedno pytanie pyta o jedną rzecz. Gdy potrzebne są dwie, napisz to wprost: „Wymień… i przy każdym podaj…”.
+- Napisz, o czyją teorię chodzi i jakim pojęciem się posłużyć („Jak Freud nazywa…?”, „Wyjaśnij to za pomocą pojęcia fiksacji”).
+- Podaj, ile elementów ma mieć odpowiedź, jeśli liczba jest ustalona („Wymień trzy…”).
+- Pytaj wprost: bez metafor, zagadek, podchwytliwych skrótów i „co tu nie gra?”.
+- Sprawdzian: przeczytaj samo pytanie, bez lekcji. Czy da się na nie poprawnie odpowiedzieć czymś zupełnie innym niż wzorcowa odpowiedź? Jeśli tak, doprecyzuj pytanie.
+- Odpowiedź wzorcowa odpowiada dokładnie na to, o co pada pytanie, i zaczyna się od sedna.
+
+Gdy poprawiasz samo sformułowanie, `id` zostaje. Nie usuwaj i nie przenoś istniejących `id`: na nich zapisane są oceny.
 
 ### 4.5 Tabela porównawcza z zasłoniętymi polami
 
@@ -261,6 +272,49 @@ Ocenione pytania z lekcji wracają potem na stronie „Powtórka na dziś”, a 
 
 - Pytanie ma być zrozumiałe bez kontekstu. Napisz, o czyją teorię chodzi („U Junga: czym różni się…?”), i unikaj zwrotów typu „w przykładzie powyżej”, „zanim przeczytasz dalej”, „te trzy”.
 - Jeśli pytanie ma sens tylko w lekcji (na przykład rozgrzewka przed tekstem albo pytanie do rysunku obok), dodaj `data-powtorka="nie"`: `<div class="pytanie" id="q-…" data-powtorka="nie">`. Zostanie w lekcji, ale nie trafi do powtórek ani do „Sprawdź się”.
+
+### 4.15 Pytania zamknięte (`zamkniete`)
+
+Na końcu sekcji, po pytaniu otwartym, może stać blok pytań zamkniętych. Na stronie jest to zwinięty pasek „Pytania zamknięte” z liczbą pytań, więc sekcja się nie wydłuża. Po rozwinięciu pytania pokazują się po jednym. Po wyborze odpowiedzi od razu widać, czy jest dobra, i dlaczego.
+
+```html
+<div class="zamkniete">
+  <div class="zamk" id="z-zasada-ego">
+    <p>Według jakiej zasady działa ego w teorii Freuda?</p>
+    <ul>
+      <li data-dlaczego="Według zasady przyjemności działa id, które szuka natychmiastowej ulgi.">według zasady przyjemności</li>
+      <li class="dobra">według zasady rzeczywistości</li>
+      <li data-dlaczego="Dążeniem do ideału i oceną moralną zajmuje się superego.">według zasady moralności</li>
+    </ul>
+    <div class="wyjasnienie"><p>Ego odracza zaspokojenie popędu, aż znajdzie się właściwy obiekt.</p></div>
+  </div>
+  <div class="zamk" id="z-…"> … </div>
+</div>
+```
+
+Budowa (walidator to sprawdza):
+
+- Jeden blok `zamkniete` na sekcję, bezpośrednio w `<section>`, jako jej ostatni element. W bloku 2–5 pytań. Nie w ściądze i nie w widmie. Sekcja, w której nie ma o co sensownie zapytać, może nie mieć bloku.
+- `id` pytania zaczyna się od `z-`, jest unikalne w lekcji i **niezmienne po publikacji**.
+- Treść pytania: jeden albo dwa `<p>`, ostatni kończy się znakiem zapytania. Opis sytuacji z życia daj w pierwszym `<p>`, pytanie w drugim.
+- Odpowiedzi: `<ul>` z 3 albo 4 `<li>`. Dokładnie jedna ma `class="dobra"`.
+- Każda zła odpowiedź ma `data-dlaczego`: jedno zdanie, czemu jest zła, najlepiej z tym, czego naprawdę dotyczy. To zwykły tekst bez znaczników. Cudzysłów wewnątrz: „ ”.
+- `wyjasnienie`: 1–2 zdania, czemu dobra odpowiedź jest dobra. Widać je po każdym wyborze, więc nie zaczynaj od „Dobrze!” ani „Niestety”.
+- W środku tylko `<p>`, `<ul>`, `<li>`, `<strong>`, `<em>`, `<sub>`, `<sup>`. Bez dymków `pojecie`, bo zdradzają odpowiedź, i bez `data-zrodlo`.
+- Strona miesza kolejność odpowiedzi przy każdym podejściu. Nie pisz więc „wszystkie powyższe”, „żadna z powyższych”, „A i B” ani liter przed odpowiedziami. Gdy kolejność coś znaczy (np. liczby, wiek), dodaj na `<ul>` atrybut `data-kolejnosc="stala"`.
+
+Jak pisać:
+
+- **Dokładnie jedna odpowiedź jest poprawna**, także dla kogoś, kto wie więcej, niż jest w lekcji. Złe odpowiedzi mają być na pewno fałszywe w świetle źródeł, a nie „trochę mniej trafne”.
+- Pytaj o to, czego uczy ta sekcja i co jest w wymaganiach. Bez dopytywania o drobiazgi, których w lekcji nie ma.
+- Złe odpowiedzi mają być prawdopodobne: prawdziwe pojęcia z tej samej teorii albo z teorii, z którą łatwo ją pomylić. Bez żartów i odpowiedzi oczywiście absurdalnych.
+- Odpowiedzi podobnej długości i budowy. Dobra nie może wyróżniać się tym, że jest najdłuższa albo najostrożniejsza.
+- Pytaj twierdząco. „Które NIE…” tylko wtedy, gdy nie da się inaczej, z `<strong>nie</strong>`.
+- Co najmniej jedno pytanie w bloku niech sprawdza zastosowanie (krótki przykład z życia: „Który mechanizm to pokazuje?”), a nie samo rozpoznanie nazwy.
+- Nie powtarzaj pytania otwartego z tej sekcji i nie zdradzaj jego odpowiedzi.
+- Zasady jasnych pytań z p. 4.4 obowiązują też tutaj.
+
+Pytania zamknięte **nie trafiają** do „Powtórki na dziś” ani do „Sprawdź się” i nie liczą się do postępu lekcji: rozpoznanie odpowiedzi na liście jest łatwiejsze niż przypomnienie jej sobie, więc zawyżałoby ocenę. Wyszukiwarka też ich nie pokazuje.
 
 ## 5. Zasady pisania (obowiązkowe)
 

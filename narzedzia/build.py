@@ -74,6 +74,7 @@ IK = {
     'tabela': '<path d="M4 5h16v14H4zM4 10h16M10 5v14"/>',
     'widmo': '<path d="M5 5h14v14H5z" stroke-dasharray="3 3.200"/>',
     'etykieta': '<path d="M4 4h8l8 8-8 8-8-8zM8 8h.01"/>',
+    'zamkniete': '<circle cx="6" cy="7" r="2.200"/><path d="M12 7h8M12 17h8M3.500 17l2 2 3.500-4"/>',
     'osoba': '<circle cx="12" cy="8" r="3.500"/><path d="M5 20c.6-4 3.400-6 7-6s6.400 2 7 6"/>',
     'dymek': '<path d="M5 5h14v10h-8l-4 4v-4H5z"/>',
     'zarowka': '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.600 10.800c.7.5 1.100 1.300 1.100 2.100v.1h5v-.1c0-.8.4-1.600 1.100-2.100A6 6 0 0 0 12 3z"/>',
@@ -187,8 +188,123 @@ class Analiza(HTMLParser):
                 q['koniec'] = koniec
 
     def handle_data(self, d):
-        if not self.w_skrypcie:
+        if not self.w_skrypcie and not any('zamkniete' in x[1] for x in self.stos):
             self.slowa += len(re.findall(r'\w+', d))
+
+
+class Zamkniete(HTMLParser):
+    """Bloki pytań zamkniętych (LESSON_FORMAT.md, p. 4.15): dane pytań, położenie bloków w tekście, problemy i uwagi dla autora."""
+    DOZWOLONE = {'p', 'ul', 'li', 'strong', 'em', 'sub', 'sup'}
+    ZALEZNE = re.compile(r'(wszystkie|żadn[ae]|obie|obydwie)\b.*\b(powyższ|wymienion|odpowied)|^(żadn[ae] z|wszystkie z)\b|^[a-d]\)|^[a-d] i [a-d]$', re.I)
+
+    def __init__(self, tekst):
+        super().__init__(convert_charrefs=True)
+        self.tekst, self.linie = tekst, [0]
+        for m in re.finditer('\n', tekst): self.linie.append(m.end())
+        self.stos, self.bloki, self.problemy, self.uwagi = [], [], [], []
+        self.sekcja, self.wskrypcie = None, False  # sekcja = [id, czy może mieć blok, ile bloków, czy po bloku coś jeszcze jest]
+        self.blok = self.pyt = self.odp = None
+        self.feed(tekst); self.close()
+        if self.blok: self.problemy.append(f'pytania zamknięte w sekcji #{self.sekcja and self.sekcja[0]}: niedomknięty znacznik')
+
+    def poz(self):
+        l, c = self.getpos()
+        return self.linie[l - 1] + c
+
+    def gdzie(self): return f'pytanie zamknięte {self.pyt["id"]}' if self.pyt else f'pytania zamknięte w sekcji #{self.sekcja[0] if self.sekcja else "?"}'
+    def blad(self, t): self.problemy.append(f'{self.gdzie()}: {t}')
+
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs); klasy = (a.get('class') or '').split(); start = self.poz()
+        if tag == 'script': self.wskrypcie = True
+        if tag in Analiza.VOID or self.get_starttag_text().rstrip().endswith('/>'):
+            if self.blok: self.blad(f'niedozwolony znacznik <{tag}>')
+            return
+        if tag == 'section' and not any(t == 'section' for t, _ in self.stos):
+            self.sekcja = [a.get('id'), 'sciaga' not in klasy and 'data-widmo' not in a, 0]
+        elif self.sekcja and self.sekcja[2] and not self.blok and 'zamkniete' not in klasy:
+            self.blad('blok ma być ostatnim elementem sekcji'); self.sekcja[2] = 0
+        rola = ''
+        if 'zamkniete' in klasy:
+            rola = 'blok'
+            if self.blok: self.blad('blok w bloku')
+            elif not self.sekcja or not self.stos or self.stos[-1][0] != 'section': self.blad('blok ma stać bezpośrednio w <section>')
+            elif not self.sekcja[1]: self.blad('ściąga i widmo nie mogą mieć pytań zamkniętych')
+            elif self.sekcja[2]: self.blad('w sekcji może być tylko jeden blok')
+            if self.sekcja: self.sekcja[2] += 1
+            self.blok = {'start': start, 'sekcja': self.sekcja[0] if self.sekcja else '', 'pytania': []}
+        elif 'zamk' in klasy:
+            rola = 'pyt'
+            if not self.blok: self.blad(f'<div class="zamk"> ({a.get("id")}) poza blokiem <div class="zamkniete">')
+            self.pyt = {'id': a.get('id') or '', 'tresc': '', 'odp': [], 'wyj': '', 'stala': False}
+            if not self.pyt['id'].startswith('z-'): self.blad('id ma zaczynać się od „z-”')
+        elif self.blok and not self.pyt: self.blad(f'poza pytaniami jest <{tag}>')
+        elif self.pyt:
+            if 'wyjasnienie' in klasy: rola = 'wyj'
+            elif tag not in self.DOZWOLONE: self.blad(f'niedozwolony znacznik <{tag}>')
+            elif tag == 'ul':
+                rola = 'lista'; self.pyt['stala'] = a.get('data-kolejnosc') == 'stala'
+                if a.get('data-kolejnosc') not in (None, 'stala'): self.blad('data-kolejnosc może mieć tylko wartość „stala”')
+            elif tag == 'li' and self.stos[-1][1] == 'lista':
+                rola = 'odp'; self.odp = {'tresc': '', 'dobra': 'dobra' in klasy, 'czemu': (a.get('data-dlaczego') or '').strip()}
+            else: self.dopisz(f'<{tag}>')
+            if 'data-zrodlo' in a: self.blad('bez data-zrodlo w pytaniach zamkniętych')
+        self.stos.append((tag, rola))
+
+    def dopisz(self, t):
+        if not self.pyt: return
+        if self.odp is not None: self.odp['tresc'] += t
+        elif any(r == 'wyj' for _, r in self.stos): self.pyt['wyj'] += t
+        elif not any(r == 'lista' for _, r in self.stos): self.pyt['tresc'] += t
+
+    def handle_data(self, d):
+        if self.wskrypcie: return
+        if self.pyt: self.dopisz(E(d))
+        elif d.strip() and self.blok: self.blad(f'tekst poza pytaniami: {d.strip()[:40]!r}')
+        elif d.strip() and self.sekcja and self.sekcja[2] and self.stos and self.stos[-1][0] == 'section': self.blad('blok ma być ostatnim elementem sekcji'); self.sekcja[2] = 0
+
+    def handle_endtag(self, tag):
+        if tag == 'script': self.wskrypcie = False
+        if tag in Analiza.VOID or not any(t == tag for t, _ in self.stos): return
+        while True:
+            t, rola = self.stos.pop()
+            if rola == 'odp': self.odp['tresc'] = self.odp['tresc'].strip(); self.pyt['odp'].append(self.odp); self.odp = None
+            elif rola == 'pyt': self.koniec_pytania()
+            elif rola == 'blok':
+                self.blok['koniec'] = self.poz() + len(f'</{tag}>')
+                if not 2 <= len(self.blok['pytania']) <= 5: self.blad(f'pytań jest {len(self.blok["pytania"])}, a ma być od 2 do 5')
+                self.bloki.append(self.blok); self.blok = None
+            elif not rola and self.pyt and t in self.DOZWOLONE: self.dopisz(f'</{t}>')
+            if t == tag: break
+        if tag == 'section' and not any(t == 'section' for t, _ in self.stos): self.sekcja = None
+
+    def koniec_pytania(self):
+        q = self.pyt; czysty = lambda t: re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', ' ', t))).strip()
+        q['tresc'], q['wyj'] = q['tresc'].strip(), q['wyj'].strip()
+        if not czysty(q['tresc']).endswith('?'): self.blad('treść ma kończyć się znakiem zapytania')
+        if not 3 <= len(q['odp']) <= 4: self.blad(f'odpowiedzi jest {len(q["odp"])}, a mają być 3 albo 4')
+        if sum(o['dobra'] for o in q['odp']) != 1: self.blad('dokładnie jedna odpowiedź ma mieć class="dobra"')
+        if not czysty(q['wyj']): self.blad('brak <div class="wyjasnienie"> z tekstem')
+        teksty = [czysty(o['tresc']) for o in q['odp']]
+        if len({t.lower() for t in teksty}) < len(teksty) or not all(teksty): self.blad('puste albo powtórzone odpowiedzi')
+        for o, t in zip(q['odp'], teksty):
+            if not o['dobra'] and not o['czemu']: self.blad(f'zła odpowiedź „{t}” bez data-dlaczego')
+            if o['dobra'] and o['czemu']: self.blad('dobra odpowiedź ma wyjaśnienie w <div class="wyjasnienie">, a nie w data-dlaczego')
+            if self.ZALEZNE.search(t): self.blad(f'odpowiedź „{t}” zależy od kolejności, a strona ją miesza')
+        dobre, zle = [len(t) for o, t in zip(q['odp'], teksty) if o['dobra']], [len(t) for o, t in zip(q['odp'], teksty) if not o['dobra']]
+        if dobre and zle and dobre[0] > 30 and dobre[0] > 1.4 * max(zle): self.uwagi.append(f'{self.gdzie()}: dobra odpowiedź jest wyraźnie najdłuższa, więc łatwo ją zgadnąć')
+        if self.blok: self.blok['pytania'].append(q)
+        self.pyt = None
+
+
+def zamkniete_html(tresc, bloki):
+    """Zamienia bloki pytań zamkniętych na zwinięte paski. Resztę (jedno pytanie naraz, wynik) robi app.js; bez skryptu widać listę z odpowiedziami."""
+    for b in reversed(bloki):
+        n = len(b['pytania'])
+        pyt = ''.join(f'''<div class="zamk" id="{E(q["id"])}"{' data-stala' if q["stala"] else ""}><div class="pyt">{q["tresc"]}</div><ul>{"".join(f'<li{" data-dobra" if o["dobra"] else f' data-czemu="{E(o["czemu"])}"'}>{o["tresc"]}</li>' for o in q["odp"])}</ul><div class="wyjasnienie">{q["wyj"]}</div></div>''' for q in b['pytania'])
+        tresc = (tresc[:b['start']] + f'''<details class="zamkniete"><summary>{ik(IK["zamkniete"])}<span class="zamk-t"><b>Pytania zamknięte</b><span class="maly" data-stan>{n} {pl_liczba(n, "pytanie", "pytania", "pytań")} z wyjaśnieniami</span></span></summary><div class="zamk-w">{pyt}</div></details>'''
+                 + tresc[b['koniec']:])
+    return tresc
 
 
 def wczytaj_lekcje(sciezka, pid):
@@ -210,7 +326,8 @@ def wczytaj_lekcje(sciezka, pid):
         if z.get('typ') not in ZRODLA_TYPY: problemy.append(f'meta.zrodla: nieznany typ {z.get("typ")!r}')
     an = Analiza(tresc)
     an.feed(tresc); an.close()
-    problemy += an.problemy
+    zam = Zamkniete(tresc)
+    problemy += an.problemy + zam.problemy
     if not an.sekcje: problemy.append('brak sekcji <section id data-tytul>')
     elif not an.sekcje[-1]['sciaga']: problemy.append('ostatnia sekcja powinna być ściągą: <section id="sciaga" class="sciaga">')
     dup = {i for i in an.idy if an.idy.count(i) > 1}
@@ -237,6 +354,7 @@ def wczytaj_lekcje(sciezka, pid):
         'pid': pid, 'slug': slug, 'kolejnosc': kolejnosc, 'meta': meta, 'tresc': tresc,
         # „sekcje” to tylko prawdziwe sekcje (postęp, numeracja); „spis” zawiera też widma
         'sekcje': [x for x in an.sekcje if x['widmo'] is None], 'spis': an.sekcje, 'pytania': pytania, 'uzycia': an.uzycia, 'czas': czas, 'plik': sciezka,
+        'zamkniete': [b for b in zam.bloki if b.get('koniec')], 'uwagi': zam.uwagi,
     }, problemy
 
 
@@ -272,7 +390,7 @@ class Wyciag(HTMLParser):
             self.sek = a['id'] if 'data-widmo' not in a else None
             if self.sek: self.sekcje[self.sek] = {'bloki': [], 'zakryte': set(), 'pojecia': set()}
         if self.sek and 'pojecie' in klasy and a.get('data-p') and self.tryb() in ('', 'n'): self.sekcje[self.sek]['pojecia'].add(a['data-p'])
-        tryb = ('pomin' if tag in ('script', 'style', 'svg', 'button', 'select', 'textarea') or 'interakcja' in klasy else
+        tryb = ('pomin' if tag in ('script', 'style', 'svg', 'button', 'select', 'textarea') or 'interakcja' in klasy or 'zamkniete' in klasy else
                 'zakryte' if 'ukryj' in klasy or 'odpowiedz' in klasy else
                 'q' if 'pytanie' in klasy else 'k' if a.get('data-typ') == 'kolokwium' else 'n' if tag in ('h3', 'h4', 'caption') else '')
         if self.tryb() in ('pomin', 'zakryte'): tryb = ''  # w środku zakrytego wszystko jest zakryte
@@ -311,7 +429,7 @@ def przetworz_tresc(lek, widma=()):
         plak = '<span class="plakietka-zakres">podstawa, poza wymaganiami</span>' if sek.get('podstawa') else ''
         return f'<section{atr}>\n<div class="sek-glowa"><h2><span class="nr">{nr}</span>{E(sek["tytul"])}{plak}</h2></div>'
     # tylko sekcje najwyższego poziomu mają id z listy, więc wystarczy zwykłe podstawienie
-    t = re.sub(r'<section(\s[^>]*)?>', lambda m: zamien(m) if m.group(1) else m.group(0), etykiety_ramek(lek['tresc']))
+    t = re.sub(r'<section(\s[^>]*)?>', lambda m: zamien(m) if m.group(1) else m.group(0), etykiety_ramek(zamkniete_html(lek['tresc'], lek['zamkniete'])))
     # plakietka na mniejszych blokach z data-zakres="podstawa"
     t = re.sub(r'(<(p|li|aside|figure)\b[^>]*\bdata-zakres="podstawa"[^>]*>)', r'\1<span class="plakietka-zakres">podstawa, poza wymaganiami</span> ', t)
     if widma: t = re.sub(r'href="(' + '|'.join(map(re.escape, widma)) + r')\.html(#[^"]*)?"', 'href="index.html" title="Ta lekcja jeszcze powstaje"', t)
@@ -596,6 +714,7 @@ class Budowa:
             ('ok', 'Przerobione sekcje', 'Sekcja zalicza się sama, gdy spędzisz na niej trochę czasu i dojdziesz do końca. Szybkie przewinięcie nie wystarczy. Kółkiem z numerem w spisie treści możesz ją zaznaczyć albo odznaczyć ręcznie. Postęp widać w spisie treści i na liście przedmiotów.'),
             ('flaga', 'Oznacz', 'Okrągły przycisk z zakładką przy tytule sekcji. Oznaczone sekcje zbierają się w „Moje oznaczone”, na przykład trudne fragmenty do powtórki.'),
             ('ksiazka', 'Podkreślone pojęcia', 'Najedź albo stuknij, żeby zobaczyć definicję. Wszystkie pojęcia przedmiotu są na osobnej stronie z wyszukiwarką.'),
+            *([('zamkniete', 'Pytania zamknięte', 'Zwinięty pasek na końcu niektórych sekcji. Po wyborze odpowiedzi od razu widać, czy jest dobra i dlaczego. To szybki sprawdzian: nie liczy się do postępu ani nie wraca w powtórkach.')] if any(l['zamkniete'] for p in self.przedmioty for l in p['lekcje']) else []),
             ('tabela', 'Tabele z zasłoniętymi polami', 'Najpierw odpowiedz w myślach, potem kliknij pole. „Odsłoń wszystko” pokazuje całą tabelę.'),
             ('powtorka', 'Powtórka na dziś', 'Najwyżej 10 pytań dziennie z lekcji, które już znasz. Strona sama wybiera, co i kiedy wraca. Przerwa niczego nie psuje, bo porcja zawsze jest tak samo mała.'),
             ('pytanie', 'Sprawdź się', 'Wszystkie pytania z przedmiotu naraz, kiedy masz ochotę. Nieobowiązkowe.'),
@@ -751,10 +870,10 @@ class Budowa:
         spis = ''.join(poz_spisu(s, numery.get(s['id'])) for s in l['spis'])
         zr = ''.join(f'<li>{E(z.get("opis", ""))} <span class="maly">({ZRODLA_TYPY.get(z.get("typ"), z.get("typ"))})</span></li>' for z in m.get('zrodla', []))
         zm = ''.join(f'<li><span class="mute">{data_krotka(z["data"])}.{z["data"][:4]}</span><span>{E(z["opis"])}</span></li>' for z in m.get('zmiany', []))
-        npyt = len(l['pytania'])
+        npyt = len(l['pytania']); nzam = sum(len(b['pytania']) for b in l['zamkniete'])
         nr = next((i + 1 for i, x in enumerate(p['plan']) if x['slug'] == l['slug']), None)
         nad = ' · '.join(x for x in [f'Lekcja {nr} z {len(p["plan"])}' if nr and len(p['plan']) > 1 else '', E(m.get('nadtytul', ''))] if x)
-        meta = (f'<div class="metryka"><span>ok. {l["czas"]} min</span>{f"<span>{npyt} {pl_liczba(npyt, 'pytanie', 'pytania', 'pytań')}</span>" if npyt else ""}<span>zaktualizowano {data_pl(m["zaktualizowano"], False)}</span></div>')
+        meta = (f'<div class="metryka"><span>ok. {l["czas"]} min</span>{f"<span>{npyt} {pl_liczba(npyt, 'pytanie', 'pytania', 'pytań')}{pl_liczba(npyt, ' otwarte', ' otwarte', ' otwartych') if nzam else ''}</span>" if npyt else ""}{f"<span>{nzam} {pl_liczba(nzam, 'zamknięte', 'zamknięte', 'zamkniętych')}</span>" if nzam else ""}<span>zaktualizowano {data_pl(m["zaktualizowano"], False)}</span></div>')
         odc = ''.join(f'<i data-sek="{E(s["id"])}"></i>' for s in l['sekcje'])
         dol = f'<div class="okl-p"><span class="odc" aria-hidden="true">{odc}</span><span data-postep-tekst>{n} {pl_liczba(n, "sekcja", "sekcje", "sekcji")}</span></div><a class="btn ciemny ukryte" id="czytaj-dalej" href="#"></a>'
         narz = lambda kl, spisb: f'''<div class="{kl}">{f'<button type="button" class="chip" id="spis-mobil">{ik(IK["spis"])}Spis treści</button>' if spisb else ''}<button type="button" class="chip" data-skupienie>{ik(IK["skupienie"])}Skupienie</button>{f'<a class="chip" href="pojecia.html">{ik(IK["ksiazka"])}Pojęcia</a>' if p["pojecia"] else ''}</div>'''
@@ -977,6 +1096,9 @@ def main():
         print(f'Lekcje: {nlek}. Bez problemów.')
     if b.wstrzymane: print('Czekają na zatwierdzenie (na stronie jako widma):', ', '.join(b.wstrzymane))
     if sprawdz:
+        for p in b.przedmioty:
+            for l in p['lekcje']:
+                for x in l['uwagi']: print(f'uwaga (nie blokuje): {p["id"]}/{l["slug"]}: {x}')
         sys.exit(1 if b.problemy else 0)
     w = b.buduj()
     print(f'Zbudowano docs/ ({len(b.pliki)} plików, wersja {w}).')
