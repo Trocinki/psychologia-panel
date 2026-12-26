@@ -129,7 +129,7 @@ def dziela_z_meta(meta):
 
 def rozbierz_skad(wartosc, rodzaj, dziela):
     """„hall: rozdz. 2, s. 61–62, pdf 63” → lista źródeł do okienka i lista problemów."""
-    wynik, problemy = [], []
+    wynik, problemy = {}, []
     for czesc in (c.strip() for c in wartosc.split(';')):
         m = SKAD.match(czesc)
         if not m:
@@ -140,14 +140,17 @@ def rozbierz_skad(wartosc, rodzaj, dziela):
         for n in (s, pdf):
             if n and '–' in n and int(n.split('–')[0]) >= int(n.split('–')[1]): problemy.append(f'data-skad „{czesc}”: zakres stron {n} jest odwrócony')
         if pdf and not d.get('pdf'): problemy.append(f'data-skad „{czesc}”: podana strona PDF, a dzieło „{i}” nie ma pola „pdf”')
-        w = {'t': d.get('tytul', ''), 'a': ', '.join(str(x) for x in (d.get('autorzy'), d.get('wydawca'), d.get('rok')) if x)}
-        if rozdz or s: w['g'] = ', '.join(x for x in (rozdz, s and f's. {s}') if x)
-        if pdf: w['p'] = f'{d.get("pdf", "")}: s. {pdf}'
-        if d.get('url'): w['u'] = d['url']
-        wynik.append((d.get('typ'), w))
-    if rodzaj in ('podrecznik', 'lektura') and wynik and not any(t == rodzaj for t, _ in wynik):
+        w = wynik.get(i)
+        if not w:  # to samo dzieło z kilkoma miejscami pokazuje się raz
+            w = wynik[i] = {'t': d.get('tytul', ''), 'a': ', '.join(str(x) for x in (d.get('autorzy'), d.get('wydawca'), d.get('rok')) if x), 'm': []}
+            if d.get('url'): w['u'] = d['url']
+        m = {}
+        if rozdz or s: m['g'] = ', '.join(x for x in (rozdz, s and f's. {s}') if x)
+        if pdf: m['p'] = f'{d.get("pdf", "")}: s. {pdf}'
+        if m and m not in w['m']: w['m'].append(m)
+    if rodzaj in ('podrecznik', 'lektura') and wynik and not any(dziela[i].get('typ') == rodzaj for i in wynik):
         problemy.append(f'data-skad „{wartosc}”: przy etykiecie „{rodzaj}” co najmniej jedno źródło ma mieć ten typ')
-    return [w for _, w in wynik], problemy
+    return list(wynik.values()), problemy
 
 # ---------------------------------------------------------------- analiza lekcji
 class Analiza(HTMLParser):

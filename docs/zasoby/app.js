@@ -923,7 +923,7 @@ function etykietyZrodel(D) {
       if (czyj === b) return zamknij();
       document.dispatchEvent(new CustomEvent('pp-dymek')); // zamyka otwartą definicję i inne źródło
       czyj = b; b.setAttribute('aria-expanded', 'true');
-      okno = el(`<div class="dymek zrodla" role="dialog" aria-label="Źródło" tabindex="-1">${zr.map(z => `<div><b>${esc(z.t)}</b><p>${esc(z.a)}</p>${z.g ? `<p class="gdzie">${esc(z.g)}</p>` : ''}${z.p ? `<p>${esc(z.p)}</p>` : ''}${z.u ? `<a href="${esc(z.u)}" target="_blank" rel="noopener">Otwórz źródło<span class="sr"> (nowa karta)</span></a>` : ''}</div>`).join('')}</div>`);
+      okno = el(`<div class="dymek zrodla" role="dialog" aria-label="Źródło" tabindex="-1">${zr.map(z => `<div><b>${esc(z.t)}</b><p>${esc(z.a)}</p>${z.m.map(m => `${m.g ? `<p class="gdzie">${esc(m.g)}</p>` : ''}${m.p ? `<p>${esc(m.p)}</p>` : ''}`).join('')}${z.u ? `<a href="${esc(z.u)}" target="_blank" rel="noopener">Otwórz źródło<span class="sr"> (nowa karta)</span></a>` : ''}</div>`).join('')}</div>`);
       document.body.append(okno); ustawDymek(okno, b); okno.focus({ preventScroll: true });
       okno.addEventListener('focusout', ev => { if (okno && ev.relatedTarget && !okno.contains(ev.relatedTarget) && ev.relatedTarget !== b) zamknij(); });
       okno.addEventListener('keydown', ev => { if (ev.key === 'Tab' && (ev.shiftKey || !okno.querySelector('a') || document.activeElement === [...okno.querySelectorAll('a')].pop())) { ev.preventDefault(); zamknij(true); } });
