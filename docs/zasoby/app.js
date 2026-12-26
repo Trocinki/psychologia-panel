@@ -434,13 +434,24 @@ function stronaPrzedmiotu() {
 
 /* ---------- jak się uczyć ---------- */
 function stronaJak() {
-  const dalej = new URLSearchParams(location.search).get('dalej');
-  const b = $('#zaczynam');
-  if (b) {
-    try { const u = new URL(dalej || '', location.origin); if (dalej && u.origin === location.origin) b.href = u.href; } catch (e) {}
-    b.addEventListener('click', () => { try { localStorage.setItem('pp-wprowadzenie', '1'); } catch (e) {} });
-  }
-  if (!wczytaj('pp-wprowadzenie', null)) $('#pierwszy-raz')?.classList.remove('ukryte');
+  // Poradnik pokazuje się sam tylko raz: kto wróci i kliknie lekcję jeszcze raz, trafi już do niej
+  try { localStorage.setItem('pp-wprowadzenie', '1'); } catch (e) {}
+  const dalej = new URLSearchParams(location.search).get('dalej'), baza = new URL(ROOT || './', location.href);
+  let cel = null;
+  try { const u = new URL(dalej, location.origin); if (dalej && u.origin === location.origin && u.pathname.startsWith(baza.pathname)) cel = u; } catch (e) {}
+  if (!cel) return;
+  const [, pid, plik] = cel.pathname.slice(baza.pathname.length).match(/^p\/([^/]+)\/([^/]*)$/) || [];
+  const p = INDEKS && INDEKS.przedmioty.find(x => x.id === pid), l = p && p.lekcje.find(x => x.slug + '.html' === plik);
+  const co = l ? ['Twoja lekcja', l.krotki, 'Przejdź do lekcji'] : p ? ['Twój przedmiot', p.nazwa, 'Przejdź do przedmiotu'] : ['Wybrana strona', '', 'Przejdź dalej'];
+  const pasek = $('#do-celu');
+  pasek.querySelector('span').innerHTML = esc(co[0]) + (co[1] ? `: <b>${esc(co[1])}</b>` : '');
+  const a = pasek.querySelector('a'); a.textContent = co[2]; a.href = cel.href;
+  // bez śladu w historii: „wstecz” z lekcji nie wraca do poradnika
+  a.addEventListener('click', e => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); location.replace(cel.href); });
+  $('#pierwszy-raz [data-gdzie]').textContent = l ? 'do lekcji' : p ? 'do przedmiotu' : 'dalej';
+  [pasek, $('#pierwszy-raz')].forEach(x => x.classList.remove('ukryte'));
+  $('#koniec-poradnika').classList.add('ukryte');
+  document.documentElement.classList.add('z-paskiem');
 }
 
 /* ---------- animacje za osiągnięcia ----------
@@ -752,7 +763,7 @@ function stronaLekcji() {
   }
   rysujPowtorke();
 
-  pojecia(D);
+  pojecia(D); etykietyZrodel(D);
   tabele(); eksploratory();
   odswiez(); sledz(); podswietlSzukane();
   zapamietaj(); // lekcje ukończone wcześniej albo na innym urządzeniu nie dają animacji po czasie
@@ -888,23 +899,55 @@ function przygotujZamkniete(d, K) {
   pasek();
 }
 
+/* położenie dymka przy elemencie: pod nim, a gdy brakuje miejsca, nad nim */
+function ustawDymek(dymek, n) {
+  const r = n.getBoundingClientRect(), w = dymek.offsetWidth, h = dymek.offsetHeight;
+  const x = Math.max(12 + scrollX, Math.min(r.left + scrollX + r.width / 2 - w / 2, scrollX + document.documentElement.clientWidth - w - 12));
+  const y = r.bottom + h + 16 > innerHeight && r.top > h + 16 ? r.top + scrollY - h - 8 : r.bottom + scrollY + 8;
+  dymek.style.left = x + 'px'; dymek.style.top = y + 'px';
+}
+
+/* etykiety „z podręcznika”, „spoza zajęć” z podanym źródłem: przycisk, który pokazuje dzieło, rozdział i stronę.
+   Etykiety bez źródła rysuje sam CSS i nie są klikalne */
+function etykietyZrodel(D) {
+  const NAZWY = { podrecznik: 'z podręcznika', lektura: 'z lektury', spoza: 'spoza zajęć' };
+  let okno = null, czyj = null;
+  const zamknij = fokus => { if (!okno) return; const n = czyj; okno.remove(); okno = czyj = null; n.setAttribute('aria-expanded', 'false'); if (fokus) n.focus({ preventScroll: true }); };
+  $$('.tresc [data-skad]').forEach(blok => {
+    const zr = D.skad && D.skad[blok.dataset.skad]; if (!zr) return blok.removeAttribute('data-skad');
+    const b = el(`<button type="button" class="skad" aria-haspopup="dialog" aria-expanded="false">${NAZWY[blok.dataset.zrodlo]}</button>`);
+    b.dataset.rodzaj = blok.dataset.zrodlo;
+    if (blok.classList.contains('ramka')) blok.append(b); else blok.prepend(b);
+    b.addEventListener('click', e => {
+      e.stopPropagation();
+      if (czyj === b) return zamknij();
+      document.dispatchEvent(new CustomEvent('pp-dymek')); // zamyka otwartą definicję i inne źródło
+      czyj = b; b.setAttribute('aria-expanded', 'true');
+      okno = el(`<div class="dymek zrodla" role="dialog" aria-label="Źródło" tabindex="-1">${zr.map(z => `<div><b>${esc(z.t)}</b><p>${esc(z.a)}</p>${z.g ? `<p class="gdzie">${esc(z.g)}</p>` : ''}${z.p ? `<p>${esc(z.p)}</p>` : ''}${z.u ? `<a href="${esc(z.u)}" target="_blank" rel="noopener">Otwórz źródło<span class="sr"> (nowa karta)</span></a>` : ''}</div>`).join('')}</div>`);
+      document.body.append(okno); ustawDymek(okno, b); okno.focus({ preventScroll: true });
+      okno.addEventListener('focusout', ev => { if (okno && ev.relatedTarget && !okno.contains(ev.relatedTarget) && ev.relatedTarget !== b) zamknij(); });
+      okno.addEventListener('keydown', ev => { if (ev.key === 'Tab' && (ev.shiftKey || !okno.querySelector('a') || document.activeElement === [...okno.querySelectorAll('a')].pop())) { ev.preventDefault(); zamknij(true); } });
+    });
+  });
+  document.addEventListener('click', e => { if (okno && !okno.contains(e.target)) zamknij(); });
+  document.addEventListener('pp-dymek', () => zamknij());
+  /* Esc zamyka najpierw okienko, a dopiero potem tryb skupienia */
+  addEventListener('keydown', e => { if (e.key === 'Escape' && okno) { e.stopImmediatePropagation(); zamknij(true); } }, true);
+  addEventListener('resize', () => zamknij());
+}
+
 /* dymki z definicjami pojęć */
 function pojecia(D) {
   const SL = (D && D.pojecia) || {};
-  let dymek = null, wl = null;
+  let dymek = null, wl = null, kiedy = 0;
   const zamknij = () => { if (dymek) { dymek.remove(); dymek = null; wl = null; } };
   const otworz = n => {
     const p = SL[n.dataset.p]; if (!p) return;
     if (wl === n) return;
-    zamknij(); wl = n;
+    document.dispatchEvent(new CustomEvent('pp-dymek')); wl = n; kiedy = Date.now(); // zamyka też otwarte źródło
     dymek = el(`<div class="dymek" role="tooltip" id="dymek"><b>${esc(p.termin)}</b><p>${esc(p.definicja)}</p>${D.pojeciaUrl ? `<a href="${ROOT}${D.pojeciaUrl}#p-${esc(n.dataset.p)}">Wszystkie pojęcia przedmiotu</a>` : ''}</div>`);
     document.body.append(dymek);
-    const r = n.getBoundingClientRect(), w = dymek.offsetWidth, h = dymek.offsetHeight;
-    let x = r.left + scrollX + r.width / 2 - w / 2;
-    x = Math.max(12 + scrollX, Math.min(x, scrollX + document.documentElement.clientWidth - w - 12));
-    let y = r.bottom + scrollY + 8;
-    if (r.bottom + h + 16 > innerHeight && r.top > h + 16) y = r.top + scrollY - h - 8;
-    dymek.style.left = x + 'px'; dymek.style.top = y + 'px';
+    ustawDymek(dymek, n);
     n.setAttribute('aria-describedby', 'dymek');
     dymek.addEventListener('mouseleave', ev => { if (!ev.relatedTarget || !ev.relatedTarget.closest || ev.relatedTarget.closest('.pojecie') !== wl) zamknij(); });
   };
@@ -915,9 +958,10 @@ function pojecia(D) {
     n.addEventListener('mouseleave', e => { setTimeout(() => { if (dymek && !dymek.matches(':hover') && wl === n) zamknij(); }, 120); });
     n.addEventListener('focus', () => otworz(n));
     n.addEventListener('blur', () => setTimeout(() => { if (dymek && !dymek.contains(document.activeElement)) zamknij(); }, 150));
-    n.addEventListener('click', e => { e.stopPropagation(); wl === n ? zamknij() : otworz(n); });
+    n.addEventListener('click', e => { e.stopPropagation(); /* najechanie i fokus z tego samego stuknięcia już otworzyły dymek */ if (wl !== n) otworz(n); else if (Date.now() - kiedy > 500) zamknij(); });
   });
   document.addEventListener('click', e => { if (dymek && !dymek.contains(e.target)) zamknij(); });
+  document.addEventListener('pp-dymek', zamknij);
   addEventListener('keydown', e => { if (e.key === 'Escape') zamknij(); });
   addEventListener('resize', zamknij);
 }

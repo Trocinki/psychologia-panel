@@ -1,6 +1,6 @@
 # Format lekcji – psychologia-panel
 
-Wersja 1.1 (2026-12-26: pytania zamknięte, p. 4.15, i zasady jasnych pytań, p. 4.4). Ten plik opisuje, jak napisać lekcję, żeby strona ją poprawnie wyświetliła.
+Wersja 1.2 (2026-12-26: skąd dokładnie pochodzi fragment, p. 4.16; pytania zamknięte, p. 4.15; zasady jasnych pytań, p. 4.4). Ten plik opisuje, jak napisać lekcję, żeby strona ją poprawnie wyświetliła.
 Wątek budujący stronę (szkielet, motywy, PWA) i wątki piszące treści pracują równolegle: **treści piszesz tylko według tego pliku, bez własnego CSS i bez własnego szablonu strony.**
 
 ## 1. Gdzie zapisać
@@ -68,7 +68,7 @@ Generator w Pythonie jest w porządku (tak jak w `lekcje/src-konw/`), ale efekte
 | `opis` | tak | 1–2 zdania na liście lekcji przedmiotu. |
 | `zaktualizowano` | tak | Data `RRRR-MM-DD` ostatniej zmiany treści. |
 | `zmiany` | tak | Lista zmian, najnowsza na górze. Pokazywana na końcu lekcji i w „Co nowego”. Przy każdej poprawce dopisz wpis i zmień `zaktualizowano`. |
-| `zrodla` | tak | Skąd pochodzi treść. `typ`: `wyklad`, `zajecia`, `podrecznik`, `lektura`, `spoza`. Bez nazwisk prowadzących i studentów. |
+| `zrodla` | tak | Skąd pochodzi treść. `typ`: `wyklad`, `zajecia`, `podrecznik`, `lektura`, `spoza`. Bez nazwisk prowadzących i studentów. Źródło, do którego odsyłają etykiety, ma jeszcze `id` i dane dzieła (p. 4.16). |
 | `pojecia` | tak | Słowniczek lekcji. Klucz = identyfikator (małe litery, bez polskich znaków, myślniki). Z tego budują się dymki w tekście i strona „Pojęcia” przedmiotu. Jedno pojęcie definiuj w jednej lekcji przedmiotu; inne lekcje mogą go używać. |
 | `czas` | nie | Szacowany czas w minutach. Domyślnie liczony z liczby słów i pytań. |
 
@@ -102,6 +102,8 @@ Domyślnie treść jest „z zajęć tego przedmiotu”. Gdy fragment pochodzi s
 <p data-zrodlo="spoza">Współczesne badania nad wyparciem…</p>
 ```
 Wartości: `wyklad` („z wykładu”), `zajecia` („z zajęć”), `podrecznik` („z podręcznika”), `lektura` („z lektury”), `spoza` („spoza zajęć”). Wiedza spoza materiałów **zawsze** z `spoza`. Liczby przykładowe/ilustracyjne opisz w tekście jako przykładowe.
+
+Przy `podrecznik`, `lektura` i `spoza` dodaj też `data-skad`: wtedy po kliknięciu etykiety widać dokładne źródło (p. 4.16).
 
 ### 4.3 Ramki
 
@@ -315,6 +317,47 @@ Jak pisać:
 - Zasady jasnych pytań z p. 4.4 obowiązują też tutaj.
 
 Pytania zamknięte **nie trafiają** do „Powtórki na dziś” ani do „Sprawdź się” i nie liczą się do postępu lekcji: rozpoznanie odpowiedzi na liście jest łatwiejsze niż przypomnienie jej sobie, więc zawyżałoby ocenę. Wyszukiwarka też ich nie pokazuje.
+
+### 4.16 Skąd dokładnie pochodzi fragment (`data-skad`)
+
+Etykieta „z podręcznika”, „z lektury” albo „spoza zajęć” z atrybutem `data-skad` staje się przyciskiem. Po kliknięciu pokazuje dzieło, rozdział i stronę. **Etykieta bez `data-skad` wygląda jak dotąd i nie jest klikalna**, więc źródła można uzupełniać stopniowo.
+
+**1. Dzieło opisz raz, w `meta.zrodla`.** Do zwykłego wpisu (`typ`, `opis`) dodaj:
+
+```json
+{"typ": "podrecznik", "opis": "Hall, C. S., Lindzey, G., Campbell, J. B. (2006). Teorie osobowości. PWN, rozdz. 2",
+ "id": "hall", "autorzy": "Calvin S. Hall, Gardner Lindzey, John B. Campbell", "tytul": "Teorie osobowości", "rok": 2006, "wydawca": "PWN",
+ "pdf": "plik z Teamsa"},
+{"typ": "spoza", "opis": "Bandura, A., Mischel, W. (1965). Modification of self-imposed delay of reward…",
+ "id": "bandura-mischel-1965", "autorzy": "Albert Bandura, Walter Mischel", "tytul": "Modification of self-imposed delay of reward through exposure to live and symbolic models", "rok": 1965, "wydawca": "Journal of Personality and Social Psychology, 2(5)", "url": "https://doi.org/…"}
+```
+
+| pole | wymagane | opis |
+|---|---|---|
+| `id` | tak | Małe litery bez polskich znaków, cyfry, myślniki. Niepowtarzalne w lekcji. |
+| `autorzy`, `tytul`, `rok` | tak | Tak, jak mają się pokazać w okienku. `rok` to rok **tego wydania**, z którego są numery stron (liczba). |
+| `wydawca` | nie | Wydawnictwo albo czasopismo z tomem i numerem. |
+| `pdf` | gdy podajesz strony PDF | Który to plik, krótko, np. `plik z Teamsa`. Tylko plik, do którego mają dostęp wszyscy z roku. |
+| `url` | nie | Tylko pewny, sprawdzony adres `https://`, najlepiej DOI. Bez linków do nielegalnych kopii. Nie masz pewności, to pomiń. |
+
+**2. Przy fragmencie wskaż miejsce:**
+
+```html
+<p data-zrodlo="podrecznik" data-skad="hall: rozdz. 2, s. 61–62, pdf 63–64">…</p>
+<p data-zrodlo="podrecznik" data-skad="hall: rozdz. 2">…</p>
+<p data-zrodlo="spoza" data-skad="bandura-mischel-1965">…</p>
+<aside class="ramka" data-typ="pulapka" data-zrodlo="spoza" data-skad="pervin: s. 178; bandura-1993: s. 118">…</aside>
+```
+
+- Składnia: `id` albo `id: rozdz. X, s. Y, pdf Z`. Każda z trzech części jest opcjonalna, ale kolejność stała. Kilka źródeł rozdziel średnikiem.
+- `s.` to strona **drukowana** (numer na kartce), `pdf` to numer, który pokazuje czytnik PDF. Zakres zapisuj z półpauzą: `61–62`.
+- **Numer strony tylko wtedy, gdy fragment naprawdę tam jest** i udało się to sprawdzić w pliku. Bez pewności podaj sam rozdział. Bez rozdziału podaj samo dzieło.
+- Źródło ma potwierdzać dokładnie to zdanie, przy którym stoi. Gdy nie wiadomo, skąd pochodzi fragment, zostaw samą etykietę i zgłoś to przy kontroli.
+- Przy etykiecie `podrecznik` co najmniej jedno źródło musi mieć `typ: podrecznik`, przy `lektura` typ `lektura`. Przy `spoza` typ jest dowolny.
+- `data-skad` stoi zawsze razem z `data-zrodlo`. Nie ma go przy `wyklad` i `zajecia` ani w pytaniach zamkniętych.
+- W pytaniach otwartych wolno go użyć, ale okienko działa tylko w lekcji. W „Powtórce na dziś” i „Sprawdź się” widać zwykłą etykietę.
+
+`build.py --sprawdz` pilnuje składni, istnienia `id` i kompletności danych. Zgodność strony z treścią sprawdza kontrola ze źródłami.
 
 ## 5. Zasady pisania (obowiązkowe)
 

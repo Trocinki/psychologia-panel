@@ -421,6 +421,21 @@ section[data-zrodlo]::before,figure[data-zrodlo]::before,aside[data-zrodlo]:not(
 .ramka[data-zrodlo=podrecznik]::after{content:"z podręcznika"}
 .ramka[data-zrodlo=lektura]::after{content:"z lektury"}
 .ramka[data-zrodlo=spoza]::after{content:"spoza zajęć"}
+/* etykieta ze źródłem to przycisk w miejscu zwykłej etykiety */
+.js [data-skad]::before,.js .ramka[data-skad]::after{display:none}
+.skad{position:relative;display:inline-flex;align-items:center;gap:7px;min-height:26px;padding:4px 10px;margin:0 8px 0 0;border:0;border-radius:99px;background:var(--pole);color:var(--tekst);font:600 12.5px/1.2 var(--fb);letter-spacing:.02em;vertical-align:2px;cursor:pointer;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--tekst) 38%,transparent)}
+.skad::before{content:"";position:absolute;inset:-9px -4px}
+.skad::after{content:"";width:5px;height:5px;margin:-3px 1px 0 0;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+.skad:hover,.skad[aria-expanded=true]{box-shadow:inset 0 0 0 1.5px var(--tekst)}
+.skad[data-rodzaj=spoza]{background:color-mix(in srgb,var(--morze) 18%,var(--karta))}
+section>.skad,figure>.skad,aside:not(.ramka)>.skad,div>.skad{display:flex;width:max-content;margin:0 0 8px}
+.ramka>.skad{display:flex;width:max-content;margin:12px 0 0;background:transparent}
+.dymek.zrodla{outline-offset:2px}
+.dymek.zrodla:focus{outline:none}
+.dymek.zrodla>div+div{border-top:1.5px solid var(--linia);margin-top:10px;padding-top:10px}
+.dymek.zrodla p{margin:0 0 4px}
+.dymek.zrodla .gdzie{font-weight:700}
+.dymek.zrodla a{display:inline-block;padding:5px 0;font-size:15px;color:var(--tekst)}
 
 /* pojęcia */
 .pojecie{text-decoration:underline dotted var(--ki);text-decoration-thickness:2px;text-underline-offset:4px;cursor:help;border-radius:4px}
@@ -740,6 +755,18 @@ html{scroll-behavior:smooth}
 .wazne h2{font-size:20px;margin-bottom:8px}
 .wazne>:last-child{margin-bottom:0}
 .wazne ul{padding-left:1.2em;margin:0 0 14px}
+/* „Jak się uczyć” przed pierwszą lekcją: przejście dalej jest widoczne przez cały czas */
+#pierwszy-raz{margin-bottom:16px}
+.do-celu{position:sticky;top:12px;z-index:19;display:flex;align-items:center;justify-content:space-between;gap:12px 18px;margin-bottom:16px;padding:10px 10px 10px 22px;background:var(--karta);border:1.5px solid var(--akcent);border-radius:18px;box-shadow:var(--cienH);transition:top .28s cubic-bezier(.2,.7,.2,1)}
+.do-celu.ukryte{display:none}
+.do-celu span{min-width:0;overflow-wrap:anywhere;line-height:1.35}
+.do-celu .btn{flex:none}
+html:not(.gora-schowana) .do-celu{top:86px}
+@media (max-width:600px){
+  .do-celu,html:not(.gora-schowana) .do-celu{position:fixed;top:auto;left:8px;right:8px;bottom:calc(76px + env(safe-area-inset-bottom));margin:0;padding:8px 8px 8px 16px;font-size:15px}
+  .z-paskiem .strona{padding-bottom:110px}
+  .z-paskiem .toast{bottom:calc(156px + env(safe-area-inset-bottom))}
+}
 
 /* przewodnik */
 .przewodnik{position:absolute;z-index:45;width:min(320px,calc(100vw - 24px));background:var(--tekst);color:var(--tlo);border-radius:16px;padding:16px 18px;box-shadow:var(--cienH);font-size:15.5px;line-height:1.5}

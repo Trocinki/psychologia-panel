@@ -106,6 +106,49 @@ def pl_liczba(n, f1, f2, f5):
     if 2 <= n % 10 <= 4 and not 12 <= n % 100 <= 14: return f2
     return f5
 
+# ---------------------------------------------------------------- dokładne źródła (LESSON_FORMAT.md, p. 4.16)
+NUMERY = r'\d+(?:–\d+)?'
+SKAD = re.compile(rf'^([a-z0-9]+(?:-[a-z0-9]+)*)(?::\s*(?=\S)(?:(rozdz\. [^,;]+?)(?:,\s*(?=\S)|$))?(?:s\. ({NUMERY})(?:,\s*(?=\S)|$))?(?:pdf ({NUMERY}))?)?$')
+
+def dziela_z_meta(meta):
+    """Dzieła z meta.zrodla, do których mogą odsyłać etykiety, oraz problemy z ich opisem."""
+    dziela, problemy = {}, []
+    for z in meta.get('zrodla', []):
+        if 'id' not in z:
+            if any(k in z for k in ('autorzy', 'pdf', 'url')): problemy.append(f'meta.zrodla: wpis „{z.get("opis", "")[:40]}” ma dane dzieła, ale nie ma „id”')
+            continue
+        i = z['id']
+        if not re.fullmatch(r'[a-z0-9]+(-[a-z0-9]+)*', str(i)): problemy.append(f'meta.zrodla: id {i!r} – tylko małe litery bez polskich znaków, cyfry i myślniki')
+        if i in dziela: problemy.append(f'meta.zrodla: powtórzone id „{i}”')
+        for pole in ('autorzy', 'tytul', 'rok'):
+            if not z.get(pole): problemy.append(f'meta.zrodla „{i}”: brak pola „{pole}”')
+        if z.get('rok') and not (isinstance(z['rok'], int) and 1800 < z['rok'] < 2100): problemy.append(f'meta.zrodla „{i}”: rok ma być liczbą, np. 2006')
+        if 'url' in z and not re.fullmatch(r'https://[^\s"<>]+', str(z['url'])): problemy.append(f'meta.zrodla „{i}”: url ma być pełnym adresem https://')
+        dziela[i] = z
+    return dziela, problemy
+
+def rozbierz_skad(wartosc, rodzaj, dziela):
+    """„hall: rozdz. 2, s. 61–62, pdf 63” → lista źródeł do okienka i lista problemów."""
+    wynik, problemy = [], []
+    for czesc in (c.strip() for c in wartosc.split(';')):
+        m = SKAD.match(czesc)
+        if not m:
+            problemy.append(f'data-skad „{czesc}”: ma być „id” albo „id: rozdz. X, s. Y, pdf Z” (zakres z półpauzą, np. 61–62)'); continue
+        i, rozdz, s, pdf = m.groups()
+        d = dziela.get(i)
+        if not d: problemy.append(f'data-skad: nie ma dzieła „{i}” w meta.zrodla'); continue
+        for n in (s, pdf):
+            if n and '–' in n and int(n.split('–')[0]) >= int(n.split('–')[1]): problemy.append(f'data-skad „{czesc}”: zakres stron {n} jest odwrócony')
+        if pdf and not d.get('pdf'): problemy.append(f'data-skad „{czesc}”: podana strona PDF, a dzieło „{i}” nie ma pola „pdf”')
+        w = {'t': d.get('tytul', ''), 'a': ', '.join(str(x) for x in (d.get('autorzy'), d.get('wydawca'), d.get('rok')) if x)}
+        if rozdz or s: w['g'] = ', '.join(x for x in (rozdz, s and f's. {s}') if x)
+        if pdf: w['p'] = f'{d.get("pdf", "")}: s. {pdf}'
+        if d.get('url'): w['u'] = d['url']
+        wynik.append((d.get('typ'), w))
+    if rodzaj in ('podrecznik', 'lektura') and wynik and not any(t == rodzaj for t, _ in wynik):
+        problemy.append(f'data-skad „{wartosc}”: przy etykiecie „{rodzaj}” co najmniej jedno źródło ma mieć ten typ')
+    return [w for _, w in wynik], problemy
+
 # ---------------------------------------------------------------- analiza lekcji
 class Analiza(HTMLParser):
     """Zbiera sekcje, pytania (z pozycjami w tekście), użycia pojęć i problemy."""
@@ -118,6 +161,7 @@ class Analiza(HTMLParser):
         for m in re.finditer('\n', tekst): self.linie.append(m.end())
         self.stos = []
         self.sekcje, self.pytania, self.uzycia, self.problemy, self.idy = [], [], [], [], []
+        self.skad = []  # (data-skad, data-zrodlo)
         self.slowa = 0
         self.w_skrypcie = False
         self.widmo = None  # id sekcji-widma, w której jest parser
@@ -165,6 +209,10 @@ class Analiza(HTMLParser):
             self.problemy.append(f'nieznane data-zakres={a["data-zakres"]!r} (dozwolone: podstawa)')
         if a.get('data-zrodlo') and a['data-zrodlo'] not in ZRODLA_TYPY:
             self.problemy.append(f'nieznane data-zrodlo={a["data-zrodlo"]!r}')
+        if 'data-skad' in a:
+            if a.get('data-zrodlo') not in ('podrecznik', 'lektura', 'spoza'): self.problemy.append(f'data-skad „{a["data-skad"]}”: tylko razem z data-zrodlo podrecznik, lektura albo spoza')
+            elif 'zamk' in klasy or any('zamkniete' in x[1] for x in self.stos): self.problemy.append('bez data-skad w pytaniach zamkniętych')
+            else: self.skad.append((a['data-skad'] or '', a['data-zrodlo']))
         for k, v in a.items():
             if k.startswith('on'): self.problemy.append(f'atrybut {k} – zdarzenia tylko w <script> na końcu pliku')
         if tag not in self.VOID and not self.get_starttag_text().rstrip().endswith('/>'):
@@ -328,6 +376,13 @@ def wczytaj_lekcje(sciezka, pid):
     an.feed(tresc); an.close()
     zam = Zamkniete(tresc)
     problemy += an.problemy + zam.problemy
+    dziela, pr = dziela_z_meta(meta)
+    problemy += pr
+    skad = {}
+    for wartosc, rodzaj in an.skad:
+        w, pr = rozbierz_skad(wartosc, rodzaj, dziela)
+        problemy += [x for x in pr if x not in problemy]
+        if w: skad[wartosc] = w
     if not an.sekcje: problemy.append('brak sekcji <section id data-tytul>')
     elif not an.sekcje[-1]['sciaga']: problemy.append('ostatnia sekcja powinna być ściągą: <section id="sciaga" class="sciaga">')
     dup = {i for i in an.idy if an.idy.count(i) > 1}
@@ -348,13 +403,15 @@ def wczytaj_lekcje(sciezka, pid):
             odp = wnetrze[o0:o1]
             odp_w = re.sub(r'^<div[^>]*>', '', odp)[:-len('</div>')]
             pyt = (wnetrze[:o0] + wnetrze[o1:]).strip()
+            # poza lekcją (powtórki, „Sprawdź się”) nie ma okienek ze źródłem
+            pyt, odp_w = (re.sub(r'\s+data-skad="[^"]*"', '', x) for x in (pyt, odp_w))
             pytania.append({'id': q['id'], 'pyt': pyt, 'odp': odp_w.strip(), 'podstawa': q['podstawa'], 'tylko_w_lekcji': q['tylko_w_lekcji']})
     czas = meta.get('czas') or max(5, int(round((an.slowa / 130 + 1.0 * len(pytania)) / 5.0) * 5))
     return {
         'pid': pid, 'slug': slug, 'kolejnosc': kolejnosc, 'meta': meta, 'tresc': tresc,
         # „sekcje” to tylko prawdziwe sekcje (postęp, numeracja); „spis” zawiera też widma
         'sekcje': [x for x in an.sekcje if x['widmo'] is None], 'spis': an.sekcje, 'pytania': pytania, 'uzycia': an.uzycia, 'czas': czas, 'plik': sciezka,
-        'zamkniete': [b for b in zam.bloki if b.get('koniec')], 'uwagi': zam.uwagi,
+        'zamkniete': [b for b in zam.bloki if b.get('koniec')], 'uwagi': zam.uwagi, 'skad': skad,
     }, problemy
 
 
@@ -432,6 +489,9 @@ def przetworz_tresc(lek, widma=()):
     t = re.sub(r'<section(\s[^>]*)?>', lambda m: zamien(m) if m.group(1) else m.group(0), etykiety_ramek(zamkniete_html(lek['tresc'], lek['zamkniete'])))
     # plakietka na mniejszych blokach z data-zakres="podstawa"
     t = re.sub(r'(<(p|li|aside|figure)\b[^>]*\bdata-zakres="podstawa"[^>]*>)', r'\1<span class="plakietka-zakres">podstawa, poza wymaganiami</span> ', t)
+    # źródło pod etykietą: w tekście zostaje numer, dane idą do lekcja-dane
+    nry = {w: i for i, w in enumerate(lek['skad'])}
+    t = re.sub(r'\s+data-skad="([^"]*)"', lambda m: f' data-skad="{nry[html.unescape(m.group(1))]}"' if html.unescape(m.group(1)) in nry else '', t)
     if widma: t = re.sub(r'href="(' + '|'.join(map(re.escape, widma)) + r')\.html(#[^"]*)?"', 'href="index.html" title="Ta lekcja jeszcze powstaje"', t)
     return t
 
@@ -720,11 +780,12 @@ class Budowa:
             ('pytanie', 'Sprawdź się', 'Wszystkie pytania z przedmiotu naraz, kiedy masz ochotę. Nieobowiązkowe.'),
             ('skupienie', 'Tryb skupienia', 'Chowa menu i spis treści, zostaje sam tekst. Wyjście klawiszem Esc albo przyciskiem w rogu.'),
             ('widmo', 'Wygaszone pozycje', 'To zagadnienia z wymagań, których jeszcze tu nie ma: lekcja powstaje albo brakuje do niej materiałów. Nie liczą się do postępu, ale trzeba ich poszukać gdzie indziej.'),
-            ('etykieta', 'Etykiety źródeł', '„z wykładu”, „z zajęć”, „z podręcznika”, „spoza zajęć” mówią, skąd jest dany fragment. Treści spoza zajęć pomagają zrozumieć, ale nie muszą być na kolokwium.'),
+            ('etykieta', 'Etykiety źródeł', '„z wykładu”, „z zajęć”, „z podręcznika”, „spoza zajęć” mówią, skąd jest dany fragment. Treści spoza zajęć pomagają zrozumieć, ale nie muszą być na kolokwium. Etykieta ze strzałką pokazuje po kliknięciu dokładne źródło, np. rozdział i stronę.'),
         ]
         wzor = next((p for p in self.przedmioty if p['id'] == 'wzor' and p['lekcje']), None)
         tresc = f'''<div class="strona">
-<div class="info ukryte" id="pierwszy-raz"><p>Ta strona pokazuje się raz, przy pierwszym wejściu do przedmiotu. Później znajdziesz ją w menu pod „Jak się uczyć”.</p></div>
+<div class="do-celu ukryte" id="do-celu"><span></span><a class="btn" href="index.html">Przejdź dalej</a></div>
+<div class="wazne ukryte" id="pierwszy-raz"><h2>Zanim zaczniesz: krótki poradnik</h2><p>Pokazuje się tylko ten jeden raz. Przeczytanie zajmie około CZAS min, ale możesz od razu przejść <span data-gdzie>dalej</span>. Później znajdziesz go w menu pod „Jak się uczyć”.</p></div>
 {self.okladka('Jak uczyć się z tych lekcji', 'Cztery zasady, na których zbudowane są lekcje. Warto je znać, bo wtedy wiadomo, po co są pytania, schematy i ściągi.', klasa='mala neutralna')}
 <ol class="zasady">{"".join(f'<li class="karta">{z}<div><h2>{E(a)}</h2><p>{E(b)}</p></div></li>' for z, a, b in zasady)}</ol>
 <h2 class="sh">Co jest w lekcjach</h2>
@@ -733,9 +794,10 @@ class Budowa:
 <p>Strona nie ma kont ani logowania i nic nie wysyła na serwer. Przerobione sekcje, oznaczenia i oceny pytań zapisują się wyłącznie w przeglądarce, w której się uczysz.</p>
 <ul><li>Każde urządzenie i każda przeglądarka ma osobny postęp, dopóki go nie przeniesiesz.</li><li>Wyczyszczenie danych przeglądarki albo tryb prywatny (incognito) kasuje postęp.</li></ul>
 <a class="btn drugi" href="ustawienia.html#przenies-postep">Przenieś postęp na inne urządzenie</a></div>
-<div class="wiersz" style="margin-top:22px"><a class="btn" id="zaczynam" href="index.html">Rozumiem, zaczynam</a>{f'<a class="btn drugi" href="p/wzor/{wzor["lekcje"][0]["slug"]}.html">Zobacz przykładową lekcję</a>' if wzor else ''}</div>
+<div class="wiersz" id="koniec-poradnika" style="margin-top:22px"><a class="btn" id="zaczynam" href="index.html">Rozumiem, zaczynam</a>{f'<a class="btn drugi" href="p/wzor/{wzor["lekcje"][0]["slug"]}.html">Zobacz przykładową lekcję</a>' if wzor else ''}</div>
 </div>'''
-        self.strona('jak-sie-uczyc.html', 'Jak się uczyć', tresc, 'jak', 'jak')
+        slow = len(re.sub(r'<[^>]+>', ' ', tresc).split())
+        self.strona('jak-sie-uczyc.html', 'Jak się uczyć', tresc.replace('CZAS', str(max(2, round(slow / 180)))), 'jak', 'jak', dane={'indeks': self.indeks()})
 
     def strona_ustawien(self):
         MOT = [('morela', 'Morela', 'Ciepły, domyślny'), ('piwonia', 'Piwonia', 'Pudrowy róż'), ('sliwka', 'Śliwka', 'Głębszy fiolet'),
@@ -899,6 +961,7 @@ class Budowa:
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><marker id="grot" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--tekst)"/></marker></defs></svg>'''
         dane = {'terminy-dane': self.terminy_dane(), 'lekcja-dane': {'klucz': f'{p["id"]}/{l["slug"]}', 'tytul': m['tytul'], 'przedmiot': p['nazwa'], 'krotki': m.get('krotki', ''),
                                 'pojecia': {k: {'termin': v['termin'], 'definicja': v['definicja']} for k, v in p['pojecia'].items() if k in l['uzycia']},
+                                **({'skad': list(l['skad'].values())} if l['skad'] else {}),
                                 'pojeciaUrl': f'p/{p["id"]}/pojecia.html', 'zglaszanie': self.S.get('zglaszanie', {}),
                                 # do animacji po ukończeniu lekcji i przedmiotu
                                 'komplet': len(p['lekcje']) == len(p['plan']),
