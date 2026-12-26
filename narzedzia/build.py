@@ -60,6 +60,8 @@ SYMBOLE_LEKCJI = {
 
 def ik(d, klasa='ik'): return f'<svg class="{klasa}" viewBox="0 0 24 24" aria-hidden="true">{d}</svg>'
 IK = {
+    'paleta': '<path d="M12 3.500a8.500 8.500 0 1 0 0 17c1.300 0 1.900-.8 1.900-1.700 0-1.200-.9-1.500-.9-2.500 0-.9.700-1.500 1.700-1.500h1.900a3.900 3.900 0 0 0 3.900-3.900C20.500 6.600 16.700 3.500 12 3.500z"/><path d="M7.700 12h.01M9.300 8.200h.01M13.300 7.200h.01M16.700 9.600h.01" stroke-width="2.600"/>',
+    'krzyzyk': '<path d="M7 7l10 10M17 7L7 17"/>',
     'powtorka': '<path d="M19 12a7 7 0 1 1-2.200-5.100M19 4v4h-4"/>',
     'pytanie': '<path d="M8.500 9a3.500 3.500 0 1 1 5 3.200c-1 .5-1.500 1.100-1.500 2.300M12 18h.01"/>',
     'ksiazka': '<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11"/>',
@@ -105,6 +107,13 @@ def pl_liczba(n, f1, f2, f5):
     if n == 1: return f1
     if 2 <= n % 10 <= 4 and not 12 <= n % 100 <= 14: return f2
     return f5
+
+MOT = [('morela', 'Morela', 'Ciepły, domyślny'), ('piwonia', 'Piwonia', 'Pudrowy róż'), ('sliwka', 'Śliwka', 'Głębszy fiolet'),
+       ('lawenda', 'Lawenda', 'Jasny fiolet'), ('zatoka', 'Zatoka', 'Szary błękit'), ('swiateczny', 'Świąteczny', 'Na grudzień')]
+
+def kolka_motywow(podpisy):
+    """Kółka w prawdziwych kolorach motywów (klasy .probka-… liczy palety.py)."""
+    return ''.join(f'<button type="button" data-motyw-wybor="{k}" aria-pressed="false"{"" if podpisy else f" aria-label=\"{n}\" title=\"{n}\""}><i class="kolko probka-{k}" aria-hidden="true"></i>{f"<span>{n}</span>" if podpisy else ""}</button>' for k, n, _ in MOT)
 
 # ---------------------------------------------------------------- dokładne źródła (LESSON_FORMAT.md, p. 4.16)
 NUMERY = r'\d+(?:–\d+)?'
@@ -651,7 +660,10 @@ class Budowa:
 </head>
 <body data-strona="{typ}"{f' class="kol-{E(kolor)}"' if kolor else ''}{body_atr}>
 <a class="przeskocz" href="#tresc">Przejdź do treści</a>
-<header class="gora"><a class="logo" href="{root}index.html">{self.S["logo_html"]}</a><button type="button" class="instaluj-gora ukryte" data-instaluj-otworz><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span>Zainstaluj aplikację</span></button><nav class="nav" aria-label="Główna nawigacja">{nav_html}</nav><a class="lupa-gora" href="{root}szukaj.html" aria-label="Szukaj w lekcjach" title="Szukaj w lekcjach"{' aria-current="page"' if typ == 'szukaj' else ''}>{ik(IK["lupa"])}</a></header>
+<header class="gora"><a class="logo" href="{root}index.html">{self.S["logo_html"]}</a><button type="button" class="instaluj-gora ukryte" data-instaluj-otworz><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span>Zainstaluj aplikację</span></button><nav class="nav" aria-label="Główna nawigacja">{nav_html}</nav><a class="lupa-gora" href="{root}szukaj.html" aria-label="Szukaj w lekcjach" title="Szukaj w lekcjach"{' aria-current="page"' if typ == 'szukaj' else ''}>{ik(IK["lupa"])}</a><button type="button" class="paleta-gora" aria-expanded="false" aria-controls="paleta-okno" aria-label="Motyw i tryb ciemny" title="Motyw i tryb ciemny">{ik(IK["paleta"])}</button>
+<div class="paleta-okno" id="paleta-okno" role="group" aria-label="Motyw i tryb ciemny" hidden><b>Motyw</b><div class="kolka">{kolka_motywow(True)}</div>
+<div class="seg" role="group" aria-label="Tryb"><button type="button" data-tryb="jasny">Jasny</button><button type="button" data-tryb="ciemny">Ciemny</button><button type="button" data-tryb="auto">Jak w systemie</button></div>
+<a href="{root}ustawienia.html">Wielkość tekstu i inne ustawienia</a></div></header>
 {przed_main}<main id="tresc">
 {tresc}
 </main>
@@ -767,6 +779,7 @@ class Budowa:
 <div class="naglowek-strony"><h1>Przedmioty</h1><p class="mute">{E(sem["nazwa"])}</p></div>
 <div class="skroty"><a class="wroc ukryte" id="powtorka-skrot" href="powtorka.html"></a><a class="wroc ukryte" id="kontynuuj" href="#"></a></div>
 <div class="kafle">{duzy}<ul class="kafle-male">{"".join(male)}</ul></div>
+<div class="karta motyw-pasek ukryte" id="motyw-pasek"><p>Wybierz swój motyw</p><div class="kolka">{kolka_motywow(False)}</div><button type="button" class="zamknij" aria-label="Zamknij">{ik(IK["krzyzyk"])}</button></div>
 {terminy}
 <div class="dodatki">
 <div class="karta ukryte" data-karta-instalacji><h2>Aplikacja na telefon</h2><div data-instalacja></div><div class="wiersz"><button type="button" class="btn drugi maly-btn" data-nie-teraz>Nie teraz</button></div></div>
@@ -821,12 +834,7 @@ class Budowa:
         self.strona('jak-sie-uczyc.html', 'Jak się uczyć', tresc.replace('CZAS', str(max(2, round(slow / 180)))), 'jak', 'jak', dane={'indeks': self.indeks()})
 
     def strona_ustawien(self):
-        MOT = [('morela', 'Morela', 'Ciepły, domyślny'), ('piwonia', 'Piwonia', 'Pudrowy róż'), ('sliwka', 'Śliwka', 'Głębszy fiolet'),
-               ('lawenda', 'Lawenda', 'Jasny fiolet'), ('zatoka', 'Zatoka', 'Szary błękit'), ('swiateczny', 'Świąteczny', 'Na grudzień')]
-        # miniatura w prawdziwych kolorach motywu; j- i c- to wartości dla trybu jasnego i ciemnego
-        def mini(m):
-            return ';'.join(f'--{"jc"[c]}-{n}:{paleta(m, c)[z]}' for c in (0, 1) for n, z in (('tlo', 'tlo'), ('pasek', 'naglowek-tlo'), ('karta', 'karta'), ('prz', 'akcent')))
-        mot = ''.join(f'<button type="button" class="motyw" data-motyw-wybor="{k}" aria-pressed="false"><span class="mini" style="{mini(k)}" aria-hidden="true"><i></i><i class="kol-morela"></i><i class="kol-szalwia"></i><i></i><i></i></span><b>{n}</b><span class="maly">{o}</span></button>' for k, n, o in MOT)
+        mot = ''.join(f'<button type="button" class="motyw" data-motyw-wybor="{k}" aria-pressed="false"><span class="mini probka-{k}" aria-hidden="true"><i></i><i class="kol-morela"></i><i class="kol-szalwia"></i><i></i><i></i></span><b>{n}</b><span class="maly">{o}</span></button>' for k, n, o in MOT)
         tresc = f'''<div class="strona">
 <div class="karta ukryte" id="import-qr"></div>
 {self.okladka('Ustawienia', 'Zapisują się na tym urządzeniu, bez zakładania konta.', klasa='mala neutralna')}

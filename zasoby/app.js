@@ -6,6 +6,7 @@
    pp-zamkniete   {"przedmiot/slug#z-id": 1 dobrze, 0 źle} – ostatni wynik pytań zamkniętych
                   (w postępie lekcji także n:{sekcja:1} – sekcje odznaczone ręcznie)
    pp-powtorka    {d:"RRRR-MM-DD", n: ile pytań zrobiono dziś w „Powtórce na dziś”, wiecej: o ile powiększono porcję}
+   pp-motyw-pasek "1" po wyborze motywu albo zamknięciu paska „Wybierz swój motyw”
    pp-wprowadzenie "1" po przeczytaniu „Jak się uczyć”
    Strona bywa otwarta w kilku kartach albo wraca z pamięci przeglądarki, więc przed zapisem
    zawsze czytamy aktualny stan i podmieniamy tylko to, co zmieniła ta strona.
@@ -77,9 +78,26 @@ function zastosujU() {
   H.toggleAttribute('data-ciemny', ciemny);
   const meta = $('meta[name=theme-color]');
   if (meta) meta.content = getComputedStyle(H).getPropertyValue(U.motyw === 'swiateczny' && !ciemny ? '--naglowek-tlo' : '--tlo').trim() || '#fbf6ef';
+  $$('[data-motyw-wybor]').forEach(b => b.setAttribute('aria-pressed', b.dataset.motywWybor === U.motyw));
+  $$('[data-tryb]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tryb === U.tryb));
 }
 mq.addEventListener && mq.addEventListener('change', zastosujU);
 zastosujU();
+/* wybór motywu i trybu: w okienku palety na każdej stronie, na stronie głównej i w Ustawieniach */
+document.addEventListener('click', e => {
+  const m = e.target.closest('[data-motyw-wybor]'), t = e.target.closest('[data-tryb]');
+  if (m) { U.motyw = m.dataset.motywWybor; zapiszU(); zapisz('pp-motyw-pasek', 1); }
+  if (t) { U.tryb = t.dataset.tryb; zapiszU(); }
+});
+(() => {
+  const b = $('.paleta-gora'), o = $('#paleta-okno'); if (!b) return;
+  const przelacz = otworz => { o.hidden = !otworz; b.setAttribute('aria-expanded', otworz); };
+  b.addEventListener('click', () => { document.dispatchEvent(new CustomEvent('pp-dymek')); przelacz(o.hidden); });
+  document.addEventListener('click', e => { if (!o.hidden && !o.contains(e.target) && !b.contains(e.target)) przelacz(false); });
+  document.addEventListener('focusin', e => { if (!o.hidden && !o.contains(e.target) && e.target !== b) przelacz(false); });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && !o.hidden) { przelacz(false); b.focus(); } });
+  addEventListener('scroll', () => { if (!o.hidden && H.classList.contains('gora-schowana')) przelacz(false); }, { passive: true });
+})();
 /* zmiany z innej karty albo powrót przyciskiem „wstecz” do strony z pamięci przeglądarki */
 let poZmianie = null;
 function odswiezStan() { U = poprawneU(wczytaj('pp-ustawienia', {})); zastosujU(); P = czytajP(); poZmianie && poZmianie(); }
@@ -171,7 +189,7 @@ function rysujInstalacje() {
   const mozna = !zainstalowana() && (odroczony || IOS || ANDROID);
   $$('[data-instaluj-otworz]').forEach(b => {
     b.classList.toggle('ukryte', !mozna);
-    const t = b.querySelector('span'); if (t) t.textContent = innerWidth <= 600 ? 'Aplikacja' : 'Zainstaluj aplikację';
+    const t = b.querySelector('span'); if (t) t.textContent = innerWidth <= 1040 ? 'Aplikacja' : 'Zainstaluj aplikację';
   });
   $$('[data-instalacja]').forEach(n => {
     const karta = n.closest('[data-karta-instalacji]');
@@ -392,9 +410,18 @@ function stronaGlowna() {
   terminy();
   if (!wczytaj('pp-przewodnik', null) && !location.hash && !$('.przewodnik')) setTimeout(() => przewodnik([
     { cele: ['.kafle .kafel', '.lista .poz'], tytul: 'Przedmioty', tekst: 'Kliknij przedmiot, żeby zobaczyć jego lekcje, pojęcia i pytania do sprawdzenia się.' },
-    { cele: ['.nav a[href$="ustawienia.html"]', '.zakladki a[href$="ustawienia.html"]'], tytul: 'Ustawienia', tekst: 'Tu zmienisz motyw kolorystyczny (jest też świąteczny), tryb ciemny i wielkość tekstu.' },
+    { cele: ['.paleta-gora'], tytul: 'Motyw', tekst: 'Tu zmienisz kolory strony i włączysz tryb ciemny. Wielkość tekstu jest w Ustawieniach.' },
     { cele: ['.nav a[href$="ustawienia.html"]', '.zakladki a[href$="ustawienia.html"]'], tytul: 'Postęp zostaje w tej przeglądarce', tekst: 'Nie ma kont. Żeby mieć postęp też na drugim urządzeniu albo zrobić kopię, wejdź tutaj i przenieś go plikiem albo kodem QR.' }
   ]), 400);
+  /* raz: zachęta do wyboru motywu. Kto już go zmienił albo zamknął pasek, nie zobaczy go więcej */
+  const mp = $('#motyw-pasek');
+  if (mp && !wczytaj('pp-motyw-pasek', null) && U.motyw === DOMYSLNE.motyw) {
+    mp.classList.remove('ukryte');
+    mp.querySelector('.zamknij').addEventListener('click', () => { zapisz('pp-motyw-pasek', 1); mp.classList.add('ukryte'); });
+    // zostaje do wyjścia ze strony, żeby dało się przymierzyć kilka motywów
+    mp.querySelector('.kolka').addEventListener('click', e => { if (e.target.closest('button')) mp.querySelector('p').textContent = 'Motyw zmienisz też później, ikonką palety u góry'; });
+    mp.querySelector('p').setAttribute('role', 'status');
+  }
   const ozn = $('#oznaczone-licznik');
   if (ozn) {
     const n = Object.values(P.l).reduce((a, l) => a + Object.keys(l.z || {}).length, 0);
@@ -1302,14 +1329,10 @@ function stronaOznaczone() {
 /* ---------- ustawienia ---------- */
 function stronaUstawien() {
   const rysuj = () => {
-    $$('[data-motyw-wybor]').forEach(b => b.setAttribute('aria-pressed', b.dataset.motywWybor === U.motyw));
-    $$('[data-tryb]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tryb === U.tryb));
     $$('[data-rozmiar-wybor]').forEach(b => b.setAttribute('aria-pressed', b.dataset.rozmiarWybor === U.rozmiar));
     const od = $('#odliczanie'); if (od) od.checked = !!U.odliczanie;
   };
   document.addEventListener('click', e => {
-    const m = e.target.closest('[data-motyw-wybor]'); if (m) { U.motyw = m.dataset.motywWybor; zapiszU(); rysuj(); }
-    const t = e.target.closest('[data-tryb]'); if (t) { U.tryb = t.dataset.tryb; zapiszU(); rysuj(); }
     const r = e.target.closest('[data-rozmiar-wybor]'); if (r) { U.rozmiar = r.dataset.rozmiarWybor; zapiszU(); rysuj(); }
   });
   $('#odliczanie')?.addEventListener('change', e => { U.odliczanie = e.target.checked; zapiszU(); });

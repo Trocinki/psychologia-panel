@@ -94,6 +94,9 @@ def main():
         for m in MOTYWY:
             P = paleta(m, ciemny); zle += sprawdz(m, ciemny, P, przedmioty(s, ciemny))
             w.append(f'html[data-motyw={m}]{"[data-ciemny]" if ciemny else ""}{{{";".join(f"--{k}:{v}" for k, v in P.items())}}}')
+    # próbki motywów do wyboru w okienku, na stronie głównej i w Ustawieniach: j- jasny, c- ciemny
+    for m in MOTYWY:
+        w.append(f'.probka-{m}{{' + ';'.join(f'--{"jc"[c]}-{n}:{paleta(m, c)[k]}' for c in (0, 1) for n, k in (('tlo', 'tlo'), ('pasek', 'naglowek-tlo'), ('karta', 'karta'), ('prz', 'akcent'))) + '}')
     if zle: print('Za słaby kontrast:', *zle, sep='\n  ')
     s, n = re.subn(r'(/\* PALETY:[^\n]*\n).*?(/\* KONIEC PALET \*/)', lambda x: x[1] + '\n'.join(w) + '\n' + x[2], s, flags=re.S)
     assert n == 1, 'brak znaczników PALETY w app.css'
