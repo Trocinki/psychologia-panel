@@ -52,4 +52,4 @@ Kolory motywów liczy `narzedzia/palety.py`: zmień w nim liczby, uruchom go (wp
 
 ## Podgląd linku w komunikatorach
 
-Tytuł, opis i obrazek linku (og:) buduje `podglad_linku()` w build.py. Teksty strony głównej są w `tresci/strona.json` (`podglad_*`, `opis`). Opis wymienia przedmioty, więc trzeba go zmienić, gdy dojdą kolejne. Obrazek: źródło `narzedzia/podglad-linku.html`, zrzut 1200×630 zapisany jako `zasoby/podglad-linku.png`. Messenger pamięta stary podgląd; odświeża go „Scrape Again” na https://developers.facebook.com/tools/debug/.
+Tytuł, opis i obrazek linku (og:) buduje `podglad_linku()` w build.py. Teksty strony głównej są w `tresci/strona.json` (`podglad_*`, `opis`). Mają pasować też do materiałów na egzaminy, więc bez „lekcje na kolokwia”. Obrazek: źródło `narzedzia/podglad-linku.html`, zrzut 1200×630 zapisany jako `zasoby/podglad-linku.png`. Messenger pamięta stary podgląd; odświeża go „Scrape Again” na https://developers.facebook.com/tools/debug/.
