@@ -2,7 +2,11 @@
   "nazwa": "Psychologia · panel",
   "nazwa_krotka": "Psychologia",
   "logo_html": "Psychologia<span>panel</span>",
-  "opis": "Lekcje z psychologii: wyjaśnienia, schematy, pytania do samosprawdzenia. Opracowanie studenckie.",
+  "adres": "https://trocinki.github.io/psychologia-panel/",
+  "opis": "Lekcje na kolokwia z Osobowości i PRI: wyjaśnienia prostym językiem, schematy i pytania z odpowiedziami. Za darmo, bez logowania. Opracowanie studenckie.",
+  "podglad_nazwa": "Psychologia panel",
+  "podglad_tytul": "Psychologia panel: lekcje na kolokwia",
+  "podglad_alt": "Psychologia panel. Lekcje na kolokwia: wyjaśnienia, schematy i pytania.",
   "stopka": "Opracowanie studenckie, a nie oficjalne materiały uczelni. Może zawierać błędy: zgłaszaj je przyciskiem „Zgłoś błąd” pod każdą sekcją.",
   "zglaszanie": {
     "formularz": "https://docs.google.com/forms/d/e/1FAIpQLSeiwQKXp5uySeJVcN6WGEVAMxdC4cFggzj2_GKjgXC-LcmZQg/viewform",

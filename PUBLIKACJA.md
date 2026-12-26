@@ -49,3 +49,7 @@ Treść zakrytych pól i odpowiedzi trafia do danych tylko jako luźne słowa. W
 Jest sześć: Morela, Piwonia, Śliwka, Lawenda, Zatoka i Świąteczny, każdy w wersji jasnej i ciemnej. Mają być delikatne i pudrowe (wyrazistszy może być tylko Świąteczny), ale wyraźnie różne: przed publikacją porównaj je obok siebie (`testy/motywy.js` w folderze projektu). Motyw zmienia tło, karty, górny i dolny pasek oraz przyciski. **Kolory przedmiotów są stałe we wszystkich motywach**, bo po nich rozpoznaje się przedmiot.
 
 Kolory motywów liczy `narzedzia/palety.py`: zmień w nim liczby, uruchom go (wpisze palety do `zasoby/app.css` i sprawdzi kontrast), a potem `build.py`. Wycofane motywy (Kakao, Szałwia) przechodzą same na Morelę i Zatokę; listy `KODY_MOTYWOW` w `app.js` nie skracać, bo jej kolejność jest w kodach QR.
+
+## Podgląd linku w komunikatorach
+
+Tytuł, opis i obrazek linku (og:) buduje `podglad_linku()` w build.py. Teksty strony głównej są w `tresci/strona.json` (`podglad_*`, `opis`). Opis wymienia przedmioty, więc trzeba go zmienić, gdy dojdą kolejne. Obrazek: źródło `narzedzia/podglad-linku.html`, zrzut 1200×630 zapisany jako `zasoby/podglad-linku.png`. Messenger pamięta stary podgląd; odświeża go „Scrape Again” na https://developers.facebook.com/tools/debug/.

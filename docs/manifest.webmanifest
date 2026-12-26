@@ -1,7 +1,7 @@
 {
  "name": "Psychologia · panel",
  "short_name": "Psychologia",
- "description": "Lekcje z psychologii: wyjaśnienia, schematy, pytania do samosprawdzenia. Opracowanie studenckie.",
+ "description": "Lekcje na kolokwia z Osobowości i PRI: wyjaśnienia prostym językiem, schematy i pytania z odpowiedziami. Za darmo, bez logowania. Opracowanie studenckie.",
  "lang": "pl",
  "start_url": "./index.html",
  "scope": "./",

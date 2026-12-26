@@ -602,11 +602,28 @@ class Budowa:
                  'url': f'p/{p["id"]}/{l["slug"]}.html', 'pyt': czysc(q['pyt']), 'odp': czysc(q['odp']), 'podstawa': q.get('podstawa', False)}
                 for p in przedmioty for l in p['lekcje'] for q in l['pytania'] if not q['tylko_w_lekcji']]
 
+    def podglad_linku(self, sciezka, tytul, opis):
+        """Tytuł, opis i obrazek linku wysłanego w Messengerze i innych komunikatorach. Adresy muszą być pełne.
+        Obrazek: zasoby/podglad-linku.png, źródło w narzedzia/podglad-linku.html."""
+        adres = self.S['adres']
+        with open(os.path.join(ZASOBY, 'podglad-linku.png'), 'rb') as fh: v = hashlib.sha256(fh.read()).hexdigest()[:8]
+        if sciezka == 'index.html': sciezka, tytul = '', self.S['podglad_tytul']
+        elif sciezka.endswith('/index.html'): sciezka = sciezka[:-len('index.html')]
+        dane = [('og:type', 'website'), ('og:locale', 'pl_PL'), ('og:site_name', self.S['podglad_nazwa']), ('og:title', tytul), ('og:description', opis), ('og:url', adres + sciezka),
+                ('og:image', f'{adres}zasoby/podglad-linku.png?v={v}'), ('og:image:type', 'image/png'), ('og:image:width', '1200'), ('og:image:height', '630'), ('og:image:alt', self.S['podglad_alt'])]
+        return '\n'.join([f'<meta property="{k}" content="{E(w)}">' for k, w in dane] + ['<meta name="twitter:card" content="summary_large_image">'])
+
+    @staticmethod
+    def opis_przedmiotu(p):
+        if not p['lekcje']: return 'Lekcje z tego przedmiotu są w przygotowaniu.'
+        return f'Lekcje: {", ".join(l["meta"].get("krotki") or l["meta"]["tytul"] for l in p["lekcje"])}. Wyjaśnienia, schematy i pytania z odpowiedziami.'
+
     def strona(self, sciezka, tytul, tresc, typ, nav=None, opis='', dane=None, skrypty=(), body_atr='', przed_main='', kolor=''):
         glebokosc = sciezka.count('/')
         root = '../' * glebokosc
         nazwa = self.S['nazwa']
         pelny = f'{tytul} · {nazwa}' if tytul != nazwa else nazwa
+        opis = opis or self.S['opis']
         przekieruj = PRZEKIERUJ % root if typ in ('przedmiot', 'lekcja', 'pojecia', 'sprawdz') else ''
         nav_html = ''.join(f'<a href="{root}{u}"{" aria-current=\"page\"" if k == nav else ""}><svg class="ik" viewBox="0 0 24 24" aria-hidden="true">{rys}</svg>{t}</a>' for k, u, t, rys in NAV)
         dane_html = ''.join(f'<script type="application/json" id="{k}">{json.dumps(v, ensure_ascii=False).replace("</", "<\\/")}</script>\n' for k, v in (dane or {}).items())
@@ -618,7 +635,8 @@ class Budowa:
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>{E(pelny)}</title>
-<meta name="description" content="{E(opis or self.S['opis'])}">
+<meta name="description" content="{E(opis)}">
+{self.podglad_linku(sciezka, tytul, opis)}
 <meta name="theme-color" content="{paleta('morela', 0)['tlo']}">
 <link rel="manifest" href="{root}manifest.webmanifest">
 <link rel="icon" href="{root}zasoby/ikony/favicon-64.png" type="image/png">
@@ -872,7 +890,7 @@ class Budowa:
 <h2 class="sh">Lekcje <small>{ile}</small></h2>
 <ul class="kafle-lekcji">{"".join(lek) or '<li><div class="kf widmo"><div><b>Lekcje w przygotowaniu</b></div></div></li>'}</ul>
 </div>'''
-        self.strona(f'p/{p["id"]}/index.html', p['nazwa'], tresc, 'przedmiot', 'start', opis=p.get('opis', ''), kolor=p.get('kolor', 'piasek'),
+        self.strona(f'p/{p["id"]}/index.html', p['nazwa'], tresc, 'przedmiot', 'start', opis=self.opis_przedmiotu(p), kolor=p.get('kolor', 'piasek'),
                     dane={'indeks': self.indeks(), 'pytania-id': self.pytania_id(), 'terminy-dane': self.terminy_dane()}, body_atr=f' data-przedmiot="{p["id"]}"')
 
     def strona_pojec(self, p):
@@ -894,7 +912,7 @@ class Budowa:
 ''' + (f'''<div class="szuk">{ik(IK['lupa'])}<input id="szukaj" type="search" placeholder="Szukaj pojęcia" aria-label="Szukaj pojęcia"><span class="maly" id="szukaj-wynik" role="status"></span></div>
 <nav class="abc" aria-label="Litery">{abc}</nav>
 <div id="slownik">{bloki}</div>''' if npoj else '<div class="karta"><p class="mute">Pojęcia pojawią się razem z lekcjami.</p></div>') + '</div>'
-        self.strona(f'p/{p["id"]}/pojecia.html', f'Pojęcia: {p["nazwa"]}', tresc, 'pojecia', 'start', kolor=p.get('kolor', 'piasek'))
+        self.strona(f'p/{p["id"]}/pojecia.html', f'Pojęcia: {p["nazwa"]}', tresc, 'pojecia', 'start', opis='Definicje pojęć ze wszystkich lekcji przedmiotu, z wyszukiwarką.', kolor=p.get('kolor', 'piasek'))
 
     def strona_sprawdz(self, p):
         dane = {'pytania': self.pytania_dane([p]), 'lekcje': [{'slug': l['slug'], 'krotki': l['meta'].get('krotki', '')} for l in p['lekcje'] if any(not q['tylko_w_lekcji'] for q in l['pytania'])], 'przedmiotUrl': f'p/{p["id"]}/index.html'}
@@ -906,7 +924,7 @@ class Budowa:
 </div>
 <div id="quiz"></div>
 </div>'''
-        self.strona(f'p/{p["id"]}/sprawdz.html', f'Sprawdź się: {p["nazwa"]}', tresc, 'sprawdz', 'start', kolor=p.get('kolor', 'piasek'),
+        self.strona(f'p/{p["id"]}/sprawdz.html', f'Sprawdź się: {p["nazwa"]}', tresc, 'sprawdz', 'start', opis='Pytania otwarte ze wszystkich lekcji przedmiotu, z odpowiedziami do odsłonięcia.', kolor=p.get('kolor', 'piasek'),
                     dane={'pytania-dane': dane, 'pytania-id': self.pytania_id(), 'terminy-dane': self.terminy_dane(), 'wyglad': self.wyglad([p])})
 
     def strona_powtorki(self):
@@ -1065,7 +1083,7 @@ class Budowa:
         self.zapisz('manifest.webmanifest', json.dumps(m, ensure_ascii=False, indent=1))
 
     def sw(self):
-        lista = sorted(set(self.pliki) - {'404.html'})
+        lista = sorted(set(self.pliki) - {'404.html', 'zasoby/podglad-linku.png'})  # obrazek linku jest tylko dla komunikatorów
         mapa = {}
         for f in lista:
             with open(os.path.join(WYJ, f), 'rb') as fh: mapa['./' + f] = hashlib.sha256(fh.read()).hexdigest()[:10]
