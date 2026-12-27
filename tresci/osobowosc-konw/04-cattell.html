@@ -5,8 +5,9 @@
   "nadtytul": "Teorie struktur",
   "opis": "Wymagania na kolokwium z Cattella: definicja osobowości, rodzaje cech, analiza czynnikowa, model 16 czynników, wpływ genów i środowiska, metoda MAVA, techniki R, P i różnicowa R oraz kwestionariusze.",
   "czas": 40,
-  "zaktualizowano": "2026-12-26",
+  "zaktualizowano": "2026-12-27",
   "zmiany": [
+    {"data": "2026-12-27", "opis": "Opis tabeli powiązań pasuje teraz także do trybu ciemnego."},
     {"data": "2026-12-26", "opis": "Po kliknięciu etykiety „z podręcznika” albo „spoza zajęć” widać dokładne źródło."},
     {"data": "2026-12-26", "opis": "Doprecyzowane: skąd wzięło się 16 czynników (12 wspólnych i 4 nowe) oraz proporcja genów i środowiska w badaniach MAVA. Poprawione pytanie o skalę kłamstwa."},
     {"data": "2026-12-26", "opis": "Jaśniejsze pytania otwarte i nowe pytania zamknięte."},
@@ -156,7 +157,7 @@
 </section>
 
 <section id="analiza-czynnikowa" data-tytul="Analiza czynnikowa">
-  <p>Skoro cech źródłowych nie widać, jak je znaleźć? Zobacz to na małym przykładzie. Sześć zdań z ankiety oceniło wiele osób. Każde pole pokazuje, jak mocno odpowiedzi na dwa zdania idą w parze: im ciemniejsze, tym mocniej. Naciśnij przycisk, żeby ułożyć zdania obok tych, z którymi się łączą.</p>
+  <p>Skoro cech źródłowych nie widać, jak je znaleźć? Zobacz to na małym przykładzie. Sześć zdań z ankiety oceniło wiele osób. Każde pole pokazuje, jak mocno odpowiedzi na dwa zdania idą w parze: im mocniejszy kolor, tym silniejszy związek. Naciśnij przycisk, żeby ułożyć zdania obok tych, z którymi się łączą.</p>
   <div class="interakcja" id="i-czynniki">
     <div class="ac-siatka" role="img" aria-label="Tabela powiązań między sześcioma zdaniami."></div>
     <p class="ac-opis" aria-live="polite">Kolejność jest przypadkowa. Trudno zobaczyć jakiś wzór.</p>
@@ -629,8 +630,8 @@
           siatka.append(p);
         });
       });
-      siatka.setAttribute('aria-label', ulozone ? 'Po uporządkowaniu widać dwa ciemne bloki: trzy zdania o kontaktach z ludźmi i trzy zdania o napięciu.' : 'Tabela powiązań między sześcioma zdaniami w przypadkowej kolejności.');
-      opis.textContent = ulozone ? 'Widać dwa ciemne bloki. Trzy pierwsze zdania łączą się ze sobą, trzy ostatnie też, a między grupami prawie nie ma związku. Z sześciu zdań zostały dwa czynniki. Pierwszy można nazwać towarzyskością, drugi lękiem. Liczby są wymyślone na potrzeby przykładu.' : 'Kolejność jest przypadkowa. Trudno zobaczyć jakiś wzór.';
+      siatka.setAttribute('aria-label', ulozone ? 'Po uporządkowaniu widać dwa wyraźne bloki: trzy zdania o kontaktach z ludźmi i trzy zdania o napięciu.' : 'Tabela powiązań między sześcioma zdaniami w przypadkowej kolejności.');
+      opis.textContent = ulozone ? 'Widać dwa wyraźne bloki. Trzy pierwsze zdania łączą się ze sobą, trzy ostatnie też, a między grupami prawie nie ma związku. Z sześciu zdań zostały dwa czynniki. Pierwszy można nazwać towarzyskością, drugi lękiem. Liczby są wymyślone na potrzeby przykładu.' : 'Kolejność jest przypadkowa. Trudno zobaczyć jakiś wzór.';
       prz.textContent = ulozone ? 'Pokaż pierwotną kolejność' : 'Uporządkuj zdania';
     }
     prz.addEventListener('click', () => { ulozone = !ulozone; rysuj(); });
