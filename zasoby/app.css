@@ -594,6 +594,9 @@ td.ukryj:not(.odkryta):hover::after{background:var(--k2)}
 @media (min-width:1000px){.eksplorator{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}.eksplorator .chipy{grid-column:1}}
 .eksplorator .schemat{margin:0}
 .eksplorator [data-pokaz]{cursor:pointer;transition:fill .15s}
+/* napis leży nad polem, więc kliknięcie w niego ma trafić w pole */
+.eksplorator svg text:not([data-pokaz]){pointer-events:none}
+.eksplorator [data-pokaz]:focus:not(:focus-visible){outline:none}
 .eksplorator [data-pokaz]:hover{filter:brightness(.96)}
 .eksplorator [data-pokaz].wybrany{fill:var(--ks)}
 .eksplorator [data-pokaz].wybrany:not(g,text){stroke:var(--ki);stroke-width:2.5}
