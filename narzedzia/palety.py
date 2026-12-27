@@ -46,13 +46,32 @@ MOTYWY = {
 }
 
 
+def mieszaj(a, b, ile):
+    """To samo, co color-mix(in srgb, a ile, b), ale policzone z góry: starsze przeglądarki nie znają color-mix."""
+    return '#' + ''.join(f'{round(int(a[i:i + 2], 16) * ile + int(b[i:i + 2], 16) * (1 - ile)):02x}' for i in (1, 3, 5))
+
+
+KS = (.45, .30)  # udział ki w średnim tonie schematów: jasny, ciemny
+KS_MOTYW = (.45, .24)  # to samo na stronach bez przedmiotu
+MARK = (.38, .28)  # udział wyróżnienia w tle znalezionych słów
+MORZE = '#6aa3bd'  # to samo, co --morze w app.css
+
+
 def paleta(m, ciemny):
+    P = _paleta(m, ciemny)
+    P['ks'] = mieszaj(P['ki'], P['k2'], KS_MOTYW[ciemny])
+    P['woda'] = mieszaj(MORZE, P['tlo'], .22)
+    P['linia'] = 'rgb(' + ' '.join(str(int(P['tekst'][i:i + 2], 16)) for i in (1, 3, 5)) + '/.13)'
+    return P
+
+
+def _paleta(m, ciemny):
     M = MOTYWY[m]; h, c, d, cd = M['h'], M['c'], M['hd'], M['cd']
     if ciemny:
         a = M['akcentD']
         P = {'tlo': ok(.235, cd, d), 'karta': ok(.30, cd * 1.25, d), 'pole': ok(.35, cd * 1.3, d), 'tekst': ok(.945, .012, d), 'mute': ok(.805, .03, d),
              'akcent': ok(*a), 'na-akcencie': ok(.2, .03, a[2]), 'wyroznienie': ok(.80, .10, M['wyr']), 'nki': ok(.235, cd, d), 'ki': ok(*a),
-             'k1': ok(.355, cd * 1.3, d), 'k2': ok(.4, cd * 1.45, d)}
+             'k1': ok(.355, cd * 1.3, d), 'k2': ok(.395, cd * 1.45, d)}
         b = M['pasekD']; P['naglowek-tlo'] = P['dol-tlo'] = ok(*b); P['naglowek-tekst'] = P['dol-tekst'] = P['tekst']; P['dol-mute'] = ok(.86, .03, b[2]); P['dol-wybrane'] = ok(min(b[0] + .1, .515), b[1], b[2])
         return P
     a, b = M['akcent'], M['pasek']
@@ -81,7 +100,10 @@ def sprawdz(m, ciemny, P, przedm):
         t('tekst/' + t1, P['tekst'], P[t1], 7); t('mute/' + t1, P['mute'], P[t1], 4.6); t('ki/' + t1, P['ki'], P[t1], 4.5)
     t('przycisk', P['na-akcencie'], P['akcent'], 4.6); t('nki/ki', P['nki'], P['ki'], 4.6)
     t('górny pasek', P['naglowek-tekst'], P['naglowek-tlo'], 5); t('dolny pasek', P['dol-mute'], P['dol-tlo'], 4.6); t('zakładka', P['dol-tekst'], P['dol-wybrane'], 4.6)
+    t('tekst/ks', P['tekst'], P['ks'], 4.5); t('tekst/woda', P['tekst'], P['woda'], 4.5)
+    for n1 in ('tlo', 'karta'): t('tekst/znalezione słowo na ' + n1, P['tekst'], mieszaj(P['wyroznienie'], P[n1], MARK[ciemny]), 4.5)
     for n, (k1, k2, ki) in przedm.items():
+        t(f'{n} tekst/ks', P['tekst'], mieszaj(ki, k2, KS[ciemny]), 4.5)
         if ciemny: t(f'{n} k1/karta', k1, P['karta'], 1.15); t(f'{n} k2/karta', k2, P['karta'], 1.3)  # pola schematów mają być widoczne na karcie
         for t1, b in (('k1', k1), ('k2', k2)): t(f'{n} tekst/{t1}', P['tekst'], b, 7); t(f'{n} mute/{t1}', P['mute'], b, 4.5)
         for t1 in ('tlo', 'karta', 'pole'): t(f'{n} ki/{t1}', ki, P[t1], 4.5 if t1 != 'pole' else 4)
@@ -95,6 +117,8 @@ def main():
         for m in MOTYWY:
             P = paleta(m, ciemny); zle += sprawdz(m, ciemny, P, przedmioty(s, ciemny))
             w.append(f'html[data-motyw={m}]{"[data-ciemny]" if ciemny else ""}{{{";".join(f"--{k}:{v}" for k, v in P.items())}}}')
+    for ciemny in (0, 1):
+        for n, (_, k2, ki) in przedmioty(s, ciemny).items(): w.append(f'{"html[data-ciemny] " if ciemny else ""}.kol-{n}{{--ks:{mieszaj(ki, k2, KS[ciemny])}}}')
     # próbki motywów do wyboru w okienku, na stronie głównej i w Ustawieniach: j- jasny, c- ciemny
     for m in MOTYWY:
         w.append(f'.probka-{m}{{' + ';'.join(f'--{"jc"[c]}-{n}:{paleta(m, c)[k]}' for c in (0, 1) for n, k in (('tlo', 'tlo'), ('pasek', 'naglowek-tlo'), ('karta', 'karta'), ('prz', 'akcent'))) + '}')

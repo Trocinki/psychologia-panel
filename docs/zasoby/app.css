@@ -13,35 +13,45 @@
   --fs:17.5px;--k:1;
   --cien:0 1px 2px rgb(70 45 20/.06),0 6px 18px rgb(70 45 20/.08);
   --cienH:0 2px 4px rgb(70 45 20/.08),0 12px 26px rgb(70 45 20/.12);
-  --linia:color-mix(in srgb,var(--tekst) 13%,transparent);
+  --linia:rgb(60 40 20/.13);
   /* kolor przedmiotu: k1 jasne pole, k2 okładka, ki kreska i mocne pola, nki tekst na ki, ks średni ton schematów.
      Tu wartości dla stron bez przedmiotu (z motywu), klasy .kol-* je podmieniają. */
   --ki:#a4532f;--nki:#fff;
   color-scheme:light;
 }
-:root,[class*=kol-]{--ks:color-mix(in srgb,var(--ki) 45%,var(--k2))}
-:root{--k1:color-mix(in srgb,var(--wyroznienie) 20%,var(--karta));--k2:color-mix(in srgb,var(--wyroznienie) 36%,var(--karta))}
+/* ks, woda i linia: gotowe wartości w bloku PALETY (starsze iPhone’y nie znają color-mix) */
 /* motyw zmienia tylko kolory (w Świątecznym też ozdoby); czcionka, rozmiary i zaokrąglenia są wspólne, w :root */
 html[data-rozmiar=s]{--k:.9}html[data-rozmiar=l]{--k:1.16}
 
 /* tryb ciemny – MUSI być po motywach */
 html[data-ciemny]{color-scheme:dark;--cien:0 1px 2px rgb(0 0 0/.3),0 6px 18px rgb(0 0 0/.25);--cienH:0 2px 4px rgb(0 0 0/.35),0 12px 26px rgb(0 0 0/.35)}
-html[data-ciemny],html[data-ciemny] [class*=kol-]{--ks:color-mix(in srgb,var(--ki) 38%,var(--k2))}
 
 /* kolory motywów: tło, karty, paski, przyciski */
 /* PALETY: ten blok wpisuje narzedzia/palety.py, nie zmieniać ręcznie */
-html[data-motyw=morela]{--tlo:#f6eee4;--karta:#fefcf9;--pole:#ebe1d5;--tekst:#2e2314;--mute:#615544;--akcent:#edae88;--na-akcencie:#2a2011;--wyroznienie:#e18c5f;--nki:#ffffff;--ki:#7d4722;--k1:#f0e0d3;--k2:#ebceb8;--naglowek-tlo:#f6d8c0;--dol-tlo:#f6d8c0;--naglowek-tekst:#2e2314;--dol-tekst:#2e2314;--dol-mute:#564335;--dol-wybrane:#fefcf9}
-html[data-motyw=piwonia]{--tlo:#f8ecec;--karta:#fefcfc;--pole:#eededf;--tekst:#321f20;--mute:#665051;--akcent:#a65a69;--na-akcencie:#ffffff;--wyroznienie:#e48396;--nki:#ffffff;--ki:#843c4c;--k1:#f0dde1;--k2:#edcad0;--naglowek-tlo:#f4c9d1;--dol-tlo:#f4c9d1;--naglowek-tekst:#321f20;--dol-tekst:#321f20;--dol-mute:#584045;--dol-wybrane:#fefcfc}
-html[data-motyw=sliwka]{--tlo:#f6ebf5;--karta:#fefbfe;--pole:#ecdeeb;--tekst:#2d202d;--mute:#60515f;--akcent:#78496a;--na-akcencie:#ffffff;--wyroznienie:#da85b6;--nki:#ffffff;--ki:#734466;--k1:#f0dce9;--k2:#eac9df;--naglowek-tlo:#744b68;--dol-tlo:#744b68;--naglowek-tekst:#ffffff;--dol-tekst:#ffffff;--dol-mute:#ecd7e5;--dol-wybrane:#906483}
-html[data-motyw=lawenda]{--tlo:#f0edfa;--karta:#fcfcfe;--pole:#e3e0f0;--tekst:#262232;--mute:#585466;--akcent:#6a6096;--na-akcencie:#ffffff;--wyroznienie:#a696e9;--nki:#ffffff;--ki:#584d82;--k1:#e4e0f3;--k2:#d6cff0;--naglowek-tlo:#d1caed;--dol-tlo:#d1caed;--naglowek-tekst:#262232;--dol-tekst:#262232;--dol-mute:#494459;--dol-wybrane:#fcfcfe}
-html[data-motyw=zatoka]{--tlo:#e5f2f5;--karta:#f9fdfe;--pole:#d6e6eb;--tekst:#13292e;--mute:#445b61;--akcent:#336675;--na-akcencie:#ffffff;--wyroznienie:#26b7d3;--nki:#ffffff;--ki:#1f6072;--k1:#d3e7ec;--k2:#b6dce6;--naglowek-tlo:#acd0d9;--dol-tlo:#acd0d9;--naglowek-tekst:#13292e;--dol-tekst:#13292e;--dol-mute:#314d54;--dol-wybrane:#f9fdfe}
-html[data-motyw=swiateczny]{--tlo:#f3eee6;--karta:#fefcf9;--pole:#e8e2d8;--tekst:#2d2414;--mute:#605544;--akcent:#ae2d31;--na-akcencie:#ffffff;--wyroznienie:#ca9d42;--nki:#ffffff;--ki:#9e1b24;--k1:#dae7de;--k2:#c1dcca;--naglowek-tlo:#275b3d;--dol-tlo:#275b3d;--naglowek-tekst:#ffffff;--dol-tekst:#ffffff;--dol-mute:#cfe4d6;--dol-wybrane:#417455}
-html[data-motyw=morela][data-ciemny]{--tlo:#251c16;--karta:#362b24;--pole:#443830;--tekst:#f4ebe5;--mute:#cfbbad;--akcent:#edb793;--na-akcencie:#211208;--wyroznienie:#f3aa85;--nki:#251c16;--ki:#edb793;--k1:#453931;--k2:#53443b;--naglowek-tlo:#5b4131;--dol-tlo:#5b4131;--naglowek-tekst:#f4ebe5;--dol-tekst:#f4ebe5;--dol-mute:#e2ccbf;--dol-wybrane:#785c4c}
-html[data-motyw=piwonia][data-ciemny]{--tlo:#29191b;--karta:#3c2729;--pole:#4b3336;--tekst:#f5eaeb;--mute:#d2b8ba;--akcent:#f3b3c1;--na-akcencie:#211014;--wyroznienie:#f6a3b1;--nki:#29191b;--ki:#f3b3c1;--k1:#4c3537;--k2:#5a3f42;--naglowek-tlo:#73474d;--dol-tlo:#73474d;--naglowek-tekst:#f5eaeb;--dol-tekst:#f5eaeb;--dol-mute:#e4c9cc;--dol-wybrane:#87595f}
-html[data-motyw=sliwka][data-ciemny]{--tlo:#261828;--karta:#38263b;--pole:#463249;--tekst:#f1eaf2;--mute:#c9b9cb;--akcent:#dcabd6;--na-akcencie:#1e111c;--wyroznienie:#eda4cc;--nki:#261828;--ki:#dcabd6;--k1:#47344a;--k2:#553e59;--naglowek-tlo:#523254;--dol-tlo:#523254;--naglowek-tekst:#f1eaf2;--dol-tekst:#f1eaf2;--dol-mute:#dccbdc;--dol-wybrane:#6f4d71}
-html[data-motyw=lawenda][data-ciemny]{--tlo:#1c1c2d;--karta:#2a2b42;--pole:#373850;--tekst:#ebecf5;--mute:#bcbdd3;--akcent:#cabff1;--na-akcencie:#171322;--wyroznienie:#bfb2f9;--nki:#1c1c2d;--ki:#cabff1;--k1:#383951;--k2:#434560;--naglowek-tlo:#4f4d75;--dol-tlo:#4f4d75;--naglowek-tekst:#ebecf5;--dol-tekst:#ebecf5;--dol-mute:#cecfe4;--dol-wybrane:#63628c}
-html[data-motyw=zatoka][data-ciemny]{--tlo:#0d2129;--karta:#17323c;--pole:#233f4a;--tekst:#e5eff3;--mute:#acc4ce;--akcent:#a1d5df;--na-akcencie:#031a1e;--wyroznienie:#69cee6;--nki:#0d2129;--ki:#a1d5df;--k1:#24404b;--k2:#2c4d59;--naglowek-tlo:#2a4d5a;--dol-tlo:#2a4d5a;--naglowek-tekst:#e5eff3;--dol-tekst:#e5eff3;--dol-mute:#bdd6df;--dol-wybrane:#456976}
-html[data-motyw=swiateczny][data-ciemny]{--tlo:#112219;--karta:#1d3427;--pole:#294133;--tekst:#e7efea;--mute:#b0c6b8;--akcent:#f79f9f;--na-akcencie:#221010;--wyroznienie:#deb870;--nki:#112219;--ki:#f79f9f;--k1:#2a4234;--k2:#334f3f;--naglowek-tlo:#1f452f;--dol-tlo:#1f452f;--naglowek-tekst:#e7efea;--dol-tekst:#e7efea;--dol-mute:#c2d7c9;--dol-wybrane:#3b6049}
+html[data-motyw=morela]{--tlo:#f6eee4;--karta:#fefcf9;--pole:#ebe1d5;--tekst:#2e2314;--mute:#615544;--akcent:#edae88;--na-akcencie:#2a2011;--wyroznienie:#e18c5f;--nki:#ffffff;--ki:#7d4722;--k1:#f0e0d3;--k2:#ebceb8;--naglowek-tlo:#f6d8c0;--dol-tlo:#f6d8c0;--naglowek-tekst:#2e2314;--dol-tekst:#2e2314;--dol-mute:#564335;--dol-wybrane:#fefcf9;--ks:#ba9174;--woda:#d7dedb;--linia:rgb(46 35 20/.13)}
+html[data-motyw=piwonia]{--tlo:#f8ecec;--karta:#fefcfc;--pole:#eededf;--tekst:#321f20;--mute:#665051;--akcent:#a65a69;--na-akcencie:#ffffff;--wyroznienie:#e48396;--nki:#ffffff;--ki:#843c4c;--k1:#f0dde1;--k2:#edcad0;--naglowek-tlo:#f4c9d1;--dol-tlo:#f4c9d1;--naglowek-tekst:#321f20;--dol-tekst:#321f20;--dol-mute:#584045;--dol-wybrane:#fefcfc;--ks:#be8a95;--woda:#d9dce2;--linia:rgb(50 31 32/.13)}
+html[data-motyw=sliwka]{--tlo:#f6ebf5;--karta:#fefbfe;--pole:#ecdeeb;--tekst:#2d202d;--mute:#60515f;--akcent:#78496a;--na-akcencie:#ffffff;--wyroznienie:#da85b6;--nki:#ffffff;--ki:#734466;--k1:#f0dce9;--k2:#eac9df;--naglowek-tlo:#744b68;--dol-tlo:#744b68;--naglowek-tekst:#ffffff;--dol-tekst:#ffffff;--dol-mute:#ecd7e5;--dol-wybrane:#906483;--ks:#b48da9;--woda:#d7dbe9;--linia:rgb(45 32 45/.13)}
+html[data-motyw=lawenda]{--tlo:#f0edfa;--karta:#fcfcfe;--pole:#e3e0f0;--tekst:#262232;--mute:#585466;--akcent:#6a6096;--na-akcencie:#ffffff;--wyroznienie:#a696e9;--nki:#ffffff;--ki:#584d82;--k1:#e4e0f3;--k2:#d6cff0;--naglowek-tlo:#d1caed;--dol-tlo:#d1caed;--naglowek-tekst:#262232;--dol-tekst:#262232;--dol-mute:#494459;--dol-wybrane:#fcfcfe;--ks:#9d94be;--woda:#d3dded;--linia:rgb(38 34 50/.13)}
+html[data-motyw=zatoka]{--tlo:#e5f2f5;--karta:#f9fdfe;--pole:#d6e6eb;--tekst:#13292e;--mute:#445b61;--akcent:#336675;--na-akcencie:#ffffff;--wyroznienie:#26b7d3;--nki:#ffffff;--ki:#1f6072;--k1:#d3e7ec;--k2:#b6dce6;--naglowek-tlo:#acd0d9;--dol-tlo:#acd0d9;--naglowek-tekst:#13292e;--dol-tekst:#13292e;--dol-mute:#314d54;--dol-wybrane:#f9fdfe;--ks:#72a4b2;--woda:#cae1e9;--linia:rgb(19 41 46/.13)}
+html[data-motyw=swiateczny]{--tlo:#f3eee6;--karta:#fefcf9;--pole:#e8e2d8;--tekst:#2d2414;--mute:#605544;--akcent:#ae2d31;--na-akcencie:#ffffff;--wyroznienie:#ca9d42;--nki:#ffffff;--ki:#9e1b24;--k1:#dae7de;--k2:#c1dcca;--naglowek-tlo:#275b3d;--dol-tlo:#275b3d;--naglowek-tekst:#ffffff;--dol-tekst:#ffffff;--dol-mute:#cfe4d6;--dol-wybrane:#417455;--ks:#b1857f;--woda:#d5dedd;--linia:rgb(45 36 20/.13)}
+html[data-motyw=morela][data-ciemny]{--tlo:#251c16;--karta:#362b24;--pole:#443830;--tekst:#f4ebe5;--mute:#cfbbad;--akcent:#edb793;--na-akcencie:#211208;--wyroznienie:#f3aa85;--nki:#251c16;--ki:#edb793;--k1:#453931;--k2:#51433a;--naglowek-tlo:#5b4131;--dol-tlo:#5b4131;--naglowek-tekst:#f4ebe5;--dol-tekst:#f4ebe5;--dol-mute:#e2ccbf;--dol-wybrane:#785c4c;--ks:#765f4f;--woda:#343a3b;--linia:rgb(244 235 229/.13)}
+html[data-motyw=piwonia][data-ciemny]{--tlo:#29191b;--karta:#3c2729;--pole:#4b3336;--tekst:#f5eaeb;--mute:#d2b8ba;--akcent:#f3b3c1;--na-akcencie:#211014;--wyroznienie:#f6a3b1;--nki:#29191b;--ki:#f3b3c1;--k1:#4c3537;--k2:#593e41;--naglowek-tlo:#73474d;--dol-tlo:#73474d;--naglowek-tekst:#f5eaeb;--dol-tekst:#f5eaeb;--dol-mute:#e4c9cc;--dol-wybrane:#87595f;--ks:#7e5a60;--woda:#37373f;--linia:rgb(245 234 235/.13)}
+html[data-motyw=sliwka][data-ciemny]{--tlo:#261828;--karta:#38263b;--pole:#463249;--tekst:#f1eaf2;--mute:#c9b9cb;--akcent:#dcabd6;--na-akcencie:#1e111c;--wyroznienie:#eda4cc;--nki:#261828;--ki:#dcabd6;--k1:#47344a;--k2:#543d57;--naglowek-tlo:#523254;--dol-tlo:#523254;--naglowek-tekst:#f1eaf2;--dol-tekst:#f1eaf2;--dol-mute:#dccbdc;--dol-wybrane:#6f4d71;--ks:#755775;--woda:#353749;--linia:rgb(241 234 242/.13)}
+html[data-motyw=lawenda][data-ciemny]{--tlo:#1c1c2d;--karta:#2a2b42;--pole:#373850;--tekst:#ebecf5;--mute:#bcbdd3;--akcent:#cabff1;--na-akcencie:#171322;--wyroznienie:#bfb2f9;--nki:#1c1c2d;--ki:#cabff1;--k1:#383951;--k2:#42435f;--naglowek-tlo:#4f4d75;--dol-tlo:#4f4d75;--naglowek-tekst:#ebecf5;--dol-tekst:#ebecf5;--dol-mute:#cecfe4;--dol-wybrane:#63628c;--ks:#636182;--woda:#2d3a4d;--linia:rgb(235 236 245/.13)}
+html[data-motyw=zatoka][data-ciemny]{--tlo:#0d2129;--karta:#17323c;--pole:#233f4a;--tekst:#e5eff3;--mute:#acc4ce;--akcent:#a1d5df;--na-akcencie:#031a1e;--wyroznienie:#69cee6;--nki:#0d2129;--ki:#a1d5df;--k1:#24404b;--k2:#2b4b58;--naglowek-tlo:#2a4d5a;--dol-tlo:#2a4d5a;--naglowek-tekst:#e5eff3;--dol-tekst:#e5eff3;--dol-mute:#bdd6df;--dol-wybrane:#456976;--ks:#476c78;--woda:#213e4a;--linia:rgb(229 239 243/.13)}
+html[data-motyw=swiateczny][data-ciemny]{--tlo:#112219;--karta:#1d3427;--pole:#294133;--tekst:#e7efea;--mute:#b0c6b8;--akcent:#f79f9f;--na-akcencie:#221010;--wyroznienie:#deb870;--nki:#112219;--ki:#f79f9f;--k1:#2a4234;--k2:#324e3d;--naglowek-tlo:#1f452f;--dol-tlo:#1f452f;--naglowek-tekst:#e7efea;--dol-tekst:#e7efea;--dol-mute:#c2d7c9;--dol-wybrane:#3b6049;--ks:#616155;--woda:#253e3d;--linia:rgb(231 239 234/.13)}
+.kol-morela{--ks:#d29c83}
+.kol-szalwia{--ks:#9cae91}
+.kol-piasek{--ks:#b8a27f}
+.kol-niebo{--ks:#86acb5}
+.kol-roza{--ks:#c9939e}
+.kol-lawenda{--ks:#a99dbc}
+html[data-ciemny] .kol-morela{--ks:#865f4c}
+html[data-ciemny] .kol-szalwia{--ks:#5c6e55}
+html[data-ciemny] .kol-piasek{--ks:#79684e}
+html[data-ciemny] .kol-niebo{--ks:#4f6e74}
+html[data-ciemny] .kol-roza{--ks:#835c64}
+html[data-ciemny] .kol-lawenda{--ks:#6b6280}
 .probka-morela{--j-tlo:#f6eee4;--j-pasek:#f6d8c0;--j-karta:#fefcf9;--j-prz:#edae88;--c-tlo:#251c16;--c-pasek:#5b4131;--c-karta:#362b24;--c-prz:#edb793}
 .probka-piwonia{--j-tlo:#f8ecec;--j-pasek:#f4c9d1;--j-karta:#fefcfc;--j-prz:#a65a69;--c-tlo:#29191b;--c-pasek:#73474d;--c-karta:#3c2729;--c-prz:#f3b3c1}
 .probka-sliwka{--j-tlo:#f6ebf5;--j-pasek:#744b68;--j-karta:#fefbfe;--j-prz:#78496a;--c-tlo:#261828;--c-pasek:#523254;--c-karta:#38263b;--c-prz:#dcabd6}
@@ -577,7 +587,7 @@ td.ukryj:not(.odkryta):hover::after{background:var(--k2)}
 .s-akcent{fill:var(--ks)}
 .interakcja circle.s-akcent{fill:var(--ki)}
 .interakcja circle:is(.s-pole,.s-pole2){stroke:var(--ki);stroke-width:1.5}
-.s-woda{fill:color-mix(in srgb,var(--morze) 22%,var(--tlo))}
+.s-woda{fill:var(--woda)}
 .s-linia{fill:none;stroke:var(--tekst);stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
 .s-linia-cienka{fill:none;stroke:var(--mute);stroke-width:1}
 .s-przerywana{fill:none;stroke:var(--mute);stroke-width:1.2;stroke-dasharray:4 5}
@@ -724,7 +734,8 @@ dialog.nagroda[open]{animation:none}
 .wyn small{font-size:14px;color:color-mix(in srgb,var(--tekst) 78%,var(--karta))}
 .wyn-t{font-size:16px;line-height:1.5}
 .wyn-t i{font-style:normal;color:var(--mute)}
-mark{background:color-mix(in srgb,var(--wyroznienie) 38%,transparent);color:inherit;border-radius:4px;padding:0 1px}
+mark{background:color-mix(in srgb,var(--wyroznienie) 38%,transparent);color:var(--tekst);border-radius:4px;padding:0 1px}
+html[data-ciemny] mark{background:color-mix(in srgb,var(--wyroznienie) 28%,transparent)}
 ::highlight(szukane){background-color:color-mix(in srgb,var(--wyroznienie) 42%,transparent)}
 @media (max-width:600px){.szukanie h1{font-size:28px;margin-top:4px}.wyn{padding:14px 16px;gap:12px;grid-template-columns:34px minmax(0,1fr)}.wyn .sym{width:34px;stroke-width:3.2}.wyn b{font-size:17px}}
 
@@ -1013,3 +1024,19 @@ a.kafel:hover{top:-2px;box-shadow:var(--cienH)}
 #powtorka-tematy li .mute{font-size:15px}
 #powtorka-tematy .pasek{flex:1 0 100%;background:var(--k1)}
 #powtorka-tematy .pasek i{background:var(--ki)}
+
+/* ---------- przeglądarki bez color-mix (np. iPhone z iOS do 16.1): obrysy pól i przycisków z gotowych kolorów ---------- */
+@supports not (color:color-mix(in srgb,red,blue)){
+  .btn.drugi,.chip,.motyw,.zamk-odp button,.skad{box-shadow:0 0 0 1.5px var(--linia)}
+  .zamk-odp .zn,.spis .lp{box-shadow:inset 0 0 0 1.5px var(--mute)}
+  .zamk-odp .dobra{box-shadow:0 0 0 2.5px var(--ki)}.zamk-odp .zla{box-shadow:0 0 0 2px var(--mute)}.zamk-odp .dobra .zn{box-shadow:none}
+  dialog textarea,.pytanie textarea,.qz textarea,.szuk input,html.skupienie .wyjdz-skupienie{border:1.5px solid var(--mute)}
+  .kf.widmo,.tresc section[data-widmo]{border:2px dashed var(--mute)}
+  .kf.widmo .sym{stroke:var(--mute)}
+  .ramka[data-typ=pulapka],.plakietka-zakres,.instaluj-gora,[data-zrodlo=spoza]::before,.skad[data-rodzaj=spoza]{background:var(--pole)}
+  .instaluj-gora{color:var(--tekst)}
+  .okl .odc i:not(.z),.kf .odc i:not(.z),.kafel .pasek{background:var(--karta)}
+  .gotowe .o1{fill:var(--ks)}
+  .nagroda{--rozsyp:var(--ks)}
+  mark{background:var(--k2)}
+}

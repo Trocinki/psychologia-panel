@@ -154,7 +154,8 @@ const IOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' &&
 const ANDROID = /Android/.test(ua);
 const FIREFOX = /Firefox\//.test(ua);
 const W_APCE = /FBAN|FBAV|FB_IAB|Instagram|Line\/|Snapchat|TikTok/.test(ua);
-const CHROME = /Chrome\//.test(ua) && !/Firefox|FxiOS|OPR\/|wv\)/.test(ua);
+const SAMSUNG = /SamsungBrowser\//.test(ua);
+const CHROME = /Chrome\//.test(ua) && !SAMSUNG && !/Firefox|FxiOS|OPR\/|wv\)/.test(ua);
 const SAFARI_MAC = !IOS && /Macintosh/.test(ua) && /Version\/[\d.]+.*Safari/.test(ua);
 /* gdzie jesteśmy, słowami: postęp jest osobny w każdej przeglądarce, więc przy przenoszeniu trzeba to nazwać */
 const MIEJSCE = () => {
@@ -175,10 +176,11 @@ function instrukcjaInstalacji() {
   if (IOS) return `<p>Na iPhonie i iPadzie nie ma przycisku instalacji, ale da się to zrobić w czterech krokach:</p>
     <div class="instr"><ol>
       <li>Otwórz tę stronę w <b>Safari</b>.</li>
-      <li>Stuknij <b>Udostępnij</b> ${ICO.udostepnij} na dolnym pasku (na iPadzie jest u góry).</li>
+      <li>Stuknij <b>Udostępnij</b> ${ICO.udostepnij} na dolnym pasku (na iPadzie jest u góry). Jeśli go tam nie ma, stuknij najpierw <b>trzy kropki</b> obok paska adresu.</li>
       <li>Przewiń listę w dół i wybierz <b>„Do ekranu początkowego”</b>.</li>
-      <li>Stuknij <b>„Dodaj”</b>. Ikona pojawi się na ekranie początkowym.</li>
+      <li>Jeśli widzisz przełącznik otwierania strony jako aplikacji, zostaw go włączony. Stuknij <b>„Dodaj”</b>. Ikona pojawi się na ekranie początkowym.</li>
     </ol></div>`;
+  if (SAMSUNG) return `<p>To jest przeglądarka Samsung Internet. Otwórz jej menu i wybierz <b>dodanie strony do ekranu startowego</b>. Nazwa tej opcji zależy od wersji przeglądarki.</p><p>Jeśli jej nie widzisz, otwórz tę stronę w <b>Chrome</b> i stuknij przycisk <b>„Aplikacja”</b> na górze strony.</p>`;
   if (ANDROID && !CHROME) return `<p>Ta przeglądarka nie instaluje stron jako aplikacji.</p><p>Otwórz tę stronę w <b>Chrome</b> i stuknij przycisk <b>„Aplikacja”</b> na górze strony.</p>`;
   if (ANDROID) return `<p>Chrome nie przygotował jeszcze instalacji. Zdarza się to przy pierwszym wejściu na stronę.</p><p>Odśwież stronę i stuknij „Aplikacja” jeszcze raz. Jeśli dalej nic się nie dzieje, stuknij menu <b>⋮</b> w prawym górnym rogu Chrome i wybierz <b>„Zainstaluj aplikację”</b>.</p>`;
   if (FIREFOX) return '<p>Firefox na komputerze nie instaluje stron jako aplikacji. Otwórz tę stronę w Chrome albo Edge i kliknij ikonę instalacji po prawej stronie paska adresu.</p>';

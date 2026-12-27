@@ -1136,7 +1136,12 @@ self.addEventListener('fetch', e => {
     try {
       return await fetch(r);
     } catch (err) {
-      if (r.mode === 'navigate') return (await c.match('./index.html')) || Response.error();
+      if (r.mode !== 'navigate') return Response.error();
+      /* bez internetu adres skrócony (…/pri-konw/, …/stres) prowadzi do właściwego pliku, a nieznany na stronę główną;
+         przekierowanie, bo pliki strony mają adresy względne */
+      const baza = self.registration.scope, u = new URL(r.url), a = u.origin + u.pathname;
+      for (const x of a.endsWith('/') ? [a + 'index.html'] : [a + '.html', a + '/index.html']) if (await c.match(x)) return Response.redirect(x + u.search);
+      return a !== baza + 'index.html' && await c.match(baza + 'index.html') ? Response.redirect(baza + 'index.html') : Response.error();
       return Response.error();
     }
   })());
