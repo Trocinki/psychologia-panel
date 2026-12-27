@@ -417,7 +417,11 @@ function stronaGlowna() {
   const mp = $('#motyw-pasek');
   if (mp && !wczytaj('pp-motyw-pasek', null) && U.motyw === DOMYSLNE.motyw) {
     mp.classList.remove('ukryte');
-    mp.querySelector('.zamknij').addEventListener('click', () => { zapisz('pp-motyw-pasek', 1); mp.classList.add('ukryte'); });
+    mp.querySelector('.zamknij').addEventListener('click', () => { zapisz('pp-motyw-pasek', 1);
+      const schowaj = () => mp.classList.add('ukryte');
+      if (!RUCH() || !mp.animate) return schowaj();
+      mp.animate([{ height: mp.offsetHeight + 'px', opacity: 1, overflow: 'clip' }, { height: 0, marginTop: 0, paddingTop: 0, paddingBottom: 0, opacity: 0, overflow: 'clip' }], { duration: 240, easing: 'cubic-bezier(.2,.7,.2,1)' }).onfinish = schowaj;
+    });
     // zostaje do wyjścia ze strony, żeby dało się przymierzyć kilka motywów
     mp.querySelector('.kolka').addEventListener('click', e => { if (e.target.closest('button')) mp.querySelector('p').textContent = 'Motyw zmienisz też później, ikonką palety u góry'; });
     mp.querySelector('p').setAttribute('role', 'status');
@@ -485,6 +489,27 @@ function stronaJak() {
    Celowo rzadkie: raz za ukończenie lekcji i raz za ukończenie przedmiotu (pp-nagrody), a w powtórce raz dziennie.
    Stan końcowy jest w CSS, animacje tylko do niego prowadzą, więc przy ograniczonym ruchu widać od razu gotowy ekran. */
 const RUCH = () => !matchMedia('(prefers-reduced-motion:reduce)').matches;
+/* zmiana treści bez skoku strony: nowa treść działa od razu, a wysokość dochodzi do niej płynnie.
+   wymiana = true: poprzednia treść gaśnie w tle jako nieklikalna kopia */
+function plynnie(n, zmien, wymiana) {
+  if (!RUCH() || !n.animate || !n.offsetHeight) return zmien();
+  const h0 = n.offsetHeight, stara = wymiana && n.firstElementChild;
+  n.getAnimations().forEach(a => a.id === 'plynnie' && a.cancel());
+  n.querySelectorAll(':scope > .duch').forEach(x => x.remove());
+  let duch = null;
+  const gora = x => (x.firstElementChild || x).getBoundingClientRect().top - n.getBoundingClientRect().top, y = stara && gora(stara);
+  if (stara) {
+    duch = stara.cloneNode(true);
+    Object.assign(duch.style, { top: stara.offsetTop + 'px', left: stara.offsetLeft + 'px', width: stara.offsetWidth + 'px' });
+    duch.classList.add('duch'); duch.inert = true; duch.setAttribute('aria-hidden', 'true');
+    [duch, ...duch.querySelectorAll('[id]')].forEach(x => x.removeAttribute('id'));
+  }
+  zmien();
+  const h1 = n.offsetHeight;
+  // marginesy kopii nie sklejają się z sąsiadami, więc wyrównanie do miejsca, w którym tekst był przed chwilą
+  if (duch) { n.append(duch); duch.style.top = parseFloat(duch.style.top) + y - gora(duch) + 'px'; duch.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 110, easing: 'ease-out', fill: 'forwards' }).onfinish = () => duch.remove(); }
+  if (Math.abs(h1 - h0) > 1) n.animate([{ height: h0 + 'px', overflow: 'clip' }, { height: h1 + 'px', overflow: 'clip' }], { duration: Math.min(360, 200 + Math.abs(h1 - h0) * .4), easing: 'cubic-bezier(.2,.7,.2,1)' }).id = 'plynnie';
+}
 const LAGODNIE = 'cubic-bezier(.2,.7,.2,1)', SPREZYNA = 'cubic-bezier(.3,1.7,.5,1)';
 const animuj = (n, klatki, ms, po = 0, krzywa = LAGODNIE) => n.animate(klatki, { duration: ms, delay: po, easing: krzywa, fill: 'backwards' });
 /* symbol rysuje się kreską, część po części; zwraca czas zakończenia */
@@ -848,8 +873,8 @@ function przygotujPytanie(q, klucz, ODP, poOcenie, miejsce) {
   };
   const klik = e => {
     const a = e.target.closest('[data-a]'), o = e.target.closest('[data-o]');
-    if (a) { stan(a.dataset.a); (a.dataset.a === 'pokaz' ? gdzie.querySelector('.ocena button') : a.dataset.a === 'pytaj' ? ta : ster.querySelector('button'))?.focus({ preventScroll: true }); }
-    if (o) { zapiszOcene(klucz, +o.dataset.o, przed); if (!miejsce) ocena(+o.dataset.o); poOcenie && poOcenie(+o.dataset.o); }
+    if (a) { plynnie(q, () => stan(a.dataset.a)); (a.dataset.a === 'pokaz' ? gdzie.querySelector('.ocena button') : a.dataset.a === 'pytaj' ? ta : ster.querySelector('button'))?.focus({ preventScroll: true }); }
+    if (o) { zapiszOcene(klucz, +o.dataset.o, przed); if (!miejsce) plynnie(q, () => ocena(+o.dataset.o)); poOcenie && poOcenie(+o.dataset.o); }
   };
   q.addEventListener('click', klik);
   if (miejsce) miejsce.addEventListener('click', klik);
@@ -873,18 +898,23 @@ function przygotujZamkniete(d, K) {
     d.classList.toggle('komplet', dobrze === ile);
   }
   let kolejka = [], i = 0;
-  const start = lista => { kolejka = lista; i = 0; pokaz(); };
-  function pokaz(fokus) {
-    const q = kolejka[i];
-    if (!q) return koniec(fokus);
+  const start = lista => { kolejka = lista; i = 0; plynnie(pole, pokaz, true); };
+  function pokaz() {
+    const q = kolejka[i]; let wybrano = false;
+    if (!q) return koniec();
     const odp = q.stala ? q.odp : potasuj([...q.odp]);
-    pole.innerHTML = `<div class="zamk" role="group" aria-labelledby="${esc(q.id)}-t"><p class="maly zamk-nr">Pytanie ${i + 1} z ${kolejka.length}</p>
+    pole.innerHTML = `<div class="zamk${i ? ' dalej' : ''}" role="group" aria-labelledby="${esc(q.id)}-t"><p class="maly zamk-nr">Pytanie ${i + 1} z ${kolejka.length}</p>
       <div class="pyt" id="${esc(q.id)}-t" tabindex="-1">${q.pyt}</div>
       <ul class="zamk-odp">${odp.map((o, n) => `<li><button type="button" data-n="${n}"><span class="zn" aria-hidden="true"></span><span>${o.t}</span></button></li>`).join('')}</ul>
       <div class="zamk-wynik" role="status"></div></div>`;
     const przyc = [...pole.querySelectorAll('[data-n]')];
     przyc.forEach(b => b.addEventListener('click', () => {
-      if (pole.querySelector('.wybrane')) return;
+      if (wybrano) return;
+      wybrano = true;
+      plynnie(pole, () => wynik(b));
+      pole.querySelector('[data-dalej]').focus({ preventScroll: true });
+    }));
+    const wynik = b => {
       const o = odp[+b.dataset.n];
       b.classList.add('wybrane');
       przyc.forEach((x, n) => {
@@ -898,31 +928,34 @@ function przygotujZamkniete(d, K) {
       const reszta = odp.filter(x => !x.dobra && x !== o);
       pole.querySelector('.zamk-wynik').innerHTML = `<p><b>${o.dobra ? 'Dobrze.' : 'Nie tym razem.'}</b> ${o.dobra ? '' : esc(o.czemu)}</p>${q.wyj}`;
       pole.querySelector('.zamk').append(el(`<div class="wiersz"><button type="button" class="btn" data-dalej>${i + 1 < kolejka.length ? 'Następne pytanie' : 'Zakończ'}</button><button type="button" class="link" data-reszta>Dlaczego nie pozostałe?</button></div>`));
-      pole.querySelector('[data-dalej]').onclick = () => { i++; pokaz(true); };
+      pole.querySelector('[data-dalej]').onclick = () => { i++; plynnie(pole, pokaz, true); naPoczatek(); };
       pole.querySelector('[data-reszta]').onclick = e => {
-        e.target.remove();
-        pole.querySelector('.zamk-wynik').append(el(`<dl class="zamk-reszta">${reszta.map(x => `<dt>${x.t}</dt><dd>${esc(x.czemu)}</dd>`).join('')}</dl>`));
+        plynnie(pole, () => {
+          e.target.remove();
+          pole.querySelector('.zamk-wynik').append(el(`<dl class="zamk-reszta">${reszta.map(x => `<dt>${x.t}</dt><dd>${esc(x.czemu)}</dd>`).join('')}</dl>`));
+        });
         pole.querySelector('[data-dalej]').focus({ preventScroll: true });
       };
-      pole.querySelector('[data-dalej]').focus({ preventScroll: true });
-    }));
-    if (fokus) { pole.querySelector('.pyt').focus({ preventScroll: true }); widoczne(); }
+    };
   }
   /* po przejściu dalej początek pytania ma być na ekranie */
   const widoczne = () => { const zapas = parseFloat(getComputedStyle(d).scrollMarginTop) || 0; if (d.getBoundingClientRect().top < zapas) d.scrollIntoView({ behavior: RUCH() ? 'smooth' : 'auto' }); };
-  function koniec(fokus) {
+  const naPoczatek = () => { pole.querySelector('.pyt').focus({ preventScroll: true }); widoczne(); };
+  function koniec() {
     const w = wyniki(), dobrze = w.filter(Boolean).length, zle = wszystkie.filter((q, n) => !w[n]);
-    pole.innerHTML = `<div class="zamk"><p class="pyt" tabindex="-1">Dobrze: ${dobrze} z ${ile}</p><div class="wiersz">${zle.length ? `<button type="button" class="btn" data-zle>${zle.length === 1 ? 'Powtórz błędne pytanie' : 'Powtórz błędne pytania'}</button>` : ''}<button type="button" class="btn drugi" data-od-nowa>Od początku</button></div></div>`;
-    pole.querySelector('[data-od-nowa]').onclick = () => { start(wszystkie); pole.querySelector('.pyt').focus({ preventScroll: true }); widoczne(); };
-    const z = pole.querySelector('[data-zle]'); if (z) z.onclick = () => { start(zle); pole.querySelector('.pyt').focus({ preventScroll: true }); widoczne(); };
-    if (fokus) { pole.querySelector('.pyt').focus({ preventScroll: true }); widoczne(); }
+    pole.innerHTML = `<div class="zamk dalej"><p class="pyt" tabindex="-1">Dobrze: ${dobrze} z ${ile}</p><div class="wiersz">${zle.length ? `<button type="button" class="btn" data-zle>${zle.length === 1 ? 'Powtórz błędne pytanie' : 'Powtórz błędne pytania'}</button>` : ''}<button type="button" class="btn drugi" data-od-nowa>Od początku</button></div></div>`;
+    pole.querySelector('[data-od-nowa]').onclick = () => { start(wszystkie); naPoczatek(); };
+    const z = pole.querySelector('[data-zle]'); if (z) z.onclick = () => { start(zle); naPoczatek(); };
   }
   pole.innerHTML = '';
-  d.addEventListener('toggle', () => {
-    if (!d.open || pole.firstChild) return;
+  const przygotuj = () => {
+    if (pole.firstChild) return;
     const w = wyniki(), nowe = wszystkie.filter((q, n) => w[n] === undefined);
-    if (nowe.length) start(nowe); else koniec();
-  });
+    if (nowe.length) { kolejka = nowe; i = 0; pokaz(); } else koniec();
+  };
+  // treść jest gotowa jeszcze przed otwarciem, żeby pasek rozwinął się od razu do właściwej wysokości
+  d.querySelector('summary').addEventListener('click', przygotuj);
+  d.addEventListener('toggle', () => d.open && przygotuj());
   pasek();
 }
 
@@ -932,6 +965,7 @@ function ustawDymek(dymek, n) {
   const x = Math.max(12 + scrollX, Math.min(r.left + scrollX + r.width / 2 - w / 2, scrollX + document.documentElement.clientWidth - w - 12));
   const y = r.bottom + h + 16 > innerHeight && r.top > h + 16 ? r.top + scrollY - h - 8 : r.bottom + scrollY + 8;
   dymek.style.left = x + 'px'; dymek.style.top = y + 'px';
+  dymek.style.transformOrigin = `${r.left + scrollX + r.width / 2 - x}px ${y < r.top + scrollY ? '100%' : '0'}`;
 }
 
 /* etykiety „z podręcznika”, „spoza zajęć” z podanym źródłem: przycisk, który pokazuje dzieło, rozdział i stronę.
@@ -1207,7 +1241,7 @@ function odpytuj(box, kolejka, poOcenie, naKoniec) {
   function pokaz() {
     if (i >= kolejka.length) return koniec();
     const q = kolejka[i];
-    box.innerHTML = `<div class="sku ${kolorPrzedmiotu(q.klucz)}">
+    box.innerHTML = `<div class="sku ${kolorPrzedmiotu(q.klucz)}${i ? ' dalej' : ''}">
       <div class="sku-g"><button type="button" class="wstecz" id="zakoncz">‹ Zakończ</button><div class="okl-p"><span class="odc" aria-hidden="true">${kolejka.map((x, j) => `<i${j < i ? ' class="z"' : ''}></i>`).join('')}</span><span>Pytanie ${i + 1} z ${kolejka.length}</span></div></div>
       <div class="karta fisz" tabindex="-1"><p class="skad">${WYGLAD.symbole[q.klucz.split('#')[0]] || ''}<span>${esc(q.krotki)}</span>${q.podstawa ? '<span class="plakietka-zakres">podstawa, poza wymaganiami</span>' : ''}</p>
         <div class="pytanie" id="${esc(q.id)}">${q.pyt}<div class="odpowiedz">${q.odp}<p class="maly" style="margin-top:12px"><a href="${ROOT}${q.url}#${esc(q.id)}">Pokaż to pytanie w lekcji</a></p></div></div></div>

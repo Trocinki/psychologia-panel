@@ -523,7 +523,8 @@ section>.skad,figure>.skad,aside:not(.ramka)>.skad,div>.skad{display:flex;width:
 .zamkniete summary::after{content:"";width:10px;height:10px;flex:none;margin:0 4px 0 auto;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-3px) rotate(45deg);transition:transform .2s}
 .zamkniete[open] summary::after{transform:translateY(3px) rotate(-135deg)}
 .zamk-t b{display:block;font-family:var(--fh);font-weight:var(--fw);font-size:1.06em}
-.zamk-w{padding:4px 24px 24px}
+.zamk-w{position:relative;padding:4px 24px 24px}
+.duch{position:absolute;margin:0;pointer-events:none}
 .zamk+.zamk{margin-top:28px}
 .zamk-nr{margin:0 0 6px}
 .zamk .pyt{font-family:var(--fh);font-weight:var(--fw);font-size:1.14em;line-height:1.35;margin:0 0 14px;outline-offset:6px}
@@ -548,7 +549,6 @@ section>.skad,figure>.skad,aside:not(.ramka)>.skad,div>.skad{display:flex;width:
 .zamk-reszta dd{margin:0 0 10px}
 .zamk .wiersz{align-items:center}
 @media (max-width:600px){.zamkniete summary{padding:12px 18px}.zamk-w{padding:4px 18px 18px}}
-@media (prefers-reduced-motion:no-preference){.zamkniete[open] .zamk-w{animation:odslon .32s cubic-bezier(.2,.7,.2,1)}}
 
 /* tabele */
 .tabela{overflow-x:auto;margin:1.3em 0;border-radius:22px;box-shadow:var(--cien);background:var(--karta)}
@@ -789,7 +789,7 @@ html.odpytuje .pol{display:block;margin-top:0}
   .toast button{flex:none;white-space:nowrap}
 }
 
-@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important;transition-delay:0s!important}}
 html{scroll-behavior:smooth}
 
 /* ważne informacje */
@@ -863,7 +863,36 @@ html:not(.gora-schowana) .do-celu{top:86px}
   @keyframes tlo{from{opacity:0}}
   .toast{animation:toast .26s cubic-bezier(.2,.7,.2,1)}
   @keyframes toast{from{opacity:0;transform:translate(-50%,10px)}}
-  .dymek{animation:pojaw .16s ease}
+  .dymek{animation:dymek .18s cubic-bezier(.2,.7,.2,1)}
+  @keyframes dymek{from{opacity:0;transform:scale(.96)}}
+
+  /* rozwijane paski: wysokość rośnie płynnie, a tam, gdzie przeglądarka tego nie umie, treść tylko łagodnie się pojawia */
+  .zamkniete[open] .zamk-w,.przenies details[open]>div{animation:odslon .32s cubic-bezier(.2,.7,.2,1)}
+  @supports selector(::details-content){
+    .zamkniete[open] .zamk-w,.przenies details[open]>div{animation:none}
+    .zamkniete,.przenies details{interpolate-size:allow-keywords}
+    .zamkniete::details-content,.przenies details::details-content{block-size:0;opacity:0;overflow:clip;transition:block-size .32s cubic-bezier(.2,.7,.2,1),opacity .24s ease,content-visibility .32s allow-discrete}
+    .zamkniete[open]::details-content,.przenies details[open]::details-content{block-size:auto;opacity:1}
+  }
+
+  /* następne pytanie wsuwa się z prawej, poprzednie gaśnie w miejscu */
+  .zamk.dalej:not(.duch),.sku.dalej .fisz{animation:zprawej .3s cubic-bezier(.2,.7,.2,1) backwards}
+  .zamk.dalej:not(.duch){animation-delay:.07s}
+  .sku.dalej{animation:none}
+  @keyframes zprawej{from{opacity:0;transform:translateX(14px)}}
+  .sku.dalej .odc i.z:not(:has(+i.z)){animation:segment .5s ease}
+  @keyframes segment{from{opacity:.3}}
+  .zamk-odp button{transition:box-shadow .2s,background-color .2s}
+  .zamk:not(.duch) .zamk-odp .wybrane .zn{animation:pyk .34s cubic-bezier(.3,1.6,.5,1)}
+  .zamk:not(.duch) :is(.zamk-wynik>*,.zamk-odp+.zamk-wynik+.wiersz){animation:pojaw .3s .05s ease backwards}
+  .po-ocenie{animation:pojaw .26s ease}
+
+  /* okienko motywów wychodzi spod palety */
+  .paleta-okno{transform-origin:calc(100% - 22px) 0;transition:opacity .18s,transform .18s cubic-bezier(.2,.7,.2,1),display .18s allow-discrete}
+  .paleta-okno[hidden]{opacity:0;transform:scale(.96) translateY(-4px)}
+  @starting-style{.paleta-okno:not([hidden]){opacity:0;transform:scale(.96) translateY(-4px)}}
+  .kolko{transition:box-shadow .2s,transform .2s cubic-bezier(.3,1.6,.5,1)}
+  .kolka button:active .kolko{transform:scale(.9)}
   .chip,.btn,.poz,.kf,.nz,.motyw,.oznacz,.oceny button,.st{transition:background-color .15s,box-shadow .15s,transform .12s,top .1s}
 }
 /* dotyk: wyraźna reakcja na naciśnięcie */
