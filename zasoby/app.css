@@ -640,6 +640,7 @@ section.sciaga>p{background:none!important;padding:0!important}
 .koniec{margin-top:48px;display:grid;gap:14px}
 .koniec h2{font-size:22px;margin-bottom:6px}
 .koniec ul{padding-left:1.2em;margin:0}
+.koniec li{overflow-wrap:anywhere}
 .zmiany{list-style:none;padding:0!important;margin:0}
 .zmiany li{display:grid;grid-template-columns:110px minmax(0,1fr);gap:10px;padding:6px 0;border-bottom:1px solid var(--linia);font-size:15.5px}
 .zmiany li:last-child{border:0}
