@@ -117,7 +117,7 @@ function toast(tekst, przycisk, fn, czas = 6000) {
 
 /* ---------- service worker (offline) ---------- */
 let odswiezam = false;
-if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+if (navigator.serviceWorker && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (odswiezam) location.reload(); });
   window.addEventListener('load', () => {
     navigator.serviceWorker.register(ROOT + 'sw.js').then(reg => {

@@ -518,7 +518,7 @@ var t=s.tryb||'auto';if(t==='ciemny'||(t==='auto'&&window.matchMedia&&matchMedia
 h.className+=' js';
 window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__ppInstalacja=e});
 %s})();"""
-PRZEKIERUJ = """try{if(!localStorage.getItem('pp-wprowadzenie')&&location.hash.indexOf('#przenies=')!==0&&!/bot|crawl|spider|lighthouse/i.test(navigator.userAgent)){location.replace('%sjak-sie-uczyc.html?dalej='+encodeURIComponent(location.pathname+location.search+location.hash))}}catch(e){}
+PRZEKIERUJ = """try{localStorage.setItem('pp-test','1');localStorage.removeItem('pp-test');if(!localStorage.getItem('pp-wprowadzenie')&&location.hash.indexOf('#przenies=')!==0&&!/bot|crawl|spider|lighthouse/i.test(navigator.userAgent)){location.replace('%sjak-sie-uczyc.html?dalej='+encodeURIComponent(location.pathname+location.search+location.hash))}}catch(e){}
 """
 
 

@@ -36,12 +36,12 @@ html[data-motyw=sliwka]{--tlo:#f6ebf5;--karta:#fefbfe;--pole:#ecdeeb;--tekst:#2d
 html[data-motyw=lawenda]{--tlo:#f0edfa;--karta:#fcfcfe;--pole:#e3e0f0;--tekst:#262232;--mute:#585466;--akcent:#6a6096;--na-akcencie:#ffffff;--wyroznienie:#a696e9;--nki:#ffffff;--ki:#584d82;--k1:#e4e0f3;--k2:#d6cff0;--naglowek-tlo:#d1caed;--dol-tlo:#d1caed;--naglowek-tekst:#262232;--dol-tekst:#262232;--dol-mute:#494459;--dol-wybrane:#fcfcfe}
 html[data-motyw=zatoka]{--tlo:#e5f2f5;--karta:#f9fdfe;--pole:#d6e6eb;--tekst:#13292e;--mute:#445b61;--akcent:#336675;--na-akcencie:#ffffff;--wyroznienie:#26b7d3;--nki:#ffffff;--ki:#1f6072;--k1:#d3e7ec;--k2:#b6dce6;--naglowek-tlo:#acd0d9;--dol-tlo:#acd0d9;--naglowek-tekst:#13292e;--dol-tekst:#13292e;--dol-mute:#314d54;--dol-wybrane:#f9fdfe}
 html[data-motyw=swiateczny]{--tlo:#f3eee6;--karta:#fefcf9;--pole:#e8e2d8;--tekst:#2d2414;--mute:#605544;--akcent:#ae2d31;--na-akcencie:#ffffff;--wyroznienie:#ca9d42;--nki:#ffffff;--ki:#9e1b24;--k1:#dae7de;--k2:#c1dcca;--naglowek-tlo:#275b3d;--dol-tlo:#275b3d;--naglowek-tekst:#ffffff;--dol-tekst:#ffffff;--dol-mute:#cfe4d6;--dol-wybrane:#417455}
-html[data-motyw=morela][data-ciemny]{--tlo:#251c16;--karta:#362b24;--pole:#443830;--tekst:#f4ebe5;--mute:#cfbbad;--akcent:#edb793;--na-akcencie:#211208;--wyroznienie:#f3aa85;--nki:#251c16;--ki:#edb793;--k1:#3d3129;--k2:#493b32;--naglowek-tlo:#5b4131;--dol-tlo:#5b4131;--naglowek-tekst:#f4ebe5;--dol-tekst:#f4ebe5;--dol-mute:#e2ccbf;--dol-wybrane:#785c4c}
-html[data-motyw=piwonia][data-ciemny]{--tlo:#29191b;--karta:#3c2729;--pole:#4b3336;--tekst:#f5eaeb;--mute:#d2b8ba;--akcent:#f3b3c1;--na-akcencie:#211014;--wyroznienie:#f6a3b1;--nki:#29191b;--ki:#f3b3c1;--k1:#442d2f;--k2:#503639;--naglowek-tlo:#73474d;--dol-tlo:#73474d;--naglowek-tekst:#f5eaeb;--dol-tekst:#f5eaeb;--dol-mute:#e4c9cc;--dol-wybrane:#87595f}
-html[data-motyw=sliwka][data-ciemny]{--tlo:#261828;--karta:#38263b;--pole:#463249;--tekst:#f1eaf2;--mute:#c9b9cb;--akcent:#dcabd6;--na-akcencie:#1e111c;--wyroznienie:#eda4cc;--nki:#261828;--ki:#dcabd6;--k1:#3f2c42;--k2:#4b354f;--naglowek-tlo:#523254;--dol-tlo:#523254;--naglowek-tekst:#f1eaf2;--dol-tekst:#f1eaf2;--dol-mute:#dccbdc;--dol-wybrane:#6f4d71}
-html[data-motyw=lawenda][data-ciemny]{--tlo:#1c1c2d;--karta:#2a2b42;--pole:#373850;--tekst:#ebecf5;--mute:#bcbdd3;--akcent:#cabff1;--na-akcencie:#171322;--wyroznienie:#bfb2f9;--nki:#1c1c2d;--ki:#cabff1;--k1:#313249;--k2:#3a3b56;--naglowek-tlo:#4f4d75;--dol-tlo:#4f4d75;--naglowek-tekst:#ebecf5;--dol-tekst:#ebecf5;--dol-mute:#cecfe4;--dol-wybrane:#63628c}
-html[data-motyw=zatoka][data-ciemny]{--tlo:#0d2129;--karta:#17323c;--pole:#233f4a;--tekst:#e5eff3;--mute:#acc4ce;--akcent:#a1d5df;--na-akcencie:#031a1e;--wyroznienie:#69cee6;--nki:#0d2129;--ki:#a1d5df;--k1:#1c3843;--k2:#234350;--naglowek-tlo:#2a4d5a;--dol-tlo:#2a4d5a;--naglowek-tekst:#e5eff3;--dol-tekst:#e5eff3;--dol-mute:#bdd6df;--dol-wybrane:#456976}
-html[data-motyw=swiateczny][data-ciemny]{--tlo:#112219;--karta:#1d3427;--pole:#294133;--tekst:#e7efea;--mute:#b0c6b8;--akcent:#f79f9f;--na-akcencie:#221010;--wyroznienie:#deb870;--nki:#112219;--ki:#f79f9f;--k1:#223a2c;--k2:#2a4636;--naglowek-tlo:#1f452f;--dol-tlo:#1f452f;--naglowek-tekst:#e7efea;--dol-tekst:#e7efea;--dol-mute:#c2d7c9;--dol-wybrane:#3b6049}
+html[data-motyw=morela][data-ciemny]{--tlo:#251c16;--karta:#362b24;--pole:#443830;--tekst:#f4ebe5;--mute:#cfbbad;--akcent:#edb793;--na-akcencie:#211208;--wyroznienie:#f3aa85;--nki:#251c16;--ki:#edb793;--k1:#453931;--k2:#53443b;--naglowek-tlo:#5b4131;--dol-tlo:#5b4131;--naglowek-tekst:#f4ebe5;--dol-tekst:#f4ebe5;--dol-mute:#e2ccbf;--dol-wybrane:#785c4c}
+html[data-motyw=piwonia][data-ciemny]{--tlo:#29191b;--karta:#3c2729;--pole:#4b3336;--tekst:#f5eaeb;--mute:#d2b8ba;--akcent:#f3b3c1;--na-akcencie:#211014;--wyroznienie:#f6a3b1;--nki:#29191b;--ki:#f3b3c1;--k1:#4c3537;--k2:#5a3f42;--naglowek-tlo:#73474d;--dol-tlo:#73474d;--naglowek-tekst:#f5eaeb;--dol-tekst:#f5eaeb;--dol-mute:#e4c9cc;--dol-wybrane:#87595f}
+html[data-motyw=sliwka][data-ciemny]{--tlo:#261828;--karta:#38263b;--pole:#463249;--tekst:#f1eaf2;--mute:#c9b9cb;--akcent:#dcabd6;--na-akcencie:#1e111c;--wyroznienie:#eda4cc;--nki:#261828;--ki:#dcabd6;--k1:#47344a;--k2:#553e59;--naglowek-tlo:#523254;--dol-tlo:#523254;--naglowek-tekst:#f1eaf2;--dol-tekst:#f1eaf2;--dol-mute:#dccbdc;--dol-wybrane:#6f4d71}
+html[data-motyw=lawenda][data-ciemny]{--tlo:#1c1c2d;--karta:#2a2b42;--pole:#373850;--tekst:#ebecf5;--mute:#bcbdd3;--akcent:#cabff1;--na-akcencie:#171322;--wyroznienie:#bfb2f9;--nki:#1c1c2d;--ki:#cabff1;--k1:#383951;--k2:#434560;--naglowek-tlo:#4f4d75;--dol-tlo:#4f4d75;--naglowek-tekst:#ebecf5;--dol-tekst:#ebecf5;--dol-mute:#cecfe4;--dol-wybrane:#63628c}
+html[data-motyw=zatoka][data-ciemny]{--tlo:#0d2129;--karta:#17323c;--pole:#233f4a;--tekst:#e5eff3;--mute:#acc4ce;--akcent:#a1d5df;--na-akcencie:#031a1e;--wyroznienie:#69cee6;--nki:#0d2129;--ki:#a1d5df;--k1:#24404b;--k2:#2c4d59;--naglowek-tlo:#2a4d5a;--dol-tlo:#2a4d5a;--naglowek-tekst:#e5eff3;--dol-tekst:#e5eff3;--dol-mute:#bdd6df;--dol-wybrane:#456976}
+html[data-motyw=swiateczny][data-ciemny]{--tlo:#112219;--karta:#1d3427;--pole:#294133;--tekst:#e7efea;--mute:#b0c6b8;--akcent:#f79f9f;--na-akcencie:#221010;--wyroznienie:#deb870;--nki:#112219;--ki:#f79f9f;--k1:#2a4234;--k2:#334f3f;--naglowek-tlo:#1f452f;--dol-tlo:#1f452f;--naglowek-tekst:#e7efea;--dol-tekst:#e7efea;--dol-mute:#c2d7c9;--dol-wybrane:#3b6049}
 .probka-morela{--j-tlo:#f6eee4;--j-pasek:#f6d8c0;--j-karta:#fefcf9;--j-prz:#edae88;--c-tlo:#251c16;--c-pasek:#5b4131;--c-karta:#362b24;--c-prz:#edb793}
 .probka-piwonia{--j-tlo:#f8ecec;--j-pasek:#f4c9d1;--j-karta:#fefcfc;--j-prz:#a65a69;--c-tlo:#29191b;--c-pasek:#73474d;--c-karta:#3c2729;--c-prz:#f3b3c1}
 .probka-sliwka{--j-tlo:#f6ebf5;--j-pasek:#744b68;--j-karta:#fefbfe;--j-prz:#78496a;--c-tlo:#261828;--c-pasek:#523254;--c-karta:#38263b;--c-prz:#dcabd6}
@@ -57,12 +57,12 @@ html[data-motyw=swiateczny][data-ciemny]{--tlo:#112219;--karta:#1d3427;--pole:#2
 .kol-niebo{--k1:#dde8ec;--k2:#cde0e7;--ki:#2f6d77}
 .kol-roza{--k1:#f4dde0;--k2:#efcfd5;--ki:#9a4a5a}
 .kol-lawenda{--k1:#e7e1ee;--k2:#dcd3e8;--ki:#6a5b86}
-html[data-ciemny] .kol-morela{--k1:#3a2a22;--k2:#4a3328;--ki:#f2a883}
-html[data-ciemny] .kol-szalwia{--k1:#263024;--k2:#2f3c2c;--ki:#a9c39a}
-html[data-ciemny] .kol-piasek{--k1:#342c22;--k2:#413729;--ki:#dcbd8a}
-html[data-ciemny] .kol-niebo{--k1:#1f2e33;--k2:#27393f;--ki:#8cc5cc}
-html[data-ciemny] .kol-roza{--k1:#382529;--k2:#462d32;--ki:#e7a1b0}
-html[data-ciemny] .kol-lawenda{--k1:#2a2634;--k2:#352f43;--ki:#bcaee0}
+html[data-ciemny] .kol-morela{--k1:#48372f;--k2:#574034;--ki:#f2a883}
+html[data-ciemny] .kol-szalwia{--k1:#333e31;--k2:#3b4938;--ki:#a9c39a}
+html[data-ciemny] .kol-piasek{--k1:#42392f;--k2:#4e4435;--ki:#dcbd8a}
+html[data-ciemny] .kol-niebo{--k1:#2d3d42;--k2:#35484e;--ki:#8cc5cc}
+html[data-ciemny] .kol-roza{--k1:#4a363a;--k2:#583e43;--ki:#e7a1b0}
+html[data-ciemny] .kol-lawenda{--k1:#3d3947;--k2:#484257;--ki:#bcaee0}
 /* na podstronach przedmiotu wyróżnienia (linki, zaznaczenia, schematy) są w jego kolorze */
 body[class*=kol-]{--wyroznienie:var(--ks)}
 html[data-ciemny] body[class*=kol-]{--wyroznienie:var(--ki)}
@@ -823,8 +823,7 @@ html:not(.gora-schowana) .do-celu{top:86px}
 .podswietl{position:relative;z-index:44;box-shadow:0 0 0 4px var(--wyroznienie)!important;border-radius:999px}
 @media (prefers-reduced-motion:no-preference){.przewodnik{animation:wjazd .2s ease}@keyframes wjazd{from{opacity:0;transform:translateY(4px)}}}
 
-/* ---------- wydajność długich lekcji ---------- */
-.tresc>section{content-visibility:auto;contain-intrinsic-size:auto 1100px}
+/* Bez content-visibility na sekcjach lekcji: szacowana wysokość psuła skoki do sekcji (spis treści, linki, wyszukiwarka). */
 
 /* ---------- animacje (tylko gdy system nie prosi o ograniczenie ruchu) ---------- */
 .zakladki{view-transition-name:zakladki}

@@ -52,7 +52,7 @@ def paleta(m, ciemny):
         a = M['akcentD']
         P = {'tlo': ok(.235, cd, d), 'karta': ok(.30, cd * 1.25, d), 'pole': ok(.35, cd * 1.3, d), 'tekst': ok(.945, .012, d), 'mute': ok(.805, .03, d),
              'akcent': ok(*a), 'na-akcencie': ok(.2, .03, a[2]), 'wyroznienie': ok(.80, .10, M['wyr']), 'nki': ok(.235, cd, d), 'ki': ok(*a),
-             'k1': ok(.325, cd * 1.3, d), 'k2': ok(.365, cd * 1.45, d)}
+             'k1': ok(.355, cd * 1.3, d), 'k2': ok(.4, cd * 1.45, d)}
         b = M['pasekD']; P['naglowek-tlo'] = P['dol-tlo'] = ok(*b); P['naglowek-tekst'] = P['dol-tekst'] = P['tekst']; P['dol-mute'] = ok(.86, .03, b[2]); P['dol-wybrane'] = ok(min(b[0] + .1, .515), b[1], b[2])
         return P
     a, b = M['akcent'], M['pasek']
@@ -82,6 +82,7 @@ def sprawdz(m, ciemny, P, przedm):
     t('przycisk', P['na-akcencie'], P['akcent'], 4.6); t('nki/ki', P['nki'], P['ki'], 4.6)
     t('górny pasek', P['naglowek-tekst'], P['naglowek-tlo'], 5); t('dolny pasek', P['dol-mute'], P['dol-tlo'], 4.6); t('zakładka', P['dol-tekst'], P['dol-wybrane'], 4.6)
     for n, (k1, k2, ki) in przedm.items():
+        if ciemny: t(f'{n} k1/karta', k1, P['karta'], 1.15); t(f'{n} k2/karta', k2, P['karta'], 1.3)  # pola schematów mają być widoczne na karcie
         for t1, b in (('k1', k1), ('k2', k2)): t(f'{n} tekst/{t1}', P['tekst'], b, 7); t(f'{n} mute/{t1}', P['mute'], b, 4.5)
         for t1 in ('tlo', 'karta', 'pole'): t(f'{n} ki/{t1}', ki, P[t1], 4.5 if t1 != 'pole' else 4)
         t(f'{n} nki/ki', P['nki'], ki, 4.5)
