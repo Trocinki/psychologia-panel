@@ -80,7 +80,7 @@ Rysunek lekcji (na okładce, kaflu i przy pojęciach) nie jest częścią pliku.
 - `id` – unikalny w lekcji, małe litery, bez polskich znaków. **Nie zmieniaj `id` po publikacji** – na nich trzymany jest postęp, zakładki i miejsce, w którym ktoś skończył.
 - Nagłówka `<h2>` nie pisz – strona robi go z `data-tytul`. Wewnątrz sekcji możesz używać `<h3>`.
 - Strona sama dodaje: spis treści z postępem, przycisk „Oznacz”, „Zgłoś błąd” i licznik sekcji. Sekcja zalicza się sama, gdy była na ekranie przez ok. ćwierć czasu potrzebnego na jej przeczytanie i ktoś doszedł do jej końca. Można ją też zaznaczyć i odznaczyć ręcznie.
-- Ostatnia sekcja to zawsze **ściąga**: `id="sciaga" class="sciaga"`. Krótko, w punktach albo tabelą: tylko to, co trzeba umieć na kolokwium. Bez drukowania – to sekcja do powtórki na ekranie.
+- Ostatnia sekcja to zawsze **ściąga**: `id="sciaga" class="sciaga"`. Krótko, w punktach albo tabelą: tylko to, co trzeba umieć na kolokwium. Bez drukowania – to sekcja do powtórki na ekranie. Ściąga jest dodatkiem: nie ma numeru, nie liczy się do postępu, a lekcja jest ukończona po ostatniej sekcji przed nią. Dlatego nic, co trzeba przerobić, nie może stać tylko w ściądze. Sekcja, która jest samym ćwiczeniem z przyciskami (`km-przyciski`, bez pytań), zalicza się po pokazaniu wyniku.
 - Po ściądze strona sama dopisuje „Sprawdź się” (zbiera wszystkie pytania z lekcji) oraz źródła i historię zmian z `meta`. Nie pisz ich ręcznie.
 
 ## 4. Elementy treści

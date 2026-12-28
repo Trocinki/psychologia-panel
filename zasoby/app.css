@@ -690,7 +690,8 @@ html.skupienie .wyjdz-skupienie .ik{width:18px;height:18px}
 dialog.nagroda[open]{animation:none}
 .nagroda-s{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:28px 20px calc(28px + env(safe-area-inset-bottom));outline:0}
 .nagroda-obraz{position:relative;display:grid;place-items:center;margin-bottom:30px}
-.tarcza{display:grid;place-items:center;width:min(62vw,40vh,300px);aspect-ratio:1;border-radius:50%;background:var(--k1);box-shadow:0 14px 40px color-mix(in srgb,var(--ki) 16%,transparent)}
+.nagroda{--tarcza:min(58vw,34vh,290px)}
+.tarcza{display:grid;place-items:center;width:var(--tarcza);aspect-ratio:1;border-radius:50%;background:var(--k1);box-shadow:0 14px 40px color-mix(in srgb,var(--ki) 16%,transparent)}
 .nagroda .tarcza .sym{width:64%;stroke-width:1.9;margin:0}
 .cala .nagroda-obraz{grid-template-columns:repeat(var(--ile),auto);gap:min(3.5vw,18px)}
 .cala .tarcza{width:min(25vw,14vh,128px)}
@@ -701,6 +702,19 @@ dialog.nagroda[open]{animation:none}
 .drobina.kolko{width:13px;height:13px;margin:-6px;border-radius:50%;border:3px solid currentColor}
 .drobina.kropka{width:9px;height:9px;margin:-4px;border-radius:50%;background:currentColor}
 .drobina.snieg{width:22px;height:22px;margin:-11px;max-width:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.nagroda:not(.cala) .nagroda-obraz{margin:calc(var(--tarcza)*.08) 0 calc(var(--tarcza)*.08 + 22px)}
+.wianek{position:absolute;left:50%;top:50%;width:calc(var(--tarcza)*1.14);margin:calc(var(--tarcza)*-.57);max-width:none;aspect-ratio:1;overflow:visible}
+.wianek path{fill:none;stroke:var(--ki);stroke-width:4.5;stroke-linecap:round}
+.wianek .tor path{opacity:.18}
+.fala{position:absolute;left:50%;top:50%;width:var(--tarcza);margin:calc(var(--tarcza)*-.5);aspect-ratio:1;border-radius:50%;border:2px solid var(--ki);opacity:0;pointer-events:none}
+.tarcza.lot{position:absolute;pointer-events:none;z-index:2;margin:0}
+.polka{margin-top:18px}
+.polka>div{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.polka span{display:grid;place-items:center;width:min(30px,calc((100vw - 96px)/9));aspect-ratio:1;border-radius:50%;color:color-mix(in srgb,var(--ki) 55%,var(--k2));box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--ki) 45%,transparent)}
+.polka span.z{background:var(--ki);color:var(--nki);box-shadow:none}
+.nagroda .polka .sym{stroke:currentColor;color:inherit}
+.nagroda .polka .sym{width:64%;stroke-width:5;margin:0}
+.polka p{margin:8px 0 0;font-size:15px;color:color-mix(in srgb,var(--tekst) 84%,var(--k2))}
 .nagroda h2{font-size:clamp(28px,7vw,42px);margin:0 0 8px}
 .nagroda-n{font-size:18px;line-height:1.4;max-width:30em;margin:0;text-wrap:balance}
 .nagroda .odc{flex:none;width:min(320px,76vw);margin:22px 0 10px}
@@ -1015,6 +1029,10 @@ a.kafel:hover{top:-2px;box-shadow:var(--cienH)}
 .tresc section[data-widmo]>p{font-size:16px}
 .tresc section[data-widmo]>:last-child{margin-bottom:0}
 .spis li.widmo a{color:var(--mute);padding-left:44px;position:relative}
+/* ściąga: dodatek pod listą sekcji, bez numeru i kółka */
+.spis li.spis-sciaga{margin-top:8px}
+.spis li.spis-sciaga::before{content:"";position:absolute;left:10px;right:10px;top:-5px;height:1.5px;border-radius:2px;background:color-mix(in srgb,var(--mute) 28%,transparent)}
+.spis li.spis-sciaga a{padding-left:44px}
 .spis li.widmo a::before{content:"";position:absolute;left:9px;top:50%;width:26px;height:26px;margin-top:-13px;border-radius:50%;border:1.5px dashed color-mix(in srgb,var(--mute) 60%,transparent)}
 .toast button.pozniej{background:none;color:inherit;font-weight:400;text-decoration:underline;text-underline-offset:3px;padding:0 4px}
 
@@ -1044,4 +1062,11 @@ a.kafel:hover{top:-2px;box-shadow:var(--cienH)}
   .gotowe .o1{fill:var(--ks)}
   .nagroda{--rozsyp:var(--ks)}
   mark{background:var(--k2)}
+}
+@media (max-height:660px){
+  .nagroda{--tarcza:min(52vw,29vh,290px)}
+  .nagroda-s{padding-block:18px}
+  .nagroda:not(.cala) .nagroda-obraz{margin-bottom:calc(var(--tarcza)*.08 + 14px)}
+  .nagroda .wiersz{margin-top:18px;gap:8px}
+  .polka{margin-top:12px}
 }

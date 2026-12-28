@@ -396,7 +396,7 @@ def wczytaj_lekcje(sciezka, pid):
         problemy += [x for x in pr if x not in problemy]
         if w: skad[wartosc] = w
     if not an.sekcje: problemy.append('brak sekcji <section id data-tytul>')
-    elif not an.sekcje[-1]['sciaga']: problemy.append('ostatnia sekcja powinna być ściągą: <section id="sciaga" class="sciaga">')
+    elif an.sekcje[-1]['id'] != 'sciaga' or not an.sekcje[-1]['sciaga']: problemy.append('ostatnia sekcja powinna być ściągą: <section id="sciaga" class="sciaga">')
     dup = {i for i in an.idy if an.idy.count(i) > 1}
     if dup: problemy.append('zdublowane id: ' + ', '.join(sorted(dup)))
     for q in an.pytania:
@@ -422,7 +422,8 @@ def wczytaj_lekcje(sciezka, pid):
     return {
         'pid': pid, 'slug': slug, 'kolejnosc': kolejnosc, 'meta': meta, 'tresc': tresc,
         # „sekcje” to tylko prawdziwe sekcje (postęp, numeracja); „spis” zawiera też widma
-        'sekcje': [x for x in an.sekcje if x['widmo'] is None], 'spis': an.sekcje, 'pytania': pytania, 'uzycia': an.uzycia, 'czas': czas, 'plik': sciezka,
+        # „liczone” = sekcje do przerobienia; ściąga jest dodatkiem i nie wchodzi do postępu
+        'sekcje': [x for x in an.sekcje if x['widmo'] is None], 'liczone': [x for x in an.sekcje if x['widmo'] is None and not x['sciaga']], 'spis': an.sekcje, 'pytania': pytania, 'uzycia': an.uzycia, 'czas': czas, 'plik': sciezka,
         'zamkniete': [b for b in zam.bloki if b.get('koniec')], 'uwagi': zam.uwagi, 'skad': skad,
     }, problemy
 
@@ -484,7 +485,7 @@ class Wyciag(HTMLParser):
 def przetworz_tresc(lek, widma=()):
     """Dodaje nagłówki sekcji (z data-tytul) i numerację.
     widma = adresy lekcji z planu, których jeszcze nie ma: linki do nich prowadzą na stronę przedmiotu, gdzie widać widmo."""
-    n = len(lek['sekcje'])
+    n = len(lek['liczone'])
     licznik = [0]
     def zamien(m):
         atr = m.group(1)
@@ -493,8 +494,8 @@ def przetworz_tresc(lek, widma=()):
         if not sek: return m.group(0)
         if sek['widmo'] is not None:
             return f'<section{atr}>\n<div class="sek-glowa"><h2><span class="nr">{WIDMA.get(sek["widmo"], "")}</span>{E(sek["tytul"])}</h2></div>'
-        licznik[0] += 1
-        nr = 'Na koniec' if sek['sciaga'] else f'Sekcja {licznik[0]} z {n}'
+        licznik[0] += not sek['sciaga']
+        nr = 'Dodatek' if sek['sciaga'] else f'Sekcja {licznik[0]} z {n}'
         plak = '<span class="plakietka-zakres">podstawa, poza wymaganiami</span>' if sek.get('podstawa') else ''
         return f'<section{atr}>\n<div class="sek-glowa"><h2><span class="nr">{nr}</span>{E(sek["tytul"])}{plak}</h2></div>'
     # tylko sekcje najwyższego poziomu mają id z listy, więc wystarczy zwykłe podstawienie
@@ -805,7 +806,7 @@ class Budowa:
             (Z4, 'Tłumacz własnymi słowami', 'Jeśli czegoś nie da się wyjaśnić bez zaglądania do tekstu, to jeszcze nie jest opanowane. Dlatego część pytań prosi o wyjaśnienie, a nie o definicję.'),
         ]
         jak = [
-            ('ok', 'Przerobione sekcje', 'Sekcja zalicza się sama, gdy spędzisz na niej trochę czasu i dojdziesz do końca. Szybkie przewinięcie nie wystarczy. Kółkiem z numerem w spisie treści możesz ją zaznaczyć albo odznaczyć ręcznie. Postęp widać w spisie treści i na liście przedmiotów.'),
+            ('ok', 'Przerobione sekcje', 'Sekcja zalicza się sama, gdy spędzisz na niej trochę czasu i dojdziesz do końca. Szybkie przewinięcie nie wystarczy, a samo ćwiczenie zalicza się po jego zrobieniu. Kółkiem z numerem w spisie treści możesz ją zaznaczyć albo odznaczyć ręcznie. Postęp widać w spisie treści i na liście przedmiotów. Ściąga na końcu lekcji jest dodatkiem i nie liczy się do postępu.'),
             ('flaga', 'Oznacz', 'Okrągły przycisk z zakładką przy tytule sekcji. Oznaczone sekcje zbierają się w „Moje oznaczone”, na przykład trudne fragmenty do powtórki.'),
             ('ksiazka', 'Podkreślone pojęcia', 'Najedź albo stuknij, żeby zobaczyć definicję. Wszystkie pojęcia przedmiotu są na osobnej stronie z wyszukiwarką.'),
             *([('zamkniete', 'Pytania zamknięte', 'Zwinięty pasek na końcu niektórych sekcji. Po wyborze odpowiedzi od razu widać, czy jest dobra i dlaczego. To szybki sprawdzian: nie liczy się do postępu ani nie wraca w powtórkach.')] if any(l['zamkniete'] for p in self.przedmioty for l in p['lekcje']) else []),
@@ -880,7 +881,7 @@ class Budowa:
                 opis = f'<span>{E(x["opis"])}</span>' if x['opis'] else ''
                 lek.append(f'''<li><div class="kf widmo">{sym}<div><b>{E(x["tytul"])}</b><span>{WIDMA.get(x["stan"], "")}</span>{opis}</div></div></li>''')
                 continue
-            lek.append(f'''<li><a class="kf" href="{l["slug"]}.html" data-lekcja="{l["slug"]}">{sym}<div><span>Lekcja {i + 1} · ok. {l["czas"]} min</span><b>{E(x["tytul"])}</b><span data-stan>{len(l["sekcje"])} {pl_liczba(len(l["sekcje"]), "sekcja", "sekcje", "sekcji")}</span></div><span class="odc" aria-hidden="true">{"<i></i>" * len(l["sekcje"])}</span></a></li>''')
+            lek.append(f'''<li><a class="kf" href="{l["slug"]}.html" data-lekcja="{l["slug"]}">{sym}<div><span>Lekcja {i + 1} · ok. {l["czas"]} min</span><b>{E(x["tytul"])}</b><span data-stan>{len(l["liczone"])} {pl_liczba(len(l["liczone"]), "sekcja", "sekcje", "sekcji")}</span></div><span class="odc" aria-hidden="true">{"<i></i>" * len(l["liczone"])}</span></a></li>''')
         npyt = len(self.pytania_dane([p]))
         npoj = len(p['pojecia'])
         term = ''.join(f'<span class="term" data-termin="{t["data"]}">{ik(IK["kalendarz"])}<span><b>{E(t["co"])}</b> {data_pl(t["data"], False)}<span class="za ukryte"></span></span></span>' for t in sorted(p.get('terminy', []), key=lambda t: t['data']))
@@ -951,14 +952,16 @@ class Budowa:
 
     def strona_lekcji(self, p, l):
         m = l['meta']
-        n = len(l['sekcje'])
+        n = len(l['liczone'])
         def poz_spisu(s, nr):
             if s['widmo'] is not None:
                 return f'<li class="widmo"><a href="#{E(s["id"])}"><span>{E(s["tytul"])}<small>{WIDMA.get(s["widmo"], "")}</small></span></a></li>'
+            if s['sciaga']:
+                return f'<li class="spis-sciaga" data-sek="{E(s["id"])}"><a href="#{E(s["id"])}"><span>{E(s["tytul"])}<small>dodatek, nie liczy się do postępu</small></span></a></li>'
             podst = s.get('podstawa')
             return (f'<li data-sek="{E(s["id"])}"><button type="button" class="st" aria-pressed="false" title="Zaznacz albo odznacz jako przerobioną"><span class="lp" aria-hidden="true">{nr}</span>{ik(IK["ok"])}<span class="sr">Przerobiona: {E(s["tytul"])}</span></button>'
                     f'<a href="#{E(s["id"])}"><span>{E(s["tytul"])}{"<small>podstawa, poza wymaganiami</small>" if podst else ""}</span></a></li>')
-        numery = {s['id']: i + 1 for i, s in enumerate(l['sekcje'])}
+        numery = {s['id']: i + 1 for i, s in enumerate(l['liczone'])}
         spis = ''.join(poz_spisu(s, numery.get(s['id'])) for s in l['spis'])
         zr = ''.join(f'<li>{E(z.get("opis", ""))} <span class="maly">({ZRODLA_TYPY.get(z.get("typ"), z.get("typ"))})</span></li>' for z in m.get('zrodla', []))
         zm = ''.join(f'<li><span class="mute">{data_krotka(z["data"])}.{z["data"][:4]}</span><span>{E(z["opis"])}</span></li>' for z in m.get('zmiany', []))
@@ -966,7 +969,7 @@ class Budowa:
         nr = next((i + 1 for i, x in enumerate(p['plan']) if x['slug'] == l['slug']), None)
         nad = ' · '.join(x for x in [f'Lekcja {nr} z {len(p["plan"])}' if nr and len(p['plan']) > 1 else '', E(m.get('nadtytul', ''))] if x)
         meta = (f'<div class="metryka"><span>ok. {l["czas"]} min</span>{f"<span>{npyt} {pl_liczba(npyt, 'pytanie', 'pytania', 'pytań')}{pl_liczba(npyt, ' otwarte', ' otwarte', ' otwartych') if nzam else ''}</span>" if npyt else ""}{f"<span>{nzam} {pl_liczba(nzam, 'zamknięte', 'zamknięte', 'zamkniętych')}</span>" if nzam else ""}<span>zaktualizowano {data_pl(m["zaktualizowano"], False)}</span></div>')
-        odc = ''.join(f'<i data-sek="{E(s["id"])}"></i>' for s in l['sekcje'])
+        odc = ''.join(f'<i data-sek="{E(s["id"])}"></i>' for s in l['liczone'])
         dol = f'<div class="okl-p"><span class="odc" aria-hidden="true">{odc}</span><span data-postep-tekst>{n} {pl_liczba(n, "sekcja", "sekcje", "sekcji")}</span></div><a class="btn ciemny ukryte" id="czytaj-dalej" href="#"></a>'
         narz = lambda kl, spisb: f'''<div class="{kl}">{f'<button type="button" class="chip" id="spis-mobil">{ik(IK["spis"])}Spis treści</button>' if spisb else ''}<button type="button" class="chip" data-skupienie>{ik(IK["skupienie"])}Skupienie</button>{f'<a class="chip" href="pojecia.html">{ik(IK["ksiazka"])}Pojęcia</a>' if p["pojecia"] else ''}</div>'''
         tresc = f'''<div class="postep-lekcji" aria-hidden="true"><i></i></div>
@@ -994,7 +997,7 @@ class Budowa:
                                 'pojeciaUrl': f'p/{p["id"]}/pojecia.html', 'zglaszanie': self.S.get('zglaszanie', {}),
                                 # do animacji po ukończeniu lekcji i przedmiotu
                                 'komplet': len(p['lekcje']) == len(p['plan']),
-                                'calosc': [{'slug': x['slug'], 'krotki': x['meta'].get('krotki', ''), 'sekcje': [s['id'] for s in x['sekcje']], 'symbol': self.symbol(p, x['slug'])} for x in p['lekcje']]}}
+                                'calosc': [{'slug': x['slug'], 'krotki': x['meta'].get('krotki', ''), 'sekcje': [s['id'] for s in x['liczone']], 'symbol': self.symbol(p, x['slug'])} for x in p['lekcje']]}}
         self.strona(f'p/{p["id"]}/{l["slug"]}.html', m['tytul'], tresc, 'lekcja', 'start', opis=m.get('opis', ''), dane=dane, kolor=p.get('kolor', 'piasek'))
 
     def wszystkie_zmiany(self):

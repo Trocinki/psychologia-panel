@@ -280,14 +280,17 @@ function lekcjaZIndeksu(klucz) {
   const l = p && p.lekcje.find(x => x.slug === slug);
   return l ? { p, l } : null;
 }
+/* ściąga na końcu lekcji jest dodatkiem: nie liczy się do postępu. Zostaje na liście sekcji w indeksie, bo można ją
+   oznaczyć zakładką, a kody QR z różnych wersji strony opierają się na tej samej liście. Starszy zapis s.sciaga zostaje nietknięty */
+const SCIAGA = 'sciaga', doPrzerobienia = l => l.sekcje.filter(s => s[0] !== SCIAGA);
 function postepLekcji(pid, l) {
   const st = P.l[pid + '/' + l.slug];
   if (!st || !st.s) return 0;
-  return l.sekcje.filter(s => st.s[s[0]]).length;
+  return doPrzerobienia(l).filter(s => st.s[s[0]]).length;
 }
 function postepPrzedmiotu(p) {
   let z = 0, w = 0;
-  p.lekcje.forEach(l => { w += l.sekcje.length; z += postepLekcji(p.id, l); });
+  p.lekcje.forEach(l => { w += doPrzerobienia(l).length; z += postepLekcji(p.id, l); });
   return w ? Math.round(100 * z / w) : 0;
 }
 function dniDo(data) {
@@ -307,9 +310,9 @@ function coDalej(p) {
   let od = p.lekcje.findIndex(l => p.id + '/' + l.slug === P.ost);
   if (od < 0) od = p.lekcje.findIndex(l => ile(l) > 0);
   if (od < 0) return null;
-  const l = p.lekcje.slice(od).concat(p.lekcje.slice(0, od)).find(x => ile(x) < x.sekcje.length);
+  const l = p.lekcje.slice(od).concat(p.lekcje.slice(0, od)).find(x => ile(x) < doPrzerobienia(x).length);
   if (!l) return { url: p.lekcje[od].url, tekst: `Wróć do: ${p.lekcje[od].krotki}`, krotko: p.lekcje[od].krotki };
-  const idy = l.sekcje.map(x => x[0]), sek = nastepnaSekcja(idy, stan(l));
+  const idy = doPrzerobienia(l).map(x => x[0]), sek = nastepnaSekcja(idy, stan(l));
   if (!sek) return { url: l.url, tekst: `Zacznij: ${l.krotki}`, krotko: l.krotki };
   const krotko = `${l.krotki}, sekcja ${idy.indexOf(sek) + 1}`;
   return { url: `${l.url}#${sek}`, tekst: `Czytaj dalej: ${krotko}`, krotko };
@@ -462,8 +465,8 @@ function stronaPrzedmiotu() {
   $$('[data-lekcja]').forEach(n => {
     const l = p.lekcje.find(x => x.slug === n.dataset.lekcja);
     if (!l) return;
-    const st = P.l[pid + '/' + l.slug], z = postepLekcji(pid, l), ile = l.sekcje.length;
-    $$('.odc i', n).forEach((x, i) => x.classList.toggle('z', !!(st && st.s && l.sekcje[i] && st.s[l.sekcje[i][0]])));
+    const st = P.l[pid + '/' + l.slug], z = postepLekcji(pid, l), lista = doPrzerobienia(l), ile = lista.length;
+    $$('.odc i', n).forEach((x, i) => x.classList.toggle('z', !!(st && st.s && lista[i] && st.s[lista[i][0]])));
     n.querySelector('[data-stan]').textContent = z === 0 ? 'do przeczytania' : z >= ile ? 'przerobiona' : `${z} z ${ile} sekcji`;
   });
   const cz = $('[data-czytaj]'), dalej = coDalej(p);
@@ -549,13 +552,21 @@ function rozsyp(gdzie, ile, po, zasieg) {
       { duration: 1300 + 700 * Math.random(), delay: po + 90 * Math.random(), easing: 'cubic-bezier(.1,.75,.3,1)', fill: 'both' }).finished.then(() => n.remove(), () => {});
   }
 }
-/* pełny ekran w kolorze przedmiotu. symbole: jeden (lekcja) albo wszystkie (przedmiot) */
-function nagroda({ symbole, tytul, nazwa, opis, odcinki, przyciski }) {
+/* wianek wokół symbolu: jeden łuk za każdą przerobioną sekcję */
+function wianek(ile) {
+  const p = kat => `${(100 + 95 * Math.cos(kat)).toFixed(2)} ${(100 + 95 * Math.sin(kat)).toFixed(2)}`, krok = 2 * Math.PI / ile, luz = Math.min(0.075, krok * 0.16);
+  const luki = Array.from({ length: ile }, (_, i) => { const a = i * krok - Math.PI / 2; return `<path d="M${p(a + luz)}A95 95 0 ${krok - 2 * luz > Math.PI ? 1 : 0} 1 ${p(a + krok - luz)}"/>`; }).join('');
+  return `<svg class="wianek" viewBox="0 0 200 200"><g class="tor">${luki}</g><g class="luki">${luki}</g></svg>`;
+}
+/* pełny ekran w kolorze przedmiotu. symbole: jeden (lekcja) albo wszystkie (przedmiot)
+   polka = {lekcje: [{symbol, zrobiona}], ja: która to, opis}: symbol ukończonej lekcji ląduje wśród pozostałych */
+function nagroda({ symbole, tytul, nazwa, opis, odcinki, przyciski, polka }) {
   const wiele = symbole.length > 1;
   const dlg = el(`<dialog class="nagroda${wiele ? ' cala' : ''}" aria-labelledby="nagroda-t"><div class="nagroda-s" tabindex="-1">
-    <div class="nagroda-obraz" aria-hidden="true" style="--ile:${symbole.length > 6 || symbole.length < 4 ? 3 : Math.ceil(symbole.length / 2)}">${symbole.map(s => `<span class="tarcza">${s}</span>`).join('')}<span class="zrodlo"></span></div>
+    <div class="nagroda-obraz" aria-hidden="true" style="--ile:${symbole.length > 6 || symbole.length < 4 ? 3 : Math.ceil(symbole.length / 2)}">${symbole.map(s => `<span class="tarcza">${s}</span>`).join('')}${wiele ? '' : wianek(odcinki) + '<i class="fala"></i><i class="fala"></i>'}<span class="zrodlo"></span></div>
     <h2 id="nagroda-t">${esc(tytul)}</h2><p class="nagroda-n">${esc(nazwa)}</p>
-    <span class="odc" aria-hidden="true">${'<i class="z"></i>'.repeat(odcinki)}</span><p class="nagroda-o">${esc(opis)}</p>
+    ${wiele ? `<span class="odc" aria-hidden="true">${'<i class="z"></i>'.repeat(odcinki)}</span>` : ''}<p class="nagroda-o">${esc(opis)}</p>
+    ${polka ? `<div class="polka"><div aria-hidden="true">${polka.lekcje.map(l => `<span${l.zrobiona ? ' class="z"' : ''}>${l.symbol}</span>`).join('')}</div><p>${esc(polka.opis)}</p></div>` : ''}
     <div class="wiersz">${przyciski}</div></div></dialog>`);
   document.body.append(dlg);
   dlg.addEventListener('close', () => dlg.remove());
@@ -572,15 +583,35 @@ function nagroda({ symbole, tytul, nazwa, opis, odcinki, przyciski }) {
       if (wiele) t = pocz + 230;
     });
     if (wiele) { t += 520; tarcze.forEach((n, i) => animuj(n, [{ transform: 'translateY(0)' }, { transform: 'translateY(-12px) scale(1.06)', offset: 0.4 }, { transform: 'none' }], 520, t + i * 60)); }
-    rozsyp(zr, wiele ? 44 : 26, t, sz * (wiele ? 0.62 : 0.46));
-    if (wiele) rozsyp(zr, 30, t + 480, sz * 0.8);
+    /* łuki wianka zapalają się po kolei razem z rysowaniem symbolu; na koniec wianek lekko odbija i rozchodzą się dwie fale */
+    const luki = $$('.luki path', dlg), odstep = 1500 / Math.max(1, luki.length);
+    luki.forEach((n, i) => { const d = n.getTotalLength(); n.animate([{ strokeDasharray: `${d} ${d + 9}`, strokeDashoffset: d, opacity: 0 }, { opacity: 1, offset: 0.1 }, { strokeDasharray: `${d} ${d + 9}`, strokeDashoffset: 0 }], { duration: Math.max(240, odstep * 1.5), delay: 420 + i * odstep, easing: LAGODNIE, fill: 'backwards' }); });
+    if (!wiele) animuj($('.wianek', dlg), [{ transform: 'scale(1)' }, { transform: 'scale(1.07)', offset: 0.35 }, { transform: 'scale(1)' }], 620, t + 20);
+    $$('.fala', dlg).forEach((n, i) => animuj(n, [{ transform: 'scale(1)', opacity: 0 }, { opacity: 0.55, offset: 0.06 }, { transform: `scale(${1.75 + i * 0.35})`, opacity: 0 }], 1300, t + 40 + i * 220, 'cubic-bezier(.15,.6,.3,1)'));
+    rozsyp(zr, wiele ? 44 : 28, t, sz * (wiele ? 0.62 : 0.5));
+    rozsyp(zr, wiele ? 30 : 16, t + (wiele ? 480 : 260), sz * (wiele ? 0.8 : 0.66));
     const wejdz = (s, po) => { const n = $(s, dlg); if (n) animuj(n, [{ opacity: 0, transform: 'translateY(14px)' }, {}], 460, t + po); };
     wejdz('h2', 120); wejdz('.nagroda-n', 220); wejdz('.nagroda-o', 420); wejdz('.wiersz', 560);
     $$('.odc i', dlg).forEach((n, i) => animuj(n, [{ transform: 'scaleX(0)', opacity: 0 }, {}], 300, t + 300 + i * Math.min(60, 600 / odcinki)));
+    /* symbol przelatuje na swoje miejsce wśród lekcji przedmiotu */
+    if (polka) {
+      const cel = $$('.polka span', dlg)[polka.ja], duzy = $('.tarcza', dlg), a = duzy.getBoundingClientRect(), b = cel.getBoundingClientRect(), start = t + 760, lot = 640;
+      wejdz('.polka', 500); // dopiero po zmierzeniu, bo wejście przesuwa półkę
+      const kopia = duzy.cloneNode(true); kopia.classList.add('lot'); kopia.setAttribute('aria-hidden', 'true');
+      Object.assign(kopia.style, { left: a.left + 'px', top: a.top + dlg.scrollTop + 'px', width: a.width + 'px' });
+      dlg.append(kopia);
+      const x = b.left + b.width / 2 - a.left - a.width / 2, y = b.top + b.height / 2 - a.top - a.height / 2, sk = b.width / a.width;
+      kopia.animate([{ transform: 'none', opacity: 0 }, { transform: 'translateY(-10px) scale(.96)', opacity: 1, offset: 0.12, easing: 'cubic-bezier(.45,0,.25,1)' }, { transform: `translate(${x}px,${y}px) scale(${sk})`, opacity: 1 }], { duration: lot, delay: start, fill: 'both' }).finished.then(() => kopia.remove(), () => {});
+      animuj(kopia, [{}, { backgroundColor: 'var(--ki)' }], lot * .8, start + lot * .15).effect.updateTiming({ fill: 'both' });
+      animuj($('.sym', kopia), [{}, { stroke: 'var(--nki)' }], lot * .8, start + lot * .15).effect.updateTiming({ fill: 'both' });
+      const pusty = { background: 'transparent', color: 'transparent', boxShadow: 'inset 0 0 0 1.5px color-mix(in srgb,var(--ki) 45%,transparent)' };
+      animuj(cel, [pusty, pusty], 40, start + lot - 40);
+      animuj(cel, [{ transform: 'scale(1)' }, { transform: 'scale(1.35)', offset: 0.35 }, { transform: 'scale(1)' }], 460, start + lot);
+    }
     /* stuknięcie w trakcie: od razu widać całość. Przyciski działają dopiero, gdy je widać */
     let gotowe = false;
     const koniec = () => { gotowe = true; };
-    setTimeout(koniec, t + 700);
+    setTimeout(koniec, t + 900);
     const pomin = e => { if (gotowe) return; e.preventDefault(); e.stopPropagation(); dlg.getAnimations({ subtree: true }).forEach(a => a.finish()); koniec(); };
     dlg.addEventListener('click', pomin, true);
     dlg.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') pomin(e); }, true);
@@ -598,6 +629,7 @@ function stronaLekcji() {
   wezL();
   const zapiszL = ost => { P.l[K] = L; zapiszLekcje(K, ost); };
   const sekcje = $$('.tresc section[id]:not([data-widmo])');
+  const liczone = sekcje.filter(s => s.id !== SCIAGA); // tylko te liczą się do postępu
   const tytulSek = s => s.dataset.tytul || s.id;
 
   /* przyciski „Oznacz” i stopki sekcji */
@@ -612,16 +644,16 @@ function stronaLekcji() {
       });
       glowa.append(b);
     }
-    const st = el(`<div class="sek-stopka"><button type="button" class="btn drugi maly-btn przerobiona" aria-pressed="false"></button><button type="button" class="zglos">Zgłoś błąd</button></div>`);
+    const st = el(`<div class="sek-stopka">${s.id === SCIAGA ? '' : '<button type="button" class="btn drugi maly-btn przerobiona" aria-pressed="false"></button>'}<button type="button" class="zglos">Zgłoś błąd</button></div>`);
     st.querySelector('.zglos').addEventListener('click', () => zglos(s));
-    st.querySelector('.przerobiona').addEventListener('click', () => przelacz(s.id));
+    st.querySelector('.przerobiona')?.addEventListener('click', () => przelacz(s.id));
     s.append(st);
     s.append(el('<div class="wartownik" aria-hidden="true" style="height:1px"></div>'));
   });
 
   function odswiez() {
-    const zrob = sekcje.filter(s => L.s[s.id]).length;
-    const proc = sekcje.length ? 100 * zrob / sekcje.length : 0;
+    const zrob = liczone.filter(s => L.s[s.id]).length;
+    const proc = liczone.length ? 100 * zrob / liczone.length : 0;
     const pas = $('.postep-lekcji i'); if (pas) pas.style.width = proc + '%';
     $$('.przerobiona').forEach(b => {
       const id = b.closest('section').id, z = !!L.s[id];
@@ -631,7 +663,7 @@ function stronaLekcji() {
     });
     $$('.spis li[data-sek]').forEach(li => {
       const id = li.dataset.sek;
-      li.classList.toggle('zrob', !!L.s[id]);
+      li.classList.toggle('zrob', id !== SCIAGA && !!L.s[id]);
       const bt = li.querySelector('.st'); if (bt) bt.setAttribute('aria-pressed', !!L.s[id]);
       let f = li.querySelector('.flaga');
       if (L.z[id] && !f) li.querySelector('a').append(el(`<span class="flaga" title="Oznaczona">${ICO.flaga.replace('class="ik"', 'class="ik" style="width:16px;height:16px;fill:currentColor"')}</span>`));
@@ -642,10 +674,10 @@ function stronaLekcji() {
       b.setAttribute('aria-pressed', !!L.z[s.id]);
     });
     $$('.okl .odc i').forEach(i => i.classList.toggle('z', !!L.s[i.dataset.sek]));
-    $$('[data-spis-licznik],[data-postep-tekst]').forEach(n => n.textContent = `${zrob} z ${sekcje.length} sekcji`);
+    $$('[data-spis-licznik],[data-postep-tekst]').forEach(n => n.textContent = `${zrob} z ${liczone.length} sekcji`);
     const dalej = $('#czytaj-dalej');
     if (dalej) {
-      const idy = sekcje.map(s => s.id), sciaga = zrob === sekcje.length && sekcje.find(s => s.classList.contains('sciaga'));
+      const idy = liczone.map(s => s.id), sciaga = zrob === liczone.length && document.getElementById(SCIAGA);
       const cel = sciaga || document.getElementById(nastepnaSekcja(idy, L));
       dalej.classList.toggle('ukryte', !cel);
       if (cel) { dalej.href = '#' + cel.id; dalej.textContent = sciaga ? 'Przejdź do ściągi' : `Czytaj dalej: ${tytulSek(cel)}`; }
@@ -653,7 +685,7 @@ function stronaLekcji() {
   }
 
   /* nagroda za ukończenie lekcji albo całego przedmiotu: każda tylko raz, bez powtórek przy odznaczaniu i zaznaczaniu */
-  const PID = K.split('/')[0], cala = () => sekcje.length > 0 && sekcje.every(s => L.s[s.id]);
+  const PID = K.split('/')[0], cala = () => liczone.length > 0 && liczone.every(s => L.s[s.id]);
   const zrobiona = l => { const s = l.slug === K.split('/')[1] ? L.s : (P.l[PID + '/' + l.slug] || {}).s || {}; return l.sekcje.every(x => s[x]); };
   const calyPrzedmiot = () => D.komplet && D.calosc.length > 1 && D.calosc.every(zrobiona);
   const zapamietaj = () => { const n = wczytaj('pp-nagrody', {}); if (cala() && !n[K]) n[K] = Date.now(); if (calyPrzedmiot() && !n[PID]) n[PID] = Date.now(); if (Object.keys(n).length) zapisz('pp-nagrody', n); };
@@ -662,20 +694,34 @@ function stronaLekcji() {
     if (przedmiot) return nagroda({ symbole: D.calosc.map(l => l.symbol), tytul: 'Cały przedmiot przerobiony', nazwa: D.przedmiot, odcinki: D.calosc.length,
       opis: `${odmien(D.calosc.length, 'lekcja', 'lekcje', 'lekcji')}, ${ileSekcji(D.calosc.reduce((a, l) => a + l.sekcje.length, 0))}`,
       przyciski: `<a class="btn" href="index.html">Wróć do przedmiotu</a><button type="button" class="btn drugi" data-zamknij>Zostań w lekcji</button>` });
+    const ukonczone = D.calosc.filter(l => l === ja || zrobiona(l)).length;
     const dalej = D.calosc.slice(i + 1).concat(D.calosc.slice(0, i)).find(l => !zrobiona(l));
     const oc = $$('.tresc .pytanie').map(q => P.q[K + '#' + q.id]).filter(Boolean), wiem = oc.filter(r => r[0] === 2).length;
-    nagroda({ symbole: [ja.symbol], tytul: 'Lekcja ukończona', nazwa: D.tytul, odcinki: sekcje.length,
-      opis: ileSekcji(sekcje.length) + (wiem ? `, „wiem” przy ${wiem} z ${$$('.tresc .pytanie').length} pytań` : ''),
+    nagroda({ symbole: [ja.symbol], tytul: 'Lekcja ukończona', nazwa: D.tytul, odcinki: liczone.length,
+      polka: D.calosc.length > 1 ? { lekcje: D.calosc.map(l => ({ symbol: l.symbol, zrobiona: l === ja || zrobiona(l) })), ja: i, opis: `${ukonczone} z ${D.calosc.length} lekcji przedmiotu` } : null,
+      opis: ileSekcji(liczone.length) + (wiem ? `, „wiem” przy ${wiem} z ${$$('.tresc .pytanie').length} pytań` : ''),
       przyciski: (dalej ? `<a class="btn" href="${esc(dalej.slug)}.html">Następna: ${esc(dalej.krotki)}</a>` : '<a class="btn" href="index.html">Wróć do przedmiotu</a>') + '<button type="button" class="btn drugi" data-zamknij>Zostań w lekcji</button>' });
   }
+  /* ćwiczenie z przyciskami (.km-…) jest skończone, gdy pokaże wynik */
+  const cwGotowe = new Set(), maCwiczenie = s => !!s.querySelector('.km-przyciski'), samoCwiczenie = s => maCwiczenie(s) && !s.querySelector('.pytanie');
+  liczone.filter(maCwiczenie).forEach(s => new MutationObserver(() => { if (/^Wynik/.test(s.querySelector('.km-zdanie')?.textContent || '')) cwGotowe.add(s.id); }).observe(s.querySelector('.km-przyciski').closest('.interakcja'), { childList: true, subtree: true, characterData: true }));
+  let ruch = 0; ['pointerdown', 'keydown', 'input', 'scroll'].forEach(n => addEventListener(n, () => { ruch = Date.now(); }, { passive: true, capture: true }));
+  /* gdy sekcja zaliczyła się sama, animacja czeka, aż ktoś skończy zadania z tej sekcji albo przewinie dalej */
+  function moznaNagrodzic(s) {
+    if (!s) return true;
+    if (Date.now() - ruch < 1500) return false;
+    if (s.querySelector('.wartownik').getBoundingClientRect().top < innerHeight * 0.3) return true;
+    return $$('.pytanie', s).every(q => P.q[K + '#' + q.id]) && !s.querySelector('.zamkniete[open]') && (!maCwiczenie(s) || cwGotowe.has(s.id));
+  }
   let czekaNagroda = false;
-  function sprawdzNagrode() {
-    if (!cala() || czekaNagroda || wczytaj('pp-nagrody', {})[K]) return;
+  function sprawdzNagrode(sama) {
+    const byly = wczytaj('pp-nagrody', {});
+    if (czekaNagroda || !cala() || (byly[K] && (byly[PID] || !calyPrzedmiot()))) return;
     czekaNagroda = true;
     const probuj = () => {
       if (!cala()) { czekaNagroda = false; return; }
       /* nie w trakcie pisania odpowiedzi, przy otwartym oknie ani w tle */
-      if (document.hidden || $('dialog[open]') || document.activeElement?.matches('textarea,input')) return setTimeout(probuj, 700);
+      if (document.hidden || $('dialog[open]') || document.activeElement?.matches('textarea,input') || !moznaNagrodzic(sama)) return setTimeout(probuj, 700);
       const przedmiot = calyPrzedmiot() && !wczytaj('pp-nagrody', {})[PID];
       zapamietaj(); czekaNagroda = false; pokazNagrode(przedmiot);
     };
@@ -685,16 +731,17 @@ function stronaLekcji() {
   /* sekcja przerobiona = przewinięta do końca ORAZ widoczna na ekranie wystarczająco długo
      (ok. 1/4 czasu czytania, min. 4 s, maks. 45 s). Ręczne odznaczenie wyłącza automat dla tej sekcji. */
   const czas = {}, prog = {}, widoczne = new Set(), koniecWidoczny = new Set();
-  sekcje.forEach(s => {
+  liczone.forEach(s => {
     const slowa = (s.textContent.match(/\S+/g) || []).length;
     prog[s.id] = Math.min(45, Math.max(4, slowa * 0.06)); czas[s.id] = 0;
   });
+  const tylkoCwiczenie = new Set(liczone.filter(samoCwiczenie).map(s => s.id)); // zalicza je zrobienie ćwiczenia, nie czas
   function sprawdzAuto() {
-    let zm = false;
-    koniecWidoczny.forEach(id => {
-      if (!L.s[id] && !L.n[id] && czas[id] >= prog[id]) { L.s[id] = Date.now(); zm = true; }
-    });
-    if (zm) { zapiszL(); odswiez(); sprawdzNagrode(); }
+    let zm = null;
+    const zalicz = id => { if (!L.s[id] && !L.n[id]) { L.s[id] = Date.now(); zm = id; } };
+    koniecWidoczny.forEach(id => { if (czas[id] >= prog[id] && !tylkoCwiczenie.has(id)) zalicz(id); });
+    cwGotowe.forEach(id => { if (tylkoCwiczenie.has(id)) zalicz(id); });
+    if (zm) { zapiszL(); odswiez(); sprawdzNagrode(document.getElementById(zm)); }
   }
   function przelacz(id) {
     if (L.s[id]) { delete L.s[id]; L.n[id] = 1; } else { L.s[id] = Date.now(); delete L.n[id]; }
@@ -706,9 +753,9 @@ function stronaLekcji() {
   });
   if ('IntersectionObserver' in window) {
     const ioS = new IntersectionObserver(w => w.forEach(x => x.isIntersecting ? widoczne.add(x.target.id) : widoczne.delete(x.target.id)), { threshold: 0 });
-    sekcje.forEach(s => ioS.observe(s));
+    liczone.forEach(s => ioS.observe(s));
     const ioK = new IntersectionObserver(w => w.forEach(x => { const id = x.target.closest('section').id; x.isIntersecting ? koniecWidoczny.add(id) : koniecWidoczny.delete(id); }), { rootMargin: '0px 0px -10% 0px' });
-    $$('.wartownik').forEach(x => ioK.observe(x));
+    liczone.forEach(s => ioK.observe(s.querySelector('.wartownik')));
     setInterval(() => {
       if (document.hidden) return;
       widoczne.forEach(id => czas[id] += 1);
@@ -774,7 +821,7 @@ function stronaLekcji() {
       const u = new URL(Z.formularz);
       u.searchParams.set('usp', 'pp_url');
       u.searchParams.set(Z.pole_lekcja, `${D.przedmiot ? D.przedmiot + ' – ' : ''}${D.tytul}`);
-      u.searchParams.set(Z.pole_sekcja, `${nr}. ${tytulSek(s)} (#${s.id})`);
+      u.searchParams.set(Z.pole_sekcja, `${s.id === SCIAGA ? '' : nr + '. '}${tytulSek(s)} (#${s.id})`);
       window.open(u.href, '_blank', 'noopener');
       return;
     }
@@ -829,7 +876,11 @@ function stronaLekcji() {
   pojecia(D); etykietyZrodel(D);
   tabele(); eksploratory();
   odswiez(); sledz(); podswietlSzukane();
-  zapamietaj(); // lekcje ukończone wcześniej albo na innym urządzeniu nie dają animacji po czasie
+  /* Dawniej lekcję kończyła ściąga. Kto ją wtedy odhaczył, miał już swoją animację. Kto przerobił wszystko oprócz niej,
+     dostaje nagrodę teraz, przy pierwszym wejściu do lekcji. Postęp z innego urządzenia odnotowuje polacz() */
+  if (cala() && L.s[SCIAGA]) { const n = wczytaj('pp-nagrody', {}); if (!n[K]) { n[K] = Date.now(); zapisz('pp-nagrody', n); } }
+  if (calyPrzedmiot() && D.calosc.every(l => (P.l[PID + '/' + l.slug] || {}).s?.[SCIAGA])) zapamietaj();
+  sprawdzNagrode();
   { const pod = new URLSearchParams(location.search).get('podglad'); if (pod === 'lekcja' || pod === 'przedmiot') pokazNagrode(pod === 'przedmiot'); } // podgląd niczego nie zapisuje
   poZmianie = () => { wezL(); odswiez(); rysujPowtorke(); };
 }
@@ -1366,7 +1417,7 @@ function stronaOznaczone() {
       p.lekcje.forEach(l => {
         const st = P.l[p.id + '/' + l.slug];
         if (!st || !st.z) return;
-        l.sekcje.forEach(([sid, st2], idx) => { if (st.z[sid]) poz.push(`<li>${WYGLAD.symbole[p.id + '/' + l.slug] || ''}<a href="${ROOT}${l.url}#${esc(sid)}"><span>${esc(l.krotki)} · sekcja ${idx + 1}</span><b>${esc(st2)}</b></a><button type="button" class="zglos" data-usun="${esc(p.id + '/' + l.slug)}|${esc(sid)}">Usuń oznaczenie</button></li>`); });
+        l.sekcje.forEach(([sid, st2], idx) => { if (st.z[sid]) poz.push(`<li>${WYGLAD.symbole[p.id + '/' + l.slug] || ''}<a href="${ROOT}${l.url}#${esc(sid)}"><span>${esc(l.krotki)}${sid === SCIAGA ? '' : ` · sekcja ${idx + 1}`}</span><b>${esc(st2)}</b></a><button type="button" class="zglos" data-usun="${esc(p.id + '/' + l.slug)}|${esc(sid)}">Usuń oznaczenie</button></li>`); });
       });
       if (poz.length) html += `<div class="grupa ${kolorPrzedmiotu(p.id)}"><h2>${esc(p.nazwa)}</h2><ul class="oznaczone">${poz.join('')}</ul></div>`;
     });
@@ -1530,7 +1581,7 @@ async function czytnikQR() {
   };
 }
 function potwierdzImport(box, postep, ustawienia, odpowiedzi, zQR, zamkniete) {
-  const ileSek = pp => Object.values(pp.l || {}).reduce((a, l) => a + Object.keys(l.s || {}).length, 0);
+  const ileSek = pp => Object.values(pp.l || {}).reduce((a, l) => a + Object.keys(l.s || {}).filter(s => s !== SCIAGA).length, 0);
   const gdzie = MIEJSCE(), zamknij = () => { if (zQR) { box.classList.add('ukryte'); history.replaceState(null, '', location.pathname); } };
   box.innerHTML = `<div class="info"><p><b>Wczytać postęp ${gdzie}?</b></p><p>Przerobione sekcje: ${ileSek(postep)}, ocenione pytania: ${Object.keys(postep.q || {}).length}. Połączy się z tym, co już tu jest, nic nie zniknie.</p>${zQR ? '<p>Jeśli uczysz się gdzie indziej na tym urządzeniu, na przykład w innej przeglądarce, anuluj. Otwórz tam Ustawienia i użyj przycisku „Zeskanuj kod”.</p>' : ''}${postep.nieznane ? '<p>Część zapisów dotyczy lekcji, które na drugim urządzeniu są w innej wersji. Żeby wczytać wszystko, odśwież stronę na obu urządzeniach i zeskanuj kod jeszcze raz.</p>' : ''}<div class="wiersz"><button class="btn" type="button" data-t>Tak, wczytaj</button><button class="btn drugi" type="button" data-n>Anuluj</button></div></div>`;
   box.querySelector('[data-n]').onclick = () => { box.innerHTML = ''; zamknij(); };
@@ -1560,6 +1611,13 @@ function polacz(inny) {
   const tOst = k => (k && P.l[k] && P.l[k].t) || 0;
   if (inny.ost && tOst(inny.ost) >= tOst(P.ost)) P.ost = inny.ost;
   zapiszP();
+  /* lekcje ukończone na drugim urządzeniu miały już tam swoją animację */
+  const n = wczytaj('pp-nagrody', {}), cala = (p, l) => postepLekcji(p.id, l) >= doPrzerobienia(l).length;
+  INDEKS.przedmioty.forEach(p => {
+    p.lekcje.forEach(l => { const k = p.id + '/' + l.slug; if ((inny.l || {})[k] && cala(p, l)) n[k] = n[k] || Date.now(); });
+    if (p.komplet && p.lekcje.length > 1 && p.lekcje.every(l => cala(p, l))) n[p.id] = n[p.id] || Date.now();
+  });
+  zapisz('pp-nagrody', n);
 }
 function rozwin(d) {
   const l = {};
