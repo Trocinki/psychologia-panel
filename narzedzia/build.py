@@ -504,12 +504,11 @@ def film_html(k, f):
     """Okładka filmu, przycisk i treść w tekście. Odtwarzanie: film.js. Bez skryptu zostaje obrazek i tekst."""
     t = round(f['sceny'][-1]['koniec'])
     czas = ' '.join(x for x in [f'{t // 60} min' if t >= 60 else '', f'{t % 60} s' if t % 60 else ''] if x)
-    n = len(f['sceny'])
     sceny = json.dumps([[s['nazwa'], s['koniec']] for s in f['sceny']], ensure_ascii=False, separators=(',', ':'))
     tekst = ''.join(f'<li><b>{E(s["nazwa"])}</b>{E(s["tekst"])}</li>' for s in f['sceny'] if s.get('tekst'))
     return f'''<figure class="film" data-film="{E(k)}" data-tytul="{E(f["tytul"])}" data-plik="../../filmy/{k}.mp4?v={f["skrot"]}" data-mb="{f["mb"]}" data-sceny="{E(sceny)}">
 <button type="button" class="film-start" aria-label="Obejrzyj film: {E(f["tytul"])}"><img src="../../filmy/{k}.jpg" alt="" width="1280" height="720" loading="lazy"><span class="film-graj">{ik('<path d="M8 5l11 7-11 7z"/>')}</span></button>
-<figcaption><b>{E(f["tytul"])}</b><p>{E(f["opis"])}</p><p class="film-dane">{czas}, {n} {pl_liczba(n, "scena", "sceny", "scen")}, z dźwiękiem. Po każdej scenie film czeka, aż klikniesz „Dalej”.</p></figcaption>
+<figcaption><b>{E(f["tytul"])}</b><p>{E(f["opis"])}</p><p class="film-dane">{czas}, z dźwiękiem</p></figcaption>
 <p class="film-zapis"><span class="film-zapisany" hidden>Zapisany, działa bez internetu.</span><button type="button" class="film-zapisz" hidden></button></p>
 <details><summary>Treść filmu w tekście</summary><ol>{tekst}</ol></details>
 </figure>'''

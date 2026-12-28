@@ -369,7 +369,7 @@ W lekcji wystarczy jeden pusty znacznik. Tytuł, opis, okładkę i odtwarzacz do
 ```
 
 - Filmy są opisane w `tresci/filmy.json`: tytuł, opis, sekunda okładki i sceny. Każda scena ma nazwę, czas końca w sekundach i `tekst`, czyli to, co film w niej mówi. Teksty są w lekcji pod filmem („Treść filmu w tekście”), więc podlegają kontroli tak samo jak lekcja.
-- Po każdej scenie film sam się zatrzymuje i czeka na „Dalej”. Koniec sceny musi wypadać na nieruchomym obrazie.
+- Film leci ciągiem i ma zwykły suwak. Kreski na suwaku to początki scen, a nazwa sceny pokazuje się przy przewijaniu.
 - Lekcja ma być zrozumiała także bez włączania filmu.
 - Pliki `filmy/<nazwa>.mp4` i `.jpg` wstawia wątek strony. Dopóki ich nie ma, film się nie pokazuje, a generator pisze ostrzeżenie.
 

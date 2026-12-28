@@ -1,82 +1,106 @@
 /* Filmy w lekcjach. Wczytywany tylko tam, gdzie lekcja ma <figure class="film">.
-   Film otwiera się w oknie, a po każdej scenie zatrzymuje się i czeka na „Dalej”.
+   Film otwiera się w oknie i leci ciągiem. Suwak przewija w dowolne miejsce, kreski na nim to początki scen.
    Film zapisany do oglądania bez internetu leży w osobnej pamięci „filmy-panel”: aktualizacja strony jej nie czyści. */
 (() => {
 'use strict';
 const PAMIEC = 'filmy-panel';
 const ik = d => `<svg class="ik" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
-const GRAJ = '<path d="M8 5l11 7-11 7z"/>', PAUZA = '<path d="M9 5v14M15 5v14"/>';
+const GRAJ = '<path d="M8 5l11 7-11 7z"/>', PAUZA = '<path d="M9 5v14M15 5v14"/>', ZNOWU = '<path d="M5 12a7 7 0 1 0 2.2-5.1M5 4v4h4"/>';
 const okno = document.createElement('dialog');
 okno.className = 'kino-okno';
-okno.innerHTML = `<div class="kino"><div class="kino-obraz"><video playsinline preload="metadata"></video><p class="kino-blad" role="alert" hidden></p></div>
-<div class="kino-pas"><button type="button" class="kino-b" data-k="zamknij" aria-label="Zamknij film">${ik('<path d="M6 6l12 12M18 6L6 18"/>')}</button>
-<p class="kino-scena" aria-live="polite"><b></b><span></span></p>
-<button type="button" class="kino-b" data-k="znowu" aria-label="Jeszcze raz ta scena">${ik('<path d="M5 12a7 7 0 1 0 2.2-5.1M5 4v4h4"/>')}<span>Jeszcze raz</span></button>
-<button type="button" class="kino-b" data-k="graj"></button>
-<button type="button" class="kino-b kino-dalej" data-k="dalej"><span>Dalej</span>${ik('<path d="M9 5l7 7-7 7"/>')}</button></div></div>`;
-const q = s => okno.querySelector(s), v = q('video'), b = k => q(`[data-k="${k}"]`);
-let sceny = [], nr = 0, czeka = false, klatka = 0;
+okno.innerHTML = `<div class="kino"><div class="kino-obraz"><video playsinline preload="auto"></video><p class="kino-blad" role="alert" hidden></p></div>
+<div class="kino-pas"><button type="button" class="kino-b" data-k="graj"></button>
+<div class="kino-suwak" role="slider" tabindex="0" aria-label="Przewijanie filmu" aria-valuemin="0"><div class="kino-tor"><div class="kino-bylo"></div></div><div class="kino-galka"></div><div class="kino-dymek" hidden><b></b><span></span></div></div>
+<p class="kino-czas"></p>
+<button type="button" class="kino-b" data-k="zamknij" aria-label="Zamknij film">${ik('<path d="M6 6l12 12M18 6L6 18"/>')}</button></div></div>`;
+const q = s => okno.querySelector(s), v = q('video'), b = k => q(`[data-k="${k}"]`), suwak = q('.kino-suwak'), dymek = q('.kino-dymek');
+let sceny = [], cel = null, ciagne = false, gralo = false, klatka = 0;
 
-const poczatek = i => i ? sceny[i - 1][1] + .03 : 0;
-const koniec = i => i === sceny.length - 1 ? Math.min(sceny[i][1], v.duration || Infinity) - .06 : sceny[i][1] - .1;
-const ostatnia = () => nr === sceny.length - 1;
+const dlugosc = () => v.duration || sceny.at(-1)?.[1] || 1;
+const teraz = () => cel ?? v.currentTime;
+const zegar = t => { t = Math.floor(t + .05); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
+const scena = t => (sceny.find(s => t < s[1]) || sceny.at(-1) || [''])[0];
+const koniec = () => teraz() >= dlugosc() - .15;
 function rysuj() {
-  q('.kino-scena b').textContent = sceny[nr][0];
-  q('.kino-scena span').textContent = `${nr + 1} z ${sceny.length}`;
-  okno.classList.toggle('czeka', czeka);
-  const gra = !v.paused;
-  b('graj').innerHTML = ik(gra ? PAUZA : GRAJ);
-  b('graj').setAttribute('aria-label', gra ? 'Pauza' : 'Odtwórz');
-  b('graj').disabled = czeka;
-  const napis = czeka && ostatnia() ? 'Koniec' : 'Dalej';
-  b('dalej').firstElementChild.textContent = napis;
-  b('dalej').setAttribute('aria-label', napis === 'Koniec' ? 'Koniec, wróć do lekcji' : 'Dalej, następna scena');
+  const d = Math.round(dlugosc()), t = koniec() ? d : teraz();
+  suwak.style.setProperty('--ile', Math.min(1, t / dlugosc()));
+  suwak.setAttribute('aria-valuemax', d);
+  suwak.setAttribute('aria-valuenow', Math.round(t));
+  suwak.setAttribute('aria-valuetext', `${zegar(t)} z ${zegar(d)}, ${scena(t)}`);
+  const napis = `${zegar(t)} / ${zegar(d)}`;
+  if (q('.kino-czas').textContent !== napis) q('.kino-czas').textContent = napis;
 }
-function pilnuj() {
-  cancelAnimationFrame(klatka);
-  if (v.paused) return;
-  if (v.currentTime >= koniec(nr)) return stop();
-  klatka = requestAnimationFrame(pilnuj);
+function przycisk() {
+  const gra = ciagne ? gralo : !v.paused, stan = gra ? 'Pauza' : koniec() ? 'Obejrzyj jeszcze raz' : 'Odtwórz';
+  if (b('graj').getAttribute('aria-label') === stan) return;
+  b('graj').innerHTML = ik(gra ? PAUZA : koniec() ? ZNOWU : GRAJ);
+  b('graj').setAttribute('aria-label', stan);
 }
-function stop() {
-  czeka = true; v.pause();
-  /* wolniejszy telefon potrafi przeskoczyć koniec sceny i pokazać już następną: dlatego zawsze ustaw właściwą klatkę */
-  if (!ostatnia()) v.currentTime = koniec(nr);
-  rysuj();
-  if (okno.open) b('dalej').focus({ preventScroll: true });
+function petla() { cancelAnimationFrame(klatka); rysuj(); if (!v.paused && okno.open) klatka = requestAnimationFrame(petla); }
+/* przeglądarka szuka jednego miejsca naraz: podczas ciągnięcia pamiętamy tylko ostatnie */
+function przewin(t) {
+  cel = Math.max(0, Math.min(t, dlugosc() - .05));
+  if (!v.seeking) v.currentTime = cel;
+  rysuj(); przycisk();
 }
-function graj(od) {
-  czeka = false; q('.kino-blad').hidden = true;
-  if (od != null) v.currentTime = od;
+v.onseeked = () => { if (cel != null && Math.abs(v.currentTime - cel) > .04) v.currentTime = cel; else { cel = null; rysuj(); przycisk(); } };
+function graj() {
+  q('.kino-blad').hidden = true;
+  if (koniec()) przewin(0);
   const p = v.play();
-  if (p) p.catch(e => { if (e.name !== 'AbortError') rysuj(); });
-  rysuj();
+  if (p) p.catch(() => przycisk());
 }
-function dalej() {
-  if (ostatnia()) { if (czeka) okno.close(); else { v.currentTime = koniec(nr); stop(); } return; }
-  nr++; graj(poczatek(nr));
+const przelacz = () => v.paused ? graj() : v.pause();
+
+/* na telefonie trzymanym pionowo film jest obrócony, więc suwak biegnie na ekranie z góry na dół */
+function miejsce(e) {
+  const r = q('.kino-tor').getBoundingClientRect(), u = r.height > r.width ? (e.clientY - r.top) / r.height : (e.clientX - r.left) / r.width;
+  return Math.max(0, Math.min(1, u));
 }
-const przelacz = () => { if (czeka) return; v.paused ? graj() : v.pause(); };
-b('dalej').onclick = dalej;
-b('znowu').onclick = () => graj(poczatek(nr));
+function pokazDymek(u) {
+  const t = u * dlugosc();
+  dymek.hidden = false; dymek.style.setProperty('--gdzie', u);
+  dymek.firstElementChild.textContent = scena(t); dymek.lastElementChild.textContent = zegar(t);
+}
+suwak.addEventListener('pointerdown', e => {
+  if (e.button) return;
+  suwak.setPointerCapture(e.pointerId);
+  gralo = !v.paused; ciagne = true; v.pause();
+  suwak.classList.add('ciagne');
+  const u = miejsce(e); przewin(u * dlugosc()); pokazDymek(u);
+});
+suwak.addEventListener('pointermove', e => {
+  if (ciagne) { const u = miejsce(e); przewin(u * dlugosc()); pokazDymek(u); }
+  else if (e.pointerType === 'mouse') pokazDymek(miejsce(e));
+});
+function pusc() {
+  if (!ciagne) return;
+  ciagne = false; suwak.classList.remove('ciagne'); dymek.hidden = true;
+  if (gralo && !koniec()) graj(); else przycisk();
+}
+suwak.addEventListener('pointerup', pusc);
+suwak.addEventListener('pointercancel', pusc);
+suwak.addEventListener('lostpointercapture', pusc);
+suwak.addEventListener('pointerleave', () => { if (!ciagne) dymek.hidden = true; });
+
 b('graj').onclick = przelacz;
 b('zamknij').onclick = () => okno.close();
-v.onclick = () => czeka ? dalej() : przelacz();
-v.onplay = () => { rysuj(); pilnuj(); };
-v.onpause = rysuj;
-v.ontimeupdate = () => { if (!v.paused && v.currentTime >= koniec(nr)) stop(); };
-v.onended = () => { if (!czeka) stop(); };
+v.onclick = przelacz;
+v.onplay = () => { przycisk(); petla(); };
+v.onpause = v.onended = () => { rysuj(); przycisk(); };
+v.ondurationchange = rysuj;
 v.onerror = () => {
   if (!okno.open || !v.getAttribute('src')) return;
   const p = q('.kino-blad'); p.hidden = false;
   p.textContent = navigator.onLine ? 'Nie udało się wczytać filmu. Zamknij okno i spróbuj jeszcze raz.' : 'Bez internetu działają tylko filmy zapisane wcześniej. Treść filmu jest też w tekście pod obrazkiem.';
 };
-/* w ukrytej karcie nie widać zatrzymania, a dźwięk leciałby dalej */
+/* w ukrytej karcie dźwięk leciałby dalej */
 document.addEventListener('visibilitychange', () => { if (document.hidden && !v.paused) v.pause(); });
 okno.addEventListener('close', () => { v.pause(); cancelAnimationFrame(klatka); document.documentElement.classList.remove('kino-gra'); });
 okno.addEventListener('keydown', e => {
-  if (e.key === 'ArrowRight') { e.preventDefault(); dalej(); }
-  else if (e.key === 'ArrowLeft') { e.preventDefault(); graj(poczatek(nr)); }
+  const skok = { ArrowRight: 5, ArrowUp: 5, ArrowLeft: -5, ArrowDown: -5, PageUp: 30, PageDown: -30 }[e.key];
+  if (skok) { e.preventDefault(); przewin(teraz() + skok); }
+  else if (e.key === 'Home' || e.key === 'End') { e.preventDefault(); przewin(e.key === 'End' ? dlugosc() : 0); }
   else if (e.key === ' ' && !e.target.closest('button')) { e.preventDefault(); przelacz(); }
 });
 
@@ -112,12 +136,13 @@ for (const f of document.querySelectorAll('.film')) {
     if (!okno.isConnected) document.body.append(okno);
     okno.setAttribute('aria-label', 'Film: ' + f.dataset.tytul);
     /* ten sam film otwarty drugi raz zaczyna tam, gdzie był przerwany */
-    if (dotad !== zrodlo || v.getAttribute('src') !== zrodlo) { sceny = JSON.parse(f.dataset.sceny); nr = 0; v.poster = f.querySelector('img').src; v.src = zrodlo; dotad = zrodlo; czeka = false; }
-    else if (czeka && ostatnia()) { nr = 0; v.currentTime = 0; czeka = false; }
+    if (dotad !== zrodlo || v.getAttribute('src') !== zrodlo) {
+      sceny = JSON.parse(f.dataset.sceny); cel = null; v.poster = f.querySelector('img').src; v.src = zrodlo; dotad = zrodlo;
+      q('.kino-tor').style.setProperty('--kreski', sceny.slice(0, -1).map(s => { const x = s[1] / sceny.at(-1)[1] * 100; return `linear-gradient(90deg,transparent calc(${x}% - 1px),#1c1613 calc(${x}% - 1px) calc(${x}% + 1px),transparent calc(${x}% + 1px))`; }).join(','));
+    }
     document.documentElement.classList.add('kino-gra');
-    okno.showModal();
-    if (czeka) rysuj(); else graj();
-    b(czeka ? 'dalej' : 'graj').focus({ preventScroll: true });
+    okno.showModal(); rysuj(); przycisk(); graj();
+    b('graj').focus({ preventScroll: true });
   };
 }
 })();
