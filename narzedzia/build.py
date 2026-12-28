@@ -810,7 +810,7 @@ class Budowa:
             ('ksiazka', 'Podkreślone pojęcia', 'Najedź albo stuknij, żeby zobaczyć definicję. Wszystkie pojęcia przedmiotu są na osobnej stronie z wyszukiwarką.'),
             *([('zamkniete', 'Pytania zamknięte', 'Zwinięty pasek na końcu niektórych sekcji. Po wyborze odpowiedzi od razu widać, czy jest dobra i dlaczego. To szybki sprawdzian: nie liczy się do postępu ani nie wraca w powtórkach.')] if any(l['zamkniete'] for p in self.przedmioty for l in p['lekcje']) else []),
             ('tabela', 'Tabele z zasłoniętymi polami', 'Najpierw odpowiedz w myślach, potem kliknij pole. „Odsłoń wszystko” pokazuje całą tabelę.'),
-            ('powtorka', 'Powtórka na dziś', 'Najwyżej 10 pytań dziennie z lekcji, które już znasz. Strona sama wybiera, co i kiedy wraca. Przerwa niczego nie psuje, bo porcja zawsze jest tak samo mała.'),
+            ('powtorka', 'Powtórka na dziś', 'Najwyżej 10 pytań dziennie z lekcji, które już znasz. Trudne wracają jeszcze w tej samej sesji, a potem następnego dnia. Przerwa niczego nie psuje, bo porcja zawsze jest tak samo mała.'),
             ('pytanie', 'Sprawdź się', 'Wszystkie pytania z przedmiotu naraz, kiedy masz ochotę. Nieobowiązkowe.'),
             ('skupienie', 'Tryb skupienia', 'Chowa menu i spis treści, zostaje sam tekst. Wyjście klawiszem Esc albo przyciskiem w rogu.'),
             ('widmo', 'Wygaszone pozycje', 'To zagadnienia z wymagań, których jeszcze tu nie ma: lekcja powstaje albo brakuje do niej materiałów. Nie liczą się do postępu, ale trzeba ich poszukać gdzie indziej.'),
@@ -913,7 +913,7 @@ class Budowa:
         npoj = len(p['pojecia'])
         abc = ''.join(f'<a href="#{lp(i, z)}">{z}</a>' for i, z in enumerate(grupy))
         bloki = ''.join(f'<section class="lit" id="{lp(i, z)}"><h2>{z}</h2><dl>' + ''.join(
-            f'<div id="p-{E(k)}"><dt>{E(v["termin"])}</dt><dd>{E(v["definicja"])}<a class="skad" href="{v["lekcja"]}.html">{self.symbol(p, v["lekcja"])}{E(v["krotki"])}</a></dd></div>' for k, v in poz) + '</dl></section>' for i, (z, poz) in enumerate(grupy.items()))
+            f'<div id="p-{E(k)}"><dt>{E(v["termin"])}</dt><dd>{E(v["definicja"])}<a class="z-lekcji" href="{v["lekcja"]}.html">{self.symbol(p, v["lekcja"])}{E(v["krotki"])}</a></dd></div>' for k, v in poz) + '</dl></section>' for i, (z, poz) in enumerate(grupy.items()))
         lead = f'<span class="pelna">{E(p["nazwa"])}, </span>{npoj} {pl_liczba(npoj, "definicja", "definicje", "definicji")}'
         tresc = f'''<div class="strona">
 {self.okladka('Pojęcia', lead, self.cofnij_do(p), self.symbol(p))}
@@ -928,7 +928,7 @@ class Budowa:
 {self.okladka('Sprawdź się', 'Same pytania, bez tekstu lekcji. Nieobowiązkowe.', self.cofnij_do(p), self.symbol(p))}
 <div class="pol">
 <section class="karta panel-d">{ik(IK['powtorka'], 'ik d')}<h2>Powtórka na dziś</h2><p>Pytania, które warto dziś odświeżyć, z różnych przedmiotów. Trudne wracają szybciej, dobrze znane rzadziej.</p><p class="licz" id="ile-powtorka"></p><a class="btn" href="../../powtorka.html">Przejdź do powtórki</a></section>
-<section class="karta panel-d">{ik(IK['pytanie'], 'ik d')}<h2>Własny zestaw</h2><p>Pytania z tego przedmiotu w losowej kolejności. Oceny zapisują się tak samo jak w lekcjach.</p><div id="quiz-ustawienia"></div></section>
+<section class="karta panel-d">{ik(IK['pytanie'], 'ik d')}<h2>Własny zestaw</h2><p>Pytania z tego przedmiotu w losowej kolejności. Trudne wracają jeszcze w tej samej sesji. Zapisuje się pierwsza ocena danego dnia.</p><div id="quiz-ustawienia"></div></section>
 </div>
 <div id="quiz"></div>
 </div>'''
@@ -943,7 +943,7 @@ class Budowa:
 <div id="powtorka"></div>
 <section class="karta ukryte" id="powtorka-tematy"><h2>Najsłabsze tematy</h2><p class="maly">Według ostatniej oceny każdego pytania. Kliknij, żeby wrócić do lekcji.</p><ul></ul></section>
 </div>
-<p class="maly powtorka-uwagi">Najwyżej 10 pytań dziennie. Po przerwie nic się nie nawarstwia: następnego dnia też czeka najwyżej jedna porcja. Po ostatnim terminie przedmiotu jego pytania przestają wracać.</p>
+<p class="maly powtorka-uwagi">Najwyżej 10 pytań dziennie. „Nie wiem” wraca po kilku innych pytaniach, a „Prawie” na końcu sesji. O tym, za ile dni pytanie wróci, decyduje pierwsza odpowiedź danego dnia. Po przerwie nic się nie nawarstwia: następnego dnia też czeka najwyżej jedna porcja. Po ostatnim terminie przedmiotu jego pytania przestają wracać.</p>
 </div>'''
         akt = [p for p in self.przedmioty if p['id'] in aktywne]
         self.strona('powtorka.html', 'Powtórka na dziś', tresc, 'powtorka', 'start',

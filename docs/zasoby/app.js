@@ -321,7 +321,9 @@ const dataPL = s => { const [r, m, d] = s.split('-'); return `${+d}.${m}.${r}`; 
    Prosta zasada zamiast rozbudowanego algorytmu: „Nie wiem” wraca jutro, „Prawie” po 2 dniach
    (albo po połowie poprzedniego odstępu), „Wiem” po 3 dniach, a potem po coraz dłuższej przerwie (x2,2, najwyżej 60 dni).
    Przed kolokwium odstęp nie może być dłuższy niż połowa czasu, który do niego został.
-   Po ostatnim terminie przedmiotu jego pytania przestają wracać. */
+   Po ostatnim terminie przedmiotu jego pytania przestają wracać.
+   W „Powtórce na dziś” i „Sprawdź się” trudne pytanie wraca też w tej samej sesji (odpytuj). O odstępie decyduje
+   wtedy pierwsza odpowiedź danego dnia: późniejsza pokazuje tylko, że coś pamięta się od kilku minut. */
 const TERMINY = daneJSON('terminy-dane') || {}; // {przedmiot: [daty]} – tylko przedmioty z bieżącego semestru
 const PORCJA = 10;
 const dzien = ts => { const d = new Date(ts); return Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); };
@@ -349,6 +351,13 @@ function kiedyWraca(k) {
   if (!r || t === null) return null;
   const od = dzien(r[1]);
   return od + Math.min(odstepZapisany(r), Math.max(1, Math.ceil((t - od) / 2)));
+}
+/* ocenione już dzisiaj: kolejne odpowiedzi w sesji nie zmieniają oceny ani odstępu */
+const ocenioneDzis = k => { const r = czytajP().q[k]; return !!r && dzien(r[1]) === dzien(Date.now()); };
+/* za ile dni wróci pytanie ocenione dzisiaj; null = już nie wróci */
+function wrociOcenione(k) {
+  const t = terminPrzedmiotu(k.split('/')[0]), kiedy = kiedyWraca(k);
+  return kiedy === null || kiedy > t ? null : kiedy - dzien(Date.now());
 }
 /* za ile dni wróci pytanie po danej ocenie; null = już nie wróci */
 function wrociZa(k, ocena, przed) {
@@ -827,8 +836,9 @@ function stronaLekcji() {
 
 /* pytanie: pole odpowiedzi, Sprawdź, Pomiń z potwierdzeniem, samoocena
    ODP = zapisane odpowiedzi; null w trybie „Sprawdź się”, gdzie wpisany tekst nie jest zapisywany
-   miejsce = element na samoocenę poza kartą; wtedy na przyciskach widać też, kiedy pytanie wróci */
-function przygotujPytanie(q, klucz, ODP, poOcenie, miejsce) {
+   miejsce = element na samoocenę poza kartą; wtedy na przyciskach widać też, kiedy pytanie wróci
+   sesja = {powrot: pytanie wróciło w tej sesji, kiedy(ocena): „za chwilę”, „na koniec” albo ''} */
+function przygotujPytanie(q, klucz, ODP, poOcenie, miejsce, sesja) {
   const odp = q.querySelector('.odpowiedz');
   if (!odp) return;
   const pyt = document.createElement('div'); pyt.className = 'pyt';
@@ -854,8 +864,9 @@ function przygotujPytanie(q, klucz, ODP, poOcenie, miejsce) {
   const ocena = wybrana => {
     let box = gdzie.querySelector('.ocena');
     if (!box) { box = el(`<div class="ocena"><p>Jak poszło?</p><div class="oceny" role="group" aria-label="Jak poszło?">${OCENY.map((n, o) => {
-      const za = miejsce && wrociZa(klucz, o, przed);
-      return `<button type="button" data-o="${o}" aria-pressed="false">${za ? `<b>${n}</b><span>wróci ${kiedySlownie(za)}</span>` : n}</button>`;
+      const za = sesja && (ocenioneDzis(klucz) ? wrociOcenione(klucz) : wrociZa(klucz, o, przed));
+      const kiedy = sesja ? [sesja.kiedy(o), za ? kiedySlownie(za) : ''].filter(Boolean).join(' i ') : '';
+      return `<button type="button" data-o="${o}" aria-pressed="false">${kiedy ? `<b>${n}</b><span>wróci ${kiedy}</span>` : n}</button>`;
     }).join('')}</div></div>`); gdzie.append(box); }
     if (wybrana == null) return;
     box.querySelectorAll('[data-o]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.o === wybrana));
@@ -867,7 +878,7 @@ function przygotujPytanie(q, klucz, ODP, poOcenie, miejsce) {
     q.classList.toggle('pokazane', s === 'pokaz');
     if (s === 'pytaj') {
       const r = P.q[klucz];
-      ster.innerHTML = `<div class="wiersz"><button class="btn" type="button" data-a="pokaz">Sprawdź</button><button class="btn drugi" type="button" data-a="pomin">Pomiń</button>${r ? `<span class="maly">Ostatnio: ${OCENY[r[0]]}</span>` : ''}</div>`;
+      ster.innerHTML = `<div class="wiersz"><button class="btn" type="button" data-a="pokaz">Sprawdź</button><button class="btn drugi" type="button" data-a="pomin">Pomiń</button>${r && !sesja?.powrot ? `<span class="maly">Ostatnio: ${OCENY[r[0]]}</span>` : ''}</div>`;
       gdzie.querySelector('.ocena')?.remove();
     }
     if (s === 'pomin') ster.innerHTML = `<div class="ostrzezenie"><p>Na pewno? Nawet nieudana próba sprawia, że poprawną odpowiedź lepiej się potem pamięta.</p><div class="wiersz"><button class="btn" type="button" data-a="pytaj">Spróbuję</button><button class="btn drugi" type="button" data-a="pokaz">Tak, pokaż</button></div></div>`;
@@ -876,7 +887,7 @@ function przygotujPytanie(q, klucz, ODP, poOcenie, miejsce) {
   const klik = e => {
     const a = e.target.closest('[data-a]'), o = e.target.closest('[data-o]');
     if (a) { plynnie(q, () => stan(a.dataset.a)); (a.dataset.a === 'pokaz' ? gdzie.querySelector('.ocena button') : a.dataset.a === 'pytaj' ? ta : ster.querySelector('button'))?.focus({ preventScroll: true }); }
-    if (o) { zapiszOcene(klucz, +o.dataset.o, przed); if (!miejsce) plynnie(q, () => ocena(+o.dataset.o)); poOcenie && poOcenie(+o.dataset.o); }
+    if (o) { if (!sesja || !ocenioneDzis(klucz)) zapiszOcene(klucz, +o.dataset.o, przed); if (!miejsce) plynnie(q, () => ocena(+o.dataset.o)); poOcenie && poOcenie(+o.dataset.o); }
   };
   q.addEventListener('click', klik);
   if (miejsce) miejsce.addEventListener('click', klik);
@@ -1226,7 +1237,7 @@ function stronaSprawdz() {
     const pol = $('.pol'); pol.classList.add('ukryte');
     odpytuj(box, potasuj(lista().slice()), null, (wyniki, ile) => {
       box.innerHTML = `<div class="karta panel-d" style="margin-top:16px"><h2>Podsumowanie</h2>
-        <p>Odpowiedziano na ${wyniki.length} z ${ile} pytań.</p>${wynikiHTML(wyniki)}
+        <p>Odpowiedziano na ${wyniki.length} z ${ile} pytań. Wynik pokazuje pierwsze odpowiedzi, bez powrotów.</p>${wynikiHTML(wyniki)}
         <div class="wiersz"><button class="btn" type="button" id="znowu">Jeszcze raz</button><a class="btn drugi" href="${ROOT}${D.przedmiotUrl}">Wróć do przedmiotu</a></div></div>`;
       box.querySelector('#znowu').onclick = () => { box.innerHTML = ''; pol.classList.remove('ukryte'); rysujUst(); };
     });
@@ -1234,25 +1245,34 @@ function stronaSprawdz() {
 }
 const potasuj = t => { for (let j = t.length - 1; j > 0; j--) { const k = Math.floor(Math.random() * (j + 1)); [t[j], t[k]] = [t[k], t[j]]; } return t; };
 const wynikiHTML = w => `<div class="qz-wynik">${[2, 1, 0].map(o => `<span>${OCENY[o]}: <b>${w.filter(x => x === o).length}</b></span>`).join('')}</div>`;
-/* pytania jedno po drugim: wspólne dla „Sprawdź się” i „Powtórki na dziś” */
+/* pytania jedno po drugim: wspólne dla „Sprawdź się” i „Powtórki na dziś”.
+   „Nie wiem” wraca po czterech innych pytaniach (albo na końcu, gdy zostało ich mniej), „Prawie” raz na końcu sesji,
+   razem najwyżej trzy powroty jednego pytania. Do wyniku, licznika i limitu dnia liczy się tylko pierwsza odpowiedź */
+const POWROTY = 3, PRZERWA = 4;
 const WYGLAD = daneJSON('wyglad') || { kolory: {}, symbole: {} };
 const kolorPrzedmiotu = klucz => 'kol-' + (WYGLAD.kolory[klucz.split('/')[0]] || 'piasek');
-function odpytuj(box, kolejka, poOcenie, naKoniec) {
-  let i = 0; const wyniki = [];
-  const koniec = () => { H.classList.remove('odpytuje'); scrollTo({ top: 0, behavior: 'instant' }); naKoniec(wyniki, kolejka.length); };
+function odpytuj(box, pytania, poOcenie, naKoniec) {
+  const ile = pytania.length, wyniki = [], kolejka = pytania.map(q => ({ q, powroty: 0, prawie: false }));
+  let dalej = false, przybylo = false;
+  const koniec = () => { H.classList.remove('odpytuje'); scrollTo({ top: 0, behavior: 'instant' }); naKoniec(wyniki, ile); };
+  const wroci = (x, o) => x.powroty < POWROTY && (o === 0 || (o === 1 && !x.prawie));
   function pokaz() {
-    if (i >= kolejka.length) return koniec();
-    const q = kolejka[i];
-    box.innerHTML = `<div class="sku ${kolorPrzedmiotu(q.klucz)}${i ? ' dalej' : ''}">
-      <div class="sku-g"><button type="button" class="wstecz" id="zakoncz">‹ Zakończ</button><div class="okl-p"><span class="odc" aria-hidden="true">${kolejka.map((x, j) => `<i${j < i ? ' class="z"' : ''}></i>`).join('')}</span><span>Pytanie ${i + 1} z ${kolejka.length}</span></div></div>
-      <div class="karta fisz" tabindex="-1"><p class="skad">${WYGLAD.symbole[q.klucz.split('#')[0]] || ''}<span>${esc(q.krotki)}</span>${q.podstawa ? '<span class="plakietka-zakres">podstawa, poza wymaganiami</span>' : ''}</p>
+    if (!kolejka.length) return koniec();
+    const x = kolejka.shift(), q = x.q, n = wyniki.length;
+    const licznik = !x.powroty ? `Pytanie ${n + 1} z ${ile}` : n < ile ? `Za Tobą ${n} z ${ile}` : `Do utrwalenia: ${kolejka.length + 1}`;
+    box.innerHTML = `<div class="sku ${kolorPrzedmiotu(q.klucz)}${dalej ? ' dalej' : ''}${przybylo ? ' przybylo' : ''}">
+      <div class="sku-g"><button type="button" class="wstecz" id="zakoncz">‹ Zakończ</button><div class="okl-p">${ile > 20 ? `<span class="pasek" aria-hidden="true"><i style="width:${100 * n / ile}%"></i></span>` : `<span class="odc" aria-hidden="true">${pytania.map((_, j) => `<i${j < n ? ' class="z"' : ''}></i>`).join('')}</span>`}<span>${licznik}</span></div></div>
+      <div class="karta fisz" tabindex="-1"><p class="z-lekcji">${WYGLAD.symbole[q.klucz.split('#')[0]] || ''}<span>${esc(q.krotki)}</span>${x.powroty ? '<span class="znowu">Jeszcze raz</span>' : ''}${q.podstawa ? '<span class="plakietka-zakres">podstawa, poza wymaganiami</span>' : ''}</p>
         <div class="pytanie" id="${esc(q.id)}">${q.pyt}<div class="odpowiedz">${q.odp}<p class="maly" style="margin-top:12px"><a href="${ROOT}${q.url}#${esc(q.id)}">Pokaż to pytanie w lekcji</a></p></div></div></div>
       <div class="sku-ocena"></div></div>`;
     przygotujPytanie(box.querySelector('.pytanie'), q.klucz, null, o => {
-      wyniki.push(o); poOcenie && poOcenie(o);
-      i++; pokaz();
-      if (i < kolejka.length) { scrollTo({ top: 0, behavior: 'instant' }); box.querySelector('.fisz').focus({ preventScroll: true }); }
-    }, box.querySelector('.sku-ocena'));
+      przybylo = !x.powroty; dalej = true;
+      if (przybylo) { wyniki.push(o); poOcenie && poOcenie(o); }
+      if (wroci(x, o)) kolejka.splice(o === 0 ? PRZERWA : kolejka.length, 0, { q, powroty: x.powroty + 1, prawie: x.prawie || o === 1 });
+      const jest = kolejka.length;
+      pokaz();
+      if (jest) { scrollTo({ top: 0, behavior: 'instant' }); box.querySelector('.fisz').focus({ preventScroll: true }); }
+    }, box.querySelector('.sku-ocena'), { powrot: x.powroty > 0, kiedy: o => !wroci(x, o) ? '' : o === 0 ? 'za chwilę' : 'na koniec' });
     box.querySelector('#zakoncz').onclick = koniec;
   }
   H.classList.add('odpytuje'); scrollTo({ top: 0, behavior: 'instant' });

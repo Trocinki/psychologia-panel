@@ -673,10 +673,11 @@ html.skupienie .wyjdz-skupienie .ik{width:18px;height:18px}
 .lit dl>div:target{background:var(--k1);margin-inline:-14px;padding-inline:14px;border-radius:14px}
 .lit dt{font-family:var(--fh);font-weight:var(--fw);font-size:19px;line-height:1.35}
 .lit dd{margin:0}
-.skad{display:flex;gap:10px;align-items:center;font-size:15px;color:var(--mute)}
-.lit .skad{width:fit-content;min-height:32px;margin-top:6px}
-.skad .sym{width:36px;stroke-width:3}
-.lit .skad .sym{width:26px;stroke-width:4}
+/* .z-lekcji: symbol i nazwa lekcji przy pytaniu lub pojęciu; .skad to osobny przycisk ze źródłem */
+.skad,.z-lekcji{display:flex;gap:10px;align-items:center;font-size:15px;color:var(--mute)}
+.lit .z-lekcji{width:fit-content;min-height:32px;margin-top:6px}
+.z-lekcji .sym{width:36px;stroke-width:3}
+.lit .z-lekcji .sym{width:26px;stroke-width:4}
 @media (max-width:760px){
   .lit{grid-template-columns:minmax(0,1fr);gap:8px;margin-top:18px}
   .lit h2{width:52px;height:46px;line-height:46px;font-size:26px;border-radius:14px}
@@ -761,8 +762,11 @@ html.odpytuje .pol{display:block;margin-top:0}
 .sku-g{display:flex;gap:20px;align-items:center}
 .sku .wstecz{background:var(--pole);flex:none}
 .fisz{padding:34px 38px;border-radius:28px}
-.fisz .skad{margin:0 0 20px}
+.fisz .z-lekcji{flex-wrap:wrap;margin:0 0 20px}
+.sku-g .pasek{flex:1;height:9px;background:var(--k2)}
+.sku-g .pasek i{background:var(--ki)}
 .fisz .plakietka-zakres{margin:0}
+.fisz .znowu{font:600 13px/1 var(--fb);padding:6px 10px;border-radius:99px;background:var(--k2);color:var(--tekst);white-space:nowrap}
 .fisz .pytanie{margin:0;padding:0;background:none;box-shadow:none}
 .fisz .pyt{font-size:27px;line-height:1.3;margin-bottom:20px}
 .fisz .odpowiedz{padding-top:20px;font-size:1.05em}
@@ -894,7 +898,7 @@ html:not(.gora-schowana) .do-celu{top:86px}
   .zamk.dalej:not(.duch){animation-delay:.07s}
   .sku.dalej{animation:none}
   @keyframes zprawej{from{opacity:0;transform:translateX(14px)}}
-  .sku.dalej .odc i.z:not(:has(+i.z)){animation:segment .5s ease}
+  .sku.przybylo .odc i.z:not(:has(+i.z)){animation:segment .5s ease}
   @keyframes segment{from{opacity:.3}}
   .zamk-odp button{transition:box-shadow .2s,background-color .2s}
   .zamk:not(.duch) .zamk-odp .wybrane .zn{animation:pyk .34s cubic-bezier(.3,1.6,.5,1)}
