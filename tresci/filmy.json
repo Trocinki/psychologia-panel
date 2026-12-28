@@ -1,0 +1,170 @@
+{
+ "szczur": {
+  "tytul": "Jak lęk staje się popędem",
+  "opis": "Przykładowy eksperyment do teorii Dollarda i Millera: szczur, brzęczyk i dźwignia.",
+  "plakat": 9.5,
+  "sceny": [
+   {
+    "nazwa": "Skrzynka",
+    "koniec": 5
+   },
+   {
+    "nazwa": "Części skrzynki",
+    "koniec": 11.8,
+    "tekst": "W skrzynce jest brzęczyk, przegroda i podłoga z metalowych prętów. Na początku dźwięk brzęczyka jest dla szczura obojętny."
+   },
+   {
+    "nazwa": "Etap 1: brzęczyk i prąd",
+    "koniec": 23.4,
+    "tekst": "Brzęczyk i prąd włączają się razem. Szczur miota się, aż przeskoczy przegrodę. Dźwięk i prąd się wyłączają. Nagrodą jest koniec bólu."
+   },
+   {
+    "nazwa": "Etap 1: kolejne próby",
+    "koniec": 33.2,
+    "tekst": "Z każdą próbą szczur skacze szybciej. Uczy się dwóch rzeczy: bać się brzęczyka i skakać."
+   },
+   {
+    "nazwa": "Pytanie",
+    "koniec": 44.8,
+    "tekst": "Etap 2. Od teraz prądu już nie ma ani razu. Zabrzmi sam brzęczyk. Co zrobi szczur?"
+   },
+   {
+    "nazwa": "Etap 2: sam brzęczyk",
+    "koniec": 59.0,
+    "tekst": "Szczur nadal skacze, choć prądu nie ma. Napędza go lęk przed samym dźwiękiem. Skok wyłącza dźwięk i lęk słabnie. To jest nagroda."
+   },
+   {
+    "nazwa": "Etap 3: skok nie działa",
+    "koniec": 69.4,
+    "tekst": "Na przegrodzie jest teraz dźwignia. Skok już nie wyłącza dźwięku. Szczur skacze w tę i z powrotem."
+   },
+   {
+    "nazwa": "Etap 3: dźwignia",
+    "koniec": 82.2,
+    "tekst": "Szczur przypadkiem naciska dźwignię i robi się cicho. Po kolejnych próbach naciska ją od razu. Lęk nauczył go nowej reakcji."
+   },
+   {
+    "nazwa": "Wniosek",
+    "koniec": 93.7,
+    "tekst": "Lęk jest wyuczoną reakcją: budzi go sam dźwięk. Lęk jest też wyuczonym popędem: pobudza do działania."
+   }
+  ]
+ },
+ "golebie": {
+  "tytul": "Kiedy spada ziarno?",
+  "opis": "Rozkłady wzmocnień Skinnera na przykładzie gołębia, który dziobie w krążek.",
+  "plakat": 20,
+  "sceny": [
+   {
+    "nazwa": "Gołąb w skrzynce",
+    "koniec": 6
+   },
+   {
+    "nazwa": "Rozkład ciągły",
+    "koniec": 31,
+    "tekst": "Rozkład wzmocnień to reguła. Mówi, kiedy zachowanie jest wzmacniane. Zachowanie to dziobanie w krążek, a wzmocnienie to ziarno. W rozkładzie ciągłym ziarno spada po każdym dziobnięciu."
+   },
+   {
+    "nazwa": "Dwa pytania, cztery nazwy",
+    "koniec": 69.4,
+    "tekst": "Cztery inne rozkłady wzmacniają tylko niektóre dziobnięcia. Pytanie 1: co się liczy, czas czy dziobnięcia? Pytanie 2: czy zawsze tyle samo? Dwie odpowiedzi dają nazwę rozkładu."
+   },
+   {
+    "nazwa": "Stałe odstępy czasowe",
+    "koniec": 111.8,
+    "tekst": "Ziarno daje pierwsze dziobnięcie po 5 sekundach. Wcześniejsze nic nie dają. Po ziarnie jest pauza, potem coraz szybsze dziobanie (spoza zajęć). Przykład: zaglądanie do skrzynki, gdy listonosz przychodzi zawsze w południe."
+   },
+   {
+    "nazwa": "Zmienne odstępy czasowe",
+    "koniec": 150.7,
+    "tekst": "Ziarno daje pierwsze dziobnięcie po czasie, który się zmienia, średnio po 5 sekundach. Ziarno może być gotowe w każdej chwili, więc tempo jest równe. Przykład: sprawdzanie, czy przyszła wiadomość."
+   },
+   {
+    "nazwa": "Stałe proporcje",
+    "koniec": 186.3,
+    "tekst": "Ziarno daje zawsze co piąte dziobnięcie. Im szybsze dziobanie, tym szybciej spada ziarno. Po ziarnie jest krótka pauza, potem szybka seria (spoza zajęć). Przykład: praca na akord, czyli zapłata od sztuki."
+   },
+   {
+    "nazwa": "Zmienne proporcje",
+    "koniec": 218.7,
+    "tekst": "Ziarno daje średnio co piąte dziobnięcie i nie wiadomo które. Każde następne może dać ziarno, więc tempo jest szybkie i równe (spoza zajęć). Przykład: automat do gry."
+   },
+   {
+    "nazwa": "Pytanie",
+    "koniec": 243.7,
+    "tekst": "Gołąb dziobie raz wolno, raz szybko. Popatrz, kiedy spada ziarno. Jaki to rozkład?"
+   },
+   {
+    "nazwa": "Odpowiedź",
+    "koniec": 257.3,
+    "tekst": "Stałe proporcje. Ziarno dało zawsze piąte dziobnięcie. Czas nie miał znaczenia: raz był dłuższy, raz krótszy."
+   },
+   {
+    "nazwa": "Porównanie",
+    "koniec": 299.5,
+    "tekst": "Cztery gołębie, ten sam czas. Rozkłady stałe: po ziarnie jest pauza. Zmienne: prawie bez pauz (spoza zajęć). Proporcje: szybsze dziobanie niż przy odstępach czasowych (spoza zajęć). Nazwa mówi dwie rzeczy: co się liczy i czy zawsze tyle samo."
+   }
+  ]
+ },
+ "stres": {
+  "tytul": "Stres jest procesem",
+  "opis": "Transakcyjna teoria stresu Lazarusa i Folkman: Szymon, Nina i to samo kolokwium.",
+  "plakat": 30,
+  "sceny": [
+   {
+    "nazwa": "Wieczór przed kolokwium",
+    "koniec": 9.75
+   },
+   {
+    "nazwa": "Nina i Szymon",
+    "koniec": 39.75,
+    "tekst": "Jutro oboje mają to samo kolokwium. Nina powtórzyła materiał trzy razy. Szymon opuścił połowę zajęć i może stracić stypendium. Stres przeżywa tylko Szymon."
+   },
+   {
+    "nazwa": "Dwie oceny naraz",
+    "koniec": 65.25,
+    "tekst": "Szymon ocenia sytuację na dwa sposoby naraz. Ocena pierwotna dotyczy znaczenia: „Czy to dla mnie istotne?”. Ocena wtórna dotyczy możliwości: „Co mogę z tym zrobić?”."
+   },
+   {
+    "nazwa": "Oceny wpływają na siebie",
+    "koniec": 105.0,
+    "tekst": "Szymon myśli: „Jeśli nie zaliczę, stracę stypendium” i „Została jedna noc. Sam nie zdążę”. Obie oceny zachodzą równolegle i wpływają na siebie. Brakuje możliwości, więc sytuacja wygląda groźniej. Nazwy „pierwotna” i „wtórna” nie oznaczają kolejności."
+   },
+   {
+    "nazwa": "Transakcja",
+    "koniec": 125.25,
+    "tekst": "Zagrożenia nie ma w samym kolokwium ani w samym Szymonie. Powstaje dopiero z ich spotkania. To jest transakcja."
+   },
+   {
+    "nazwa": "Stres i lęk",
+    "koniec": 156.0,
+    "tekst": "Stres to relacja między osobą a otoczeniem. Osoba ocenia ją jako obciążającą lub przekraczającą jej zasoby i zagrażającą jej dobrostanowi. Skutkiem tej oceny są emocje, na przykład lęk."
+   },
+   {
+    "nazwa": "Radzenie sobie: problem",
+    "koniec": 174.0,
+    "tekst": "Szymon prosi Ninę o notatki. To radzenie sobie skoncentrowane na problemie. Zmienia sytuację."
+   },
+   {
+    "nazwa": "Radzenie sobie: emocje",
+    "koniec": 195.0,
+    "tekst": "Potem idzie na spacer, żeby się uspokoić. To radzenie sobie skoncentrowane na emocjach. Zmienia emocje."
+   },
+   {
+    "nazwa": "Pytanie",
+    "koniec": 219.0,
+    "tekst": "Szymon ma notatki i jest spokojniejszy. Kolokwium się nie zmieniło. Co stanie się ze stresem?"
+   },
+   {
+    "nazwa": "Ponowna ocena",
+    "koniec": 253.5,
+    "tekst": "Sytuacja jest już inna, więc Szymon ocenia ją od nowa: „Stypendium jest mniej zagrożone”, „Trzy tematy już umiem. Mam szansę zaliczyć”. Możliwości rosną, a zagrożenie maleje. Stres słabnie, choć kolokwium jest to samo."
+   },
+   {
+    "nazwa": "Proces",
+    "koniec": 300.0,
+    "tekst": "Ocena, radzenie sobie, skutki i ponowna ocena tworzą jeden proces. Gdy ponowna ocena jest korzystna, przychodzi ulga i epizod się kończy. Gdy jest niekorzystna, radzenie sobie zaczyna się od nowa. Stres jest raczej jak film niż jak zdjęcie."
+   }
+  ]
+ }
+}

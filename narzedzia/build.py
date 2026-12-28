@@ -173,6 +173,7 @@ class Analiza(HTMLParser):
         for m in re.finditer('\n', tekst): self.linie.append(m.end())
         self.stos = []
         self.sekcje, self.pytania, self.uzycia, self.problemy, self.idy = [], [], [], [], []
+        self.filmy = []
         self.skad = []  # (data-skad, data-zrodlo)
         self.slowa = 0
         self.w_skrypcie = False
@@ -215,6 +216,9 @@ class Analiza(HTMLParser):
         if 'pojecie' in klasy:
             if not a.get('data-p'): self.problemy.append('span.pojecie bez data-p')
             else: self.uzycia.append(a['data-p'])
+        if 'film' in klasy:
+            if tag != 'figure' or not a.get('data-film'): self.problemy.append('film wstawia się jako <figure class="film" data-film="id z filmy.json"></figure>')
+            else: self.filmy.append(a['data-film'])
         if tag == 'aside' and 'ramka' in klasy and a.get('data-typ') not in RAMKI_ETYKIETY:
             self.problemy.append(f'ramka z nieznanym data-typ={a.get("data-typ")!r}')
         if a.get('data-zakres') and a['data-zakres'] != 'podstawa':
@@ -423,7 +427,7 @@ def wczytaj_lekcje(sciezka, pid):
         'pid': pid, 'slug': slug, 'kolejnosc': kolejnosc, 'meta': meta, 'tresc': tresc,
         # „sekcje” to tylko prawdziwe sekcje (postęp, numeracja); „spis” zawiera też widma
         # „liczone” = sekcje do przerobienia; ściąga jest dodatkiem i nie wchodzi do postępu
-        'sekcje': [x for x in an.sekcje if x['widmo'] is None], 'liczone': [x for x in an.sekcje if x['widmo'] is None and not x['sciaga']], 'spis': an.sekcje, 'pytania': pytania, 'uzycia': an.uzycia, 'czas': czas, 'plik': sciezka,
+        'sekcje': [x for x in an.sekcje if x['widmo'] is None], 'liczone': [x for x in an.sekcje if x['widmo'] is None and not x['sciaga']], 'spis': an.sekcje, 'pytania': pytania, 'uzycia': an.uzycia, 'filmy': an.filmy, 'czas': czas, 'plik': sciezka,
         'zamkniete': [b for b in zam.bloki if b.get('koniec')], 'uwagi': zam.uwagi, 'skad': skad,
     }, problemy
 
@@ -482,7 +486,36 @@ class Wyciag(HTMLParser):
     def handle_data(self, d): self.tekst += d
 
 
-def przetworz_tresc(lek, widma=()):
+NOWOSCI = f'''<aside class="nowosci" id="nowosci" aria-labelledby="nowosci-t" hidden>
+<button type="button" class="zamknij" aria-label="Zamknij">{ik('<path d="M6 6l12 12M18 6L6 18"/>')}</button>
+<h2 id="nowosci-t">Tu nie tylko się czyta</h2>
+<ul>
+<li>{ik('<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5 3-5 3z"/>')}<span><b>Filmy</b> <em>Nowość</em> tłumaczą trudniejsze rzeczy krok po kroku</span></li>
+<li>{ik('<path d="M9 11V5a2 2 0 0 1 4 0v6l4.5 1a2 2 0 0 1 1.5 2.3L18 20h-7l-4-5.5a1.5 1.5 0 0 1 2-2z"/>')}<span><b>Schematy i ćwiczenia</b> do klikania</span></li>
+<li>{ik('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.5M12 16.5v.1"/>')}<span><b>Pytania</b> pokażą, co już umiesz</span></li>
+<li>{ik('<path d="M5 12a7 7 0 0 1 12-5l2 2M19 4v5h-5M19 12a7 7 0 0 1-12 5l-2-2M5 20v-5h5"/>')}<span><b>Powtórki</b> przypomną Ci trudne pytania, zanim wylecą z głowy</span></li>
+</ul>
+<button type="button" class="btn">Rozumiem</button>
+</aside>
+'''
+
+
+def film_html(k, f):
+    """Okładka filmu, przycisk i treść w tekście. Odtwarzanie: film.js. Bez skryptu zostaje obrazek i tekst."""
+    t = round(f['sceny'][-1]['koniec'])
+    czas = ' '.join(x for x in [f'{t // 60} min' if t >= 60 else '', f'{t % 60} s' if t % 60 else ''] if x)
+    n = len(f['sceny'])
+    sceny = json.dumps([[s['nazwa'], s['koniec']] for s in f['sceny']], ensure_ascii=False, separators=(',', ':'))
+    tekst = ''.join(f'<li><b>{E(s["nazwa"])}</b>{E(s["tekst"])}</li>' for s in f['sceny'] if s.get('tekst'))
+    return f'''<figure class="film" data-film="{E(k)}" data-tytul="{E(f["tytul"])}" data-plik="../../filmy/{k}.mp4?v={f["skrot"]}" data-mb="{f["mb"]}" data-sceny="{E(sceny)}">
+<button type="button" class="film-start" aria-label="Obejrzyj film: {E(f["tytul"])}"><img src="../../filmy/{k}.jpg" alt="" width="1280" height="720" loading="lazy"><span class="film-graj">{ik('<path d="M8 5l11 7-11 7z"/>')}</span></button>
+<figcaption><b>{E(f["tytul"])}</b><p>{E(f["opis"])}</p><p class="film-dane">{czas}, {n} {pl_liczba(n, "scena", "sceny", "scen")}, z dźwiękiem. Po każdej scenie film czeka, aż klikniesz „Dalej”.</p></figcaption>
+<p class="film-zapis"><span class="film-zapisany" hidden>Zapisany, działa bez internetu.</span><button type="button" class="film-zapisz" hidden></button></p>
+<details><summary>Treść filmu w tekście</summary><ol>{tekst}</ol></details>
+</figure>'''
+
+
+def przetworz_tresc(lek, widma=(), filmy=None):
     """Dodaje nagłówki sekcji (z data-tytul) i numerację.
     widma = adresy lekcji z planu, których jeszcze nie ma: linki do nich prowadzą na stronę przedmiotu, gdzie widać widmo."""
     n = len(lek['liczone'])
@@ -502,6 +535,8 @@ def przetworz_tresc(lek, widma=()):
     t = re.sub(r'<section(\s[^>]*)?>', lambda m: zamien(m) if m.group(1) else m.group(0), etykiety_ramek(zamkniete_html(lek['tresc'], lek['zamkniete'])))
     # plakietka na mniejszych blokach z data-zakres="podstawa"
     t = re.sub(r'(<(p|li|aside|figure)\b[^>]*\bdata-zakres="podstawa"[^>]*>)', r'\1<span class="plakietka-zakres">podstawa, poza wymaganiami</span> ', t)
+    # filmy: znacznik z lekcji zamienia się w okładkę; dopóki nie ma pliku, nie pokazuje się nic
+    t = re.sub(r'<figure class="film" data-film="([^"]+)">\s*</figure>', lambda m: film_html(m.group(1), filmy[m.group(1)]) if (filmy or {}).get(m.group(1), {}).get('skrot') else '', t)
     # źródło pod etykietą: w tekście zostaje numer, dane idą do lekcja-dane
     nry = {w: i for i, w in enumerate(lek['skad'])}
     t = re.sub(r'\s+data-skad="([^"]*)"', lambda m: f' data-skad="{nry[html.unescape(m.group(1))]}"' if html.unescape(m.group(1)) in nry else '', t)
@@ -530,6 +565,13 @@ class Budowa:
         self.wstrzymane = []
         self.S = json.load(open(os.path.join(TRESCI, 'strona.json'), encoding='utf-8'))
         self.P = json.load(open(os.path.join(TRESCI, 'przedmioty.json'), encoding='utf-8'))
+        plik_filmow = os.path.join(TRESCI, 'filmy.json')
+        self.filmy = json.load(open(plik_filmow, encoding='utf-8')) if os.path.exists(plik_filmow) else {}
+        for k, f in self.filmy.items():
+            mp4 = os.path.join(KAT, 'filmy', k + '.mp4')
+            if os.path.exists(mp4) and os.path.exists(mp4[:-4] + '.jpg'):
+                with open(mp4, 'rb') as fh: f['skrot'] = hashlib.sha256(fh.read()).hexdigest()[:8]
+                f['mb'] = max(1, round(os.path.getsize(mp4) / 1e6))
         self.semestry = {s['id']: s for s in self.P['semestry']}
         self.aktualny = next(s['id'] for s in self.P['semestry'] if s.get('aktualny'))
         self.problemy = {}
@@ -548,7 +590,12 @@ class Budowa:
                         continue
                     lek, pr = wczytaj_lekcje(os.path.join(kat, f), p['id'])
                     if pr: self.problemy[f'{p["id"]}/{f}'] = pr
-                    if lek: p['lekcje'].append(lek)
+                    if lek:
+                        p['lekcje'].append(lek)
+                        nie = [x for x in lek['filmy'] if x not in self.filmy]
+                        if nie: self.problemy.setdefault(f'{p["id"]}/{f}', []).append('nie ma w filmy.json: ' + ', '.join(nie))
+                        for x in lek['filmy']:
+                            if x in self.filmy and 'skrot' not in self.filmy[x]: print(f'uwaga: {p["id"]}/{f}: film „{x}” jeszcze nie ma pliku filmy/{x}.mp4 i .jpg, na stronie go nie widać')
             p['lekcje'].sort(key=lambda l: (l['kolejnosc'], l['slug']))
             slugi = [l['slug'] for l in p['lekcje']]
             for s in {x for x in slugi if slugi.count(x) > 1}:
@@ -780,7 +827,7 @@ class Budowa:
 <div class="naglowek-strony"><h1>Przedmioty</h1><p class="mute">{E(sem["nazwa"])}</p></div>
 <div class="skroty"><a class="wroc ukryte" id="powtorka-skrot" href="powtorka.html"></a><a class="wroc ukryte" id="kontynuuj" href="#"></a></div>
 <div class="kafle">{duzy}<ul class="kafle-male">{"".join(male)}</ul></div>
-<div class="karta motyw-pasek ukryte" id="motyw-pasek"><p>Wybierz swój motyw</p><div class="kolka">{kolka_motywow(False)}</div><button type="button" class="zamknij" aria-label="Zamknij">{ik(IK["krzyzyk"])}</button></div>
+{NOWOSCI if any(l.get("filmy") for p in self.przedmioty for l in p["lekcje"]) else ""}<div class="karta motyw-pasek ukryte" id="motyw-pasek"><p>Wybierz swój motyw</p><div class="kolka">{kolka_motywow(False)}</div><button type="button" class="zamknij" aria-label="Zamknij">{ik(IK["krzyzyk"])}</button></div>
 {terminy}
 <div class="dodatki">
 <div class="karta ukryte" data-karta-instalacji><h2>Aplikacja na telefon</h2><div data-instalacja></div><div class="wiersz"><button type="button" class="btn drugi maly-btn" data-nie-teraz>Nie teraz</button></div></div>
@@ -979,7 +1026,7 @@ class Budowa:
 <div class="lek">
 <nav class="spis" aria-label="Spis treści lekcji"><p class="maly" data-spis-licznik>0 z {n} sekcji</p><ol>{spis}</ol>{narz("spis-narzedzia", False)}</nav>
 <article class="tresc">
-{przetworz_tresc(l, [x["slug"] for x in p["plan"] if x["lekcja"] is None])}
+{przetworz_tresc(l, [x["slug"] for x in p["plan"] if x["lekcja"] is None], self.filmy)}
 <div class="koniec">
 <div class="karta barwna ukryte" id="do-powtorki"><h2>Te pytania sprawiły trudność</h2><p class="mute" data-wraca>Wrócą same w <a href="../../powtorka.html">Powtórce na dziś</a>, nie trzeba o nich pamiętać.</p><ul></ul></div>
 {f'<div class="karta"><h2>Sprawdź się</h2><p>Wszystkie pytania z tej lekcji w losowej kolejności, bez tekstu dookoła. Dla chętnych.</p><a class="btn drugi" href="sprawdz.html?lekcja={l["slug"]}">Tryb pytań</a></div>' if npyt else ''}
@@ -998,7 +1045,8 @@ class Budowa:
                                 # do animacji po ukończeniu lekcji i przedmiotu
                                 'komplet': len(p['lekcje']) == len(p['plan']),
                                 'calosc': [{'slug': x['slug'], 'krotki': x['meta'].get('krotki', ''), 'sekcje': [s['id'] for s in x['liczone']], 'symbol': self.symbol(p, x['slug'])} for x in p['lekcje']]}}
-        self.strona(f'p/{p["id"]}/{l["slug"]}.html', m['tytul'], tresc, 'lekcja', 'start', opis=m.get('opis', ''), dane=dane, kolor=p.get('kolor', 'piasek'))
+        self.strona(f'p/{p["id"]}/{l["slug"]}.html', m['tytul'], tresc, 'lekcja', 'start', opis=m.get('opis', ''), dane=dane, kolor=p.get('kolor', 'piasek'),
+                    skrypty=['film.js'] if any(self.filmy.get(x, {}).get('skrot') for x in l['filmy']) else [])
 
     def wszystkie_zmiany(self):
         z = []
@@ -1132,6 +1180,7 @@ self.addEventListener('message', e => { if (e.data === 'skipWaiting') self.skipW
 self.addEventListener('fetch', e => {
   const r = e.request;
   if (r.method !== 'GET' || new URL(r.url).origin !== location.origin) return;
+  if (r.url.split('?')[0].endsWith('.mp4')) return; // filmy: prosto z sieci, bez zapisywania (film.js zapisuje je na życzenie)
   e.respondWith((async () => {
     const c = await caches.open(WERSJA);
     const z = await c.match(r, { ignoreSearch: true });
@@ -1161,6 +1210,14 @@ self.addEventListener('fetch', e => {
             for f in fs:
                 self.pliki.append(os.path.relpath(os.path.join(r, f), WYJ).replace(os.sep, '/'))
 
+    def kopiuj_filmy(self):
+        """Pliki wideo nie trafiają do pamięci offline strony (są duże): zapisuje je dopiero przycisk pod filmem. Okładki trafiają."""
+        uzyte = {x for p in self.przedmioty for l in p['lekcje'] for x in l['filmy'] if self.filmy.get(x, {}).get('skrot')}
+        for k in sorted(uzyte):
+            os.makedirs(os.path.join(WYJ, 'filmy'), exist_ok=True)
+            for r in ('mp4', 'jpg'): shutil.copyfile(os.path.join(KAT, 'filmy', f'{k}.{r}'), os.path.join(WYJ, 'filmy', f'{k}.{r}'))
+            self.pliki.append(f'filmy/{k}.jpg')
+
     def buduj(self):
         self.dzis = datetime.date.today().isoformat()
         h = hashlib.sha256()
@@ -1170,7 +1227,7 @@ self.addEventListener('fetch', e => {
         self.wersja = h.hexdigest()[:8]
         if os.path.isdir(WYJ): shutil.rmtree(WYJ)
         os.makedirs(WYJ)
-        self.kopiuj_zasoby()
+        self.kopiuj_zasoby(); self.kopiuj_filmy()
         self.strona_glowna(); self.strona_jak(); self.strona_ustawien()
         self.strona_szukaj(); self.strona_nowosci(); self.strona_oznaczone(); self.strona_powtorki(); self.strona_archiwum(); self.strona_404()
         for p in self.przedmioty:

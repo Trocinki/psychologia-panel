@@ -6,6 +6,7 @@
    pp-zamkniete   {"przedmiot/slug#z-id": 1 dobrze, 0 źle} – ostatni wynik pytań zamkniętych
                   (w postępie lekcji także n:{sekcja:1} – sekcje odznaczone ręcznie)
    pp-powtorka    {d:"RRRR-MM-DD", n: ile pytań zrobiono dziś w „Powtórce na dziś”, wiecej: o ile powiększono porcję}
+   pp-nowosci-filmy "1" po pokazaniu powiadomienia, co jest na stronie
    pp-motyw-pasek "1" po wyborze motywu albo zamknięciu paska „Wybierz swój motyw”
    pp-wprowadzenie "1" po przeczytaniu „Jak się uczyć”
    Strona bywa otwarta w kilku kartach albo wraca z pamięci przeglądarki, więc przed zapisem
@@ -428,8 +429,8 @@ function stronaGlowna() {
     { cele: ['.nav a[href$="ustawienia.html"]', '.zakladki a[href$="ustawienia.html"]'], tytul: 'Postęp zostaje w tej przeglądarce', tekst: 'Nie ma kont. Żeby mieć postęp też na drugim urządzeniu albo zrobić kopię, wejdź tutaj i przenieś go plikiem albo kodem QR.' }
   ]), 400);
   /* raz: zachęta do wyboru motywu. Kto już go zmienił albo zamknął pasek, nie zobaczy go więcej */
-  const mp = $('#motyw-pasek');
-  if (mp && !wczytaj('pp-motyw-pasek', null) && U.motyw === DOMYSLNE.motyw) {
+  const mp = $('#motyw-pasek'), nowe = nowosci();
+  if (mp && !nowe && !wczytaj('pp-motyw-pasek', null) && U.motyw === DOMYSLNE.motyw) {
     mp.classList.remove('ukryte');
     mp.querySelector('.zamknij').addEventListener('click', () => { zapisz('pp-motyw-pasek', 1);
       const schowaj = () => mp.classList.add('ukryte');
@@ -445,6 +446,24 @@ function stronaGlowna() {
     const n = Object.values(P.l).reduce((a, l) => a + Object.keys(l.z || {}).length, 0);
     ozn.textContent = n ? `${n} ${n === 1 ? 'sekcja' : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14)) ? 'sekcje' : 'sekcji'}` : 'nic jeszcze';
   }
+}
+/* raz na przeglądarkę: co jest na stronie poza tekstem. Tylko na panelu i nigdy razem z przewodnikiem:
+   nowa osoba zobaczy to dopiero, gdy wróci na panel. Oddaje true, jeśli powiadomienie się pokaże */
+function nowosci() {
+  const n = $('#nowosci');
+  if (!n || location.hash || !wczytaj('pp-przewodnik', null) || wczytaj('pp-nowosci-filmy', null)) return false;
+  if (!n.hidden) return true;
+  const zamknij = () => {
+    zapisz('pp-nowosci-filmy', 1);
+    if (!RUCH() || !n.animate) { n.hidden = true; return; }
+    n.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(10px)' }], { duration: 180, easing: 'ease-in' }).onfinish = () => { n.hidden = true; };
+  };
+  n.querySelectorAll('button').forEach(b => { b.onclick = zamknij; });
+  setTimeout(() => {
+    n.hidden = false;
+    setTimeout(() => { if (!n.hidden && !document.hidden) zapisz('pp-nowosci-filmy', 1); }, 4000);
+  }, 900);
+  return true;
 }
 function terminy() {
   $$('[data-termin]').forEach(n => {

@@ -1070,3 +1070,73 @@ a.kafel:hover{top:-2px;box-shadow:var(--cienH)}
   .nagroda .wiersz{margin-top:18px;gap:8px}
   .polka{margin-top:12px}
 }
+
+/* ---------- filmy w lekcjach (film.js) ---------- */
+.film{margin:1.6em 0;background:var(--karta);border-radius:22px;box-shadow:var(--cien);padding:16px}
+.film-start{display:block;position:relative;width:100%;padding:0;border:0;border-radius:14px;overflow:hidden;background:var(--k1);cursor:pointer;font:inherit;-webkit-tap-highlight-color:transparent}
+.film-start img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
+.film-graj{position:absolute;left:50%;top:50%;width:72px;height:72px;margin:-36px 0 0 -36px;border-radius:50%;display:grid;place-items:center;background:var(--akcent);color:var(--na-akcencie);box-shadow:0 4px 18px rgb(0 0 0/.28);transition:transform .2s}
+.film-graj .ik{width:34px;height:34px;fill:currentColor;margin-left:4px}
+.film-start:hover .film-graj{transform:scale(1.06)}
+.film figcaption{margin-top:12px}
+.film figcaption b{display:block;font-family:var(--fh);font-weight:var(--fw);font-size:1.12em}
+.film figcaption p{margin:4px 0 0}
+.film-dane{font-size:15px;color:var(--mute)}
+.film details{margin-top:12px}
+.film summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;gap:10px;list-style:none}
+.film summary::-webkit-details-marker{display:none}
+.film summary::before{content:"";width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(-45deg);transition:transform .2s}
+.film details[open] summary::before{transform:rotate(45deg)}
+.film details li b{display:block}
+.film-zapis{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:4px 0 0}
+.film-zapisz{font:inherit;font-size:15px;min-height:44px;padding:0;border:0;background:none;color:var(--tekst);text-decoration:underline;text-underline-offset:3px;cursor:pointer;text-align:left}
+.film-zapisz[disabled]{opacity:.7;cursor:default}
+.film-zapisany{font-size:15px;color:var(--mute)}
+.kino-gra{overflow:hidden}
+dialog.kino-okno{width:100%;height:100%;max-width:none;max-height:none;margin:0;border-radius:0;background:#1c1613;color:#f6efe8;box-shadow:none;box-sizing:border-box;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);overflow:hidden}
+.kino-okno::backdrop{background:#1c1613}
+.kino{width:100%;height:100%;display:flex;flex-direction:column}
+.kino-obraz{position:relative;flex:1;min-height:0;min-width:0}
+.kino-obraz video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;cursor:pointer}
+.kino-blad{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(420px,84%);margin:0;padding:18px 22px;border-radius:18px;background:#fffaf4;color:#2b211b}
+.kino-pas{display:flex;align-items:center;gap:10px;padding:12px 20px 14px}
+.kino-scena{flex:1;min-width:0;margin:0 6px;line-height:1.3}
+.kino-scena b,.kino-scena span{display:block}
+.kino-scena span{font-size:15px;opacity:.78}
+.kino-b{font:inherit;font-size:16px;font-weight:700;min-width:48px;min-height:48px;padding:0 14px;border-radius:24px;border:1.5px solid rgb(255 255 255/.26);background:none;color:inherit;display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}
+.kino-b .ik{width:22px;height:22px;flex:none}
+.kino-b:hover{background:rgb(255 255 255/.1)}
+.kino-b[disabled]{opacity:.35;cursor:default}
+.kino-b:focus-visible{outline:3px solid #ffd9b8;outline-offset:2px}
+.kino-okno.czeka .kino-dalej{background:#ffcfa6;border-color:#ffcfa6;color:#2b1c10}
+/* telefon: przyciski z boku, obraz na całą wysokość; w pionie wszystko obrócone, żeby napisy były czytelne */
+@media (max-width:700px) and (orientation:portrait),(max-height:520px) and (orientation:landscape){
+  .kino{flex-direction:row}
+  .kino-pas{flex-direction:column;width:72px;flex:none;padding:8px 6px;gap:8px;box-sizing:border-box}
+  .kino-pas .kino-b{width:56px;height:52px;padding:0;border-radius:18px;font-size:14px}
+  .kino-pas .kino-b[data-k=znowu] span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .kino-pas .kino-dalej{height:76px;flex-direction:column;gap:2px;width:60px}
+  .kino-scena{margin:0;display:flex;align-items:center;text-align:center}
+  .kino-scena b{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+}
+@media (max-width:700px) and (orientation:portrait){
+  .kino-okno[open]{container-type:size}
+  .kino{width:100cqh;height:100cqw;transform-origin:0 0;transform:translateX(100cqw) rotate(90deg)}
+}
+@media (prefers-reduced-motion:reduce){.film-graj,.film summary::before{transition:none}}
+
+/* jednorazowe powiadomienie na panelu: co jest na stronie poza tekstem */
+.nowosci{position:fixed;right:24px;bottom:24px;z-index:40;width:min(380px,calc(100vw - 24px));box-sizing:border-box;background:var(--karta);color:var(--tekst);border:1px solid var(--linia);border-radius:var(--r);box-shadow:var(--cienH);padding:20px 22px 22px}
+.nowosci[hidden]{display:none}
+.nowosci h2{margin:0 44px 14px 0;font-size:20px;line-height:1.25}
+.nowosci ul{list-style:none;margin:0 0 18px;padding:0;display:grid;gap:11px;font-size:16px;line-height:1.4}
+.nowosci li{display:grid;grid-template-columns:24px minmax(0,1fr);gap:12px;margin:0;padding:0;border:0}
+.nowosci li .ik{width:22px;height:22px;margin-top:1px}
+.nowosci em{font-style:normal;font-weight:700;font-size:13px;white-space:nowrap;background:var(--akcent);color:var(--na-akcencie);border-radius:99px;padding:1px 9px;margin:0 2px}
+.nowosci .zamknij{position:absolute;top:10px;right:10px;width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:50%;background:none;color:inherit;cursor:pointer}
+.nowosci .btn{width:100%}
+body:has(.toast) .nowosci{display:none}
+@media (max-width:600px){.nowosci{left:12px;right:12px;width:auto;max-width:440px;margin:0 auto;bottom:calc(80px + env(safe-area-inset-bottom));padding:16px 18px 18px}}
+@media (max-height:520px){.nowosci{bottom:8px;max-height:calc(100vh - 16px);overflow:auto}}
+@media (prefers-reduced-motion:no-preference){.nowosci{animation:nowosci .32s cubic-bezier(.2,.7,.2,1)}@keyframes nowosci{from{opacity:0;transform:translateY(16px)}}}

@@ -53,3 +53,11 @@ Kolory motywów liczy `narzedzia/palety.py`: zmień w nim liczby, uruchom go (wp
 ## Podgląd linku w komunikatorach
 
 Tytuł, opis i obrazek linku (og:) buduje `podglad_linku()` w build.py. Teksty strony głównej są w `tresci/strona.json` (`podglad_*`, `opis`). Mają pasować też do materiałów na egzaminy, więc bez „lekcje na kolokwia”. Obrazek: źródło `narzedzia/podglad-linku.html`, zrzut 1200×630 zapisany jako `zasoby/podglad-linku.png`. Messenger pamięta stary podgląd; odświeża go „Scrape Again” na https://developers.facebook.com/tools/debug/.
+
+## Filmy w lekcjach
+- Opis i czasy scen: `tresci/filmy.json`. Pliki: `filmy/<nazwa>.mp4` i `filmy/<nazwa>.jpg` (okładka). Format lekcji: LESSON_FORMAT.md 4.17.
+- Film powstaje w Motion. Plik MP4 z dźwiękiem daje tylko przycisk Export na stronie filmu, klika go właściciel.
+- Przed dodaniem zmniejsz plik: `bash narzedzia/film_wstaw.sh <plik z Exportu> <nazwa>`. Robi też okładkę. Każda wersja zostaje na zawsze w historii repozytorium, więc dodawaj tylko ostateczną.
+- Po podmianie filmu sprawdź czasy scen: `testy/odtw.js`.
+- Filmy nie wchodzą do pamięci offline strony. Każdy zapisuje je sam przyciskiem pod filmem (pamięć `filmy-panel`).
+- Jednorazowe powiadomienie na panelu: `NOWOSCI` w `build.py`, funkcja `nowosci()` w `app.js`, klucz `pp-nowosci-filmy`. Nowe powiadomienie = nowy klucz. Test: `testy/nowosci.js`.

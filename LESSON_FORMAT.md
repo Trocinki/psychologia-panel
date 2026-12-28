@@ -359,6 +359,20 @@ Etykieta „z podręcznika”, „z lektury” albo „spoza zajęć” z atrybu
 
 `build.py --sprawdz` pilnuje składni, istnienia `id` i kompletności danych. Zgodność strony z treścią sprawdza kontrola ze źródłami.
 
+### 4.17 Film (`<figure class="film">`)
+
+W lekcji wystarczy jeden pusty znacznik. Tytuł, opis, okładkę i odtwarzacz dokłada generator:
+
+```html
+<p>Film pokazuje cały eksperyment po kolei.</p>
+<figure class="film" data-film="szczur"></figure>
+```
+
+- Filmy są opisane w `tresci/filmy.json`: tytuł, opis, sekunda okładki i sceny. Każda scena ma nazwę, czas końca w sekundach i `tekst`, czyli to, co film w niej mówi. Teksty są w lekcji pod filmem („Treść filmu w tekście”), więc podlegają kontroli tak samo jak lekcja.
+- Po każdej scenie film sam się zatrzymuje i czeka na „Dalej”. Koniec sceny musi wypadać na nieruchomym obrazie.
+- Lekcja ma być zrozumiała także bez włączania filmu.
+- Pliki `filmy/<nazwa>.mp4` i `.jpg` wstawia wątek strony. Dopóki ich nie ma, film się nie pokazuje, a generator pisze ostrzeżenie.
+
 ## 5. Zasady pisania (obowiązkowe)
 
 1. **Po polsku, neutralnie płciowo.** Bez form „zrobiłeś/zrobiłaś”, „jesteś gotowy”. Pisz bezosobowo albo w 2. os. bez rodzaju: „możesz”, „zauważ”, „warto”, „łatwo pomylić”.
